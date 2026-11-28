@@ -3911,7 +3911,7 @@
       inc: ['Theme & decoration ideas', 'Venue & vendor research and booking', 'Budget & planning checklist', 'Invitations & RSVPs', 'Custom party-day timeline'] }];
   function planForMePage() {
     var last = Object.values(events()).filter(function (e) { return e && !e.sample; }).sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); })[0] || {};
-    var BIG = /wedding|engagement|quincea|gala|corporate|conference|team building|sweet 16|anniversary|retirement|holiday|christmas/i;
+    var BIG = /wedding|engagement|quince|gala|corporate|conference|team building|sweet ?16|anniversary|retirement|holiday|christmas/i;
     var lastBig = last.type ? BIG.test(last.culture ? 'wedding' : last.type) : true;
     frame('<div class="wizard stack-lg pr-page"><div class="stack"><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><h2>Let us plan it for you</h2><span class="badge sale">Holiday special</span></div><p class="muted">Choose a package and send your request. We’ll get back to you within 24 hours. No payment now.</p></div>' +
       '<form id="prForm" class="stack-lg" novalidate>' +
