@@ -330,6 +330,7 @@
       if (p[0] === 'g') return guestPage(p[1]);
       if (CFG.app && /^(booked|cq|admin)$/.test(p[0])) { location.replace('#/'); return; }   /* no checkout or admin screens in the app */
       if (p[0] === 'booked') return cqThanks(p[1]);
+      if (p[0] === 'passpaid' && !CFG.app) return passPaidPage(p[1]);
       if (p[0] === 'unsubscribe') return unsubscribePage();
       if (p[0] === 'p' && p[1]) return proposalPage(p[1]);
       if (p[0] === 'admin' && p[1] === 'emails') return emailExportPage();
@@ -1213,9 +1214,61 @@
   }
 
   /* ---------- Keep this plan: the Event Pass, asked for once the plan is built ---------- */
+  /* Event Pass card checkout (Stripe, on our server). With a Stripe test key it runs only on a device that opened the site with
+     ?passtest=1 (?passtest=0 turns it off), so the public never sees a test checkout. With a live key it runs once the free offer ends. */
+  var PASS_TEST = (function () { try { var m = location.search.match(/[?&]passtest=([01])/); if (m) localStorage.setItem('ec_passtest', m[1]); return localStorage.getItem('ec_passtest') === '1'; } catch (e) { return /[?&]passtest=1/.test(location.search); } })();
+  function passCard() { var st = CFG.concierge && CFG.concierge.stripe; return !CFG.app && !!CFG.apiUrl && !!st && (st === 'test' ? PASS_TEST : PASS_TEST || (!CFG.launchFree && !CFG.preview)); }
+  function passFree() { return CFG.app || (CFG.launchFree && !passCard()); }
+  /* Opens Stripe Checkout for a new pass (prev empty) or a move up (prev = the paid pass's ref). The pass is unlocked on #/passpaid/<ref>
+     only after the server says Stripe confirmed it. */
+  function passCheckout(ev, guests, prev, btn) {
+    if (btn) { btn.disabled = true; btn.textContent = 'Opening secure checkout…'; }
+    var restore = function (msg) { if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label || 'Try again'; } toast(msg || 'Card payment couldn’t start. Please try again.'); };
+    fetch(CFG.apiUrl + '/api/pass/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ev: ev.id, name: ev.name, guests: guests, prev: prev || '' }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (j) {
+        if (!j.url || !j.ref) return restore(j.error);
+        ev.passPending = { ref: j.ref, max: j.max, price: j.price, at: new Date().toISOString() }; saveEvent(ev);
+        T('begin_checkout', { currency: 'USD', value: j.price, item_name: 'Event Pass', event_type: ev.type, upgrade: prev ? 'yes' : 'no' });
+        location.href = j.url;
+      }).catch(function () { restore(); });
+  }
+  function passPaidPage(ref) {
+    var shell = function (h, p, extra) { frame('<div class="wizard stack-lg" style="text-align:center;justify-items:center"><img src="img/brand/ec-mark-128.png" alt="" width="64" height="64"><h2>' + h + '</h2><p class="muted">' + p + '</p>' + (extra || '') + '</div>'); };
+    if (!/^[a-f0-9]{24}$/.test(ref || '') || !CFG.apiUrl) return shell('This payment link isn’t valid', 'Open your plan from My events.', '<a class="btn" href="#/events">My events</a>');
+    shell('Confirming your payment…', 'This takes a few seconds.');
+    var tries = 0;
+    var poll = function () {
+      fetch(CFG.apiUrl + '/api/pass/' + ref).then(function (r) { return r.json(); }).then(function (j) {
+        var ps = j && j.pass;
+        if (ps && ps.paid) {
+          var ev = getEvent(ps.ev);
+          if (!ev) return shell('Payment received, thank you', 'Your pass is saved. Open this plan on the phone or computer where you made it, and it will unlock there.', '<a class="btn" href="#/events">My events</a>');
+          if (!(ev.paid && ev.paid.ref === ref)) {
+            var before = ev.paid && ev.paid.price || 0;
+            ev.paid = { price: ps.price, max: ps.max, at: ps.paidAt || new Date().toISOString(), ref: ref, test: ps.test || undefined };
+            if (ev.guests > ps.max) ev.guests = ps.max;
+            delete ev.passPending; saveEvent(ev);
+            addLedger({ kind: before ? 'Event Pass upgrade' : 'Event Pass', event: ev.name, amount: Math.round((ps.price - before) * 100) / 100, note: (E.passFor(ps.max).label) + (ps.test ? ' (test payment)' : '') });
+            T('plan_kept', { pass: E.passFor(ps.max).label, value: ps.price - before, pass_price: ps.price, currency: 'USD', event_type: ev.type, preview: ps.test ? 'yes' : 'no' });
+            if (!ps.test) T('purchase', { currency: 'USD', value: ps.price - before, transaction_id: ref, item_name: 'Event Pass', event_type: ev.type });
+          }
+          location.replace('#/e/' + ev.id + '/overview'); setTimeout(function () { toast('Payment received. Your plan is kept'); }, 300); return;
+        }
+        if (++tries < 10) return setTimeout(poll, 2000);
+        shell('Thank you, your payment is being confirmed', 'Stripe will email your receipt. If you were charged, your pass is safe: open this page again in a minute. Questions: ' + esc(CFG.supportEmail || ''), '<a class="btn" href="#/passpaid/' + ref + '">Check again</a>');
+      }).catch(function () { if (++tries < 10) setTimeout(poll, 2000); else shell('We couldn’t reach the server', 'Check your connection and try again.', '<a class="btn" href="#/passpaid/' + ref + '">Check again</a>'); });
+    };
+    poll();
+  }
   /* Plans started during the free promotion (on or before CFG.freeUntil) stay free after payments switch on */
   function freeUntilText() { if (!CFG.freeUntil) return 'the promotion ends'; var d = new Date(CFG.freeUntil + 'T12:00:00'); return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); }
-  function promoPlan(ev) { return !!(CFG.freeUntil && ev && ev.created && String(ev.created).slice(0, 10) <= CFG.freeUntil); }
+  /* ev.created is a timestamp (ms) on new plans and a YYYY-MM-DD date on older ones; the offer runs to the end of its last day in Houston. */
+  function promoPlan(ev) {
+    if (!(CFG.freeUntil && ev && ev.created)) return false;
+    var c = ev.created, t = typeof c === 'number' ? c : /^\d{4}-\d{2}-\d{2}$/.test(String(c)) ? Date.parse(c + 'T12:00:00-06:00') : Date.parse(c);
+    return !isNaN(t) && t <= Date.parse(CFG.freeUntil + 'T23:59:59-06:00');
+  }
   function isKept(ev) { return ev.sample || !!(ev.paid && ev.paid.price !== undefined) || (!CFG.launchFree && promoPlan(ev)); }
   /* Free preview: every section shows a taste; keeping the plan reveals the rest. Sample plans are always complete. */
   function preview(ev) { return false; }   /* planning shows everything; the pass is asked for only when she shares or saves her plan */
@@ -1236,16 +1289,18 @@
   function usdSign() { return E.currency() === 'USD' && E.symOf('USD') === '$' ? '$' : 'US$'; }
   function usd2(n) { return usdSign() + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function keepSheet(ev, why, onDone) {
-    var pass = E.passFor(ev.guests), FREE = CFG.app || CFG.launchFree;
+    var pass = E.passFor(ev.guests), FREE = passFree(), CARD = !FREE && passCard();
     /* In the iPhone and Android apps, keeping a plan is free until in-app purchase is connected, so no prices are shown there. */
     sheet('<h3>' + esc(why || 'Keep your plan') + '</h3><p class="muted">' + (FREE ? 'Keeping ' + esc(ev.name) + ' is free' + (CFG.app ? '' : ' for a limited time') + '. Guests never pay to view, RSVP or vote.' : 'One payment for ' + esc(ev.name) + ', ' + esc(pass.label.toLowerCase()) + '. No subscription. Guests never pay to view, RSVP or vote.') + '</p>' +
       (FREE ? '' : '<div class="price-big num">$' + pass.price.toFixed(2) + '</div>') +
       '<ul class="incl"><li><span>Send your invitation, collect RSVPs and save your finished plan as a PDF</span></li><li><span>Saved with every edit until <b>' + esc(accessUntil(ev)) + '</b></span></li><li><span>Guest list, RSVPs' + (ev.setting === 'restaurant' ? '' : ', seating') + ', voting' + (hasRegistry(ev) ? ' and registry' : '') + (canSplit(ev) ? ' and cost splitting' : '') + '</span></li><li><span>Checklist with due dates and your day-of schedule</span></li></ul>' +
       (SHARING ? '<p class="muted small">Your plan is saved on this ' + (CFG.app ? 'phone' : 'device') + '. Guests RSVP from your invitation link on their own phones.</p>' : CFG.app ? '<p class="muted small">Your plan is saved on this phone. Send your invitation from the Invitation page.</p>' : CFG.preview ? '<p class="muted small">Your plan is saved on this device.</p>' : '') +
       (FREE ? '' : '<p class="muted small">Guest list grows past ' + pass.max.toLocaleString('en-US') + '? You pay only the difference.</p>') +
-      (CFG.preview && !FREE ? '<div class="note">Preview version: no payment is taken.</div>' : '') +
-      '<button class="btn gold block" id="keepPay">' + (CFG.preview || CFG.app ? 'Keep my plan' : 'Pay ' + usd2(pass.price) + ' and keep my plan') + '</button><button class="btn ghost block" data-close>Not now</button>', function (el, close) {
+      (CFG.preview && !FREE && !CARD ? '<div class="note">Preview version: no payment is taken.</div>' : '') +
+      (CARD ? '<p class="muted small">Secure card checkout by Stripe. Apple Pay and Google Pay work where your device has them.' + (CFG.concierge.stripe === 'test' ? ' <b>Test mode: use card 4242 4242 4242 4242, no real charge.</b>' : '') + '</p>' : '') +
+      '<button class="btn gold block" id="keepPay"' + (CARD ? ' data-label="Pay ' + usd2(pass.price) + ' and keep my plan"' : '') + '>' + (CARD ? 'Pay ' + usd2(pass.price) + ' and keep my plan' : CFG.preview || CFG.app ? 'Keep my plan' : 'Pay ' + usd2(pass.price) + ' and keep my plan') + '</button><button class="btn ghost block" data-close>Not now</button>', function (el, close) {
       $('#keepPay', el).addEventListener('click', function () {
+        if (CARD) return passCheckout(ev, ev.guests, '', $('#keepPay', el));
         ev.paid = { price: pass.price, max: pass.max, at: new Date().toISOString() };
         T('plan_kept', { pass: pass.label, value: CFG.preview ? 0 : pass.price, pass_price: pass.price, currency: 'USD', event_type: ev.type, preview: CFG.preview ? 'yes' : 'no' });
         addLedger({ kind: 'Event Pass', event: ev.name, amount: CFG.preview ? 0 : pass.price, note: pass.label + (CFG.preview ? ' (preview)' : '') });
@@ -1332,7 +1387,7 @@
         var go = function () {
           var n = Math.round(+$('#gn', el).value); if (!(n >= 1)) return toast('Enter how many guests'); if (n > 20000) return toast('Event Couture plans events for up to 20,000 people.');
           var lim = tooBigFor(ev.setting, n); if (lim) return toast(tooBigText(ev.setting, n, lim));
-          if (ev.paid && ev.paid.max && n > ev.paid.max) { if (CFG.app || CFG.launchFree) ev.paid.max = E.passFor(n).max; else return toast(plural(n, 'guest') + ' is more than your pass covers (' + ev.paid.max + '). Move up a size under Overview, Your pass first.'); }
+          if (ev.paid && ev.paid.max && n > ev.paid.max) { if (CFG.app || CFG.launchFree || promoPlan(ev) || !ev.paid.ref && !passCard()) ev.paid.max = E.passFor(n).max; else return toast(plural(n, 'guest') + ' is more than your pass covers (' + ev.paid.max + '). Move up a size under Overview, Your pass first.'); }
           var bf = snap(ev); ev.guests = n; ev.expected = Math.min(ev.expected || n, n); delete ev.ros; save(); close(); planView(ev, tab); undoToast(ev, bf, 'Updated for ' + plural(n, 'guest'), function () { planView(ev, tab); });
         };
         $('#ok', el).addEventListener('click', go); $('#gn', el).addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
@@ -1720,7 +1775,7 @@
       var n = +m[1];
       if (n < 1) return { text: 'A plan needs at least 1 guest. How many people are you inviting?' };
       if (n > 20000) return { text: 'Event Couture plans events for up to 20,000 people. Try a smaller number.' };
-      if ((CFG.app || CFG.launchFree) && ev.paid && ev.paid.max && n > ev.paid.max) ev.paid.max = E.passFor(n).max;   /* free in the app */
+      if ((CFG.app || CFG.launchFree || promoPlan(ev) || !ev.paid.ref && !passCard()) && ev.paid && ev.paid.max && n > ev.paid.max) ev.paid.max = E.passFor(n).max;   /* free in the app */
       if (ev.paid && ev.paid.max && n > ev.paid.max) { var up = E.upgradeCost(ev.paid.price, n); return { text: plural(n, 'guest') + ' is more than your pass covers (' + ev.paid.max + '). Moving up costs ' + money(up.due) + '. Open Overview, Your pass to move up; your plan stays as it is.' }; }
       ev.guests = n; ev.expected = Math.min(ev.expected || n, n); changes.push('guest count is now ' + n);
     }
@@ -3374,7 +3429,7 @@
     $$('[data-rmc]').forEach(function (b) { b.addEventListener('click', function () { ev.cohosts.splice(+b.dataset.rmc, 1); save(); rerender(); }); });
   };
   /* Guest places: what the Event Pass covers once kept (moving up a size adds places), otherwise the planned guest count. */
-  function placesCap(ev) { if (ev.paid && (CFG.app || CFG.launchFree)) return 100000; return ev.paid && ev.paid.max ? ev.paid.max : ev.guests; }   /* free (app or launch): no pass limit, so nobody is waitlisted for it */   /* in the app, places follow the guest count (free) */
+  function placesCap(ev) { if (ev.paid && (CFG.app || CFG.launchFree || promoPlan(ev))) return 100000; return ev.paid && ev.paid.max ? ev.paid.max : ev.guests; }   /* free (app or launch): no pass limit, so nobody is waitlisted for it */   /* in the app, places follow the guest count (free) */
   function promoteWaitlist(ev, cap) {
     ev.guestsList.filter(function (g) { return g.status === 'waitlist'; }).forEach(function (g) { if (E.placesUsed(ev.guestsList) + 1 + (g.plusOnes || 0) <= cap) g.status = 'invited'; });
   }
@@ -3656,7 +3711,7 @@
     if (!ev.sample && !isKept(ev)) return '<div class="stack"><h3>' + (CFG.app ? 'Plan details' : 'Your Event Pass') + '</h3><div class="panel stack"><p>Your plan isn\u2019t kept yet. Keep it to save every edit and share it with guests.</p>' + (CFG.app || CFG.launchFree ? '<p class="muted small">Free' + (CFG.app ? ' in the app' : ' for a limited time') + '.</p>' : '<div class="price-big num">$' + E.passFor(ev.guests).price.toFixed(2) + '</div><p class="muted small">' + esc(E.passFor(ev.guests).label) + ', one time, no subscription.</p>') + '<div><button class="btn" id="keepX">Keep my plan</button></div></div></div>' +
       '<div class="stack"><h3>Delete this event</h3><p class="muted small">Removes the plan, guest list and photos from this device.</p><div><button class="btn small ghost" id="del" style="color:var(--bad)">Delete event</button></div></div>';
     return '<div class="stack"><h3>' + (CFG.app ? 'Plan details' : 'Your Event Pass') + '</h3><div class="panel stack"><div class="row" style="justify-content:space-between"><span>' + (ev.sample ? 'Sample plan' : esc(E.passFor(ev.paid.max || ev.guests).label)) + '</span><span class="badge ok">Active</span></div>' + (ev.sample ? '' : '<p class="small muted">Available until ' + esc(accessUntil(ev, ev.paid && ev.paid.at)) + '.</p>') +
-      (CFG.app || CFG.launchFree ? '<p class="muted small">Inviting more people? Tap the guest count at the top of your plan to change it; it\u2019s free' + (CFG.app ? '' : ' for a limited time') + '.</p></div></div>' : '<p class="muted small">Inviting more people? Moving up to ' + esc(nextPass.label.toLowerCase()) + ' costs the difference, ' + money(Math.max(0, nextPass.price - (ev.paid ? ev.paid.price : 0))) + '.</p><div><button class="btn small ghost" id="upg">Move up a size</button></div></div></div>') +
+      (CFG.app || CFG.launchFree || promoPlan(ev) ? '<p class="muted small">Inviting more people? Tap the guest count at the top of your plan to change it; it\u2019s free' + (CFG.app ? '' : CFG.launchFree ? ' for a limited time' : ' for plans started during our launch offer') + '.</p></div></div>' : '<p class="muted small">Inviting more people? Moving up to ' + esc(nextPass.label.toLowerCase()) + ' costs the difference, ' + money(Math.max(0, nextPass.price - (ev.paid ? ev.paid.price : 0))) + '.</p><div><button class="btn small ghost" id="upg">Move up a size</button></div></div></div>') +
       (!SELL_EXTRAS ? '' : '<div class="stack"><div class="row" style="justify-content:space-between"><h3>AI credits</h3><span class="num">' + w.credits + ' credits</span></div><p class="muted small">For extra AI work beyond what your pass includes. The exact credit cost is shown before every action, and credits never top up automatically.</p><div class="packs">' +
       D.CREDIT_PACKS.map(function (p, i) { return '<button class="tier" data-pack="' + i + '"><span class="amt num">' + p.credits + '</span><span class="muted">credits</span><b class="num">$' + p.price.toFixed(2) + '</b></button>'; }).join('') + '</div></div>' +
       '<div class="stack"><h3>Creative packages</h3><div class="list panel">' + D.PACKAGES.map(function (p, i) { return '<div class="it"><div class="grow"><b>' + esc(p.name) + '</b>' + hotelBadge(p.name) + '<div class="small muted">' + esc(p.desc) + '</div></div><span class="num">$' + p.price.toFixed(2) + '</span><button class="btn small" data-pkg="' + i + '">Choose</button></div>'; }).join('') + '</div></div>' +
@@ -3679,6 +3734,7 @@
   TAB_BIND.extras2 = function (ev, save, rerender) {
     var kx = $('#keepX'); if (kx) { kx.addEventListener('click', function () { keepSheet(ev, 'Keep your plan', rerender); }); return; }
     if ($('#upg')) $('#upg').addEventListener('click', function () { if (lockSample(ev)) return; var cur = ev.paid.max || ev.guests; var nx = E.passFor(cur + 1); var due = Math.max(0, Math.round((nx.price - ev.paid.price) * 100) / 100);
+      if (passCard() && ev.paid.ref) return sheet('<h3>Move up to ' + esc(nx.label.toLowerCase()) + '</h3><p class="muted">You pay only the difference. Your plan, guests and purchases stay exactly as they are.</p><div class="price-big num">' + usd2(due) + '</div><p class="muted small">Secure card checkout by Stripe.</p><button class="btn gold block" id="upPay" data-label="Pay ' + usd2(due) + '">Pay ' + usd2(due) + '</button><button class="btn ghost block" data-close>Not now</button>', function (el) { $('#upPay', el).addEventListener('click', function () { passCheckout(ev, cur + 1, ev.paid.ref, $('#upPay', el)); }); });
       buySheet({ name: 'Move up to ' + nx.label.toLowerCase(), price: due, desc: 'Your plan, guests and purchases stay exactly as they are.' }, ev, function () { ev.paid = { price: nx.price, max: nx.max, at: new Date().toISOString() }; save(); rerender(); }); });
   };
 

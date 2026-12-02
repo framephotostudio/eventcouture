@@ -46,6 +46,8 @@ export default {
       if (req.method === 'GET' && vp) return await vendorProfile(env, vp[1], json);
       const cqg = url.pathname.match(/^\/api\/concierge\/([a-z0-9]{16,40})$/);
       if (req.method === 'GET' && cqg) { if (!env.EC_KV) return json({ error: 'Not found' }, 404); let r = await env.EC_KV.get('cq:' + cqg[1], 'json'); if (typeof r === 'string') r = JSON.parse(r); return r ? json({ request: r }) : json({ error: 'Not found' }, 404); }
+      const psg = url.pathname.match(/^\/api\/pass\/([a-f0-9]{24})$/);
+      if (req.method === 'GET' && psg) return await passStatus(env, psg[1], json);
       if (req.method === 'GET' && url.pathname === '/api/where') {   // the approximate city of her internet connection, to fill in the city on the first screen; nothing is stored
         const cf = req.cf || {};
         return new Response(JSON.stringify({ city: cf.city || '', region: cf.regionCode || '', country: cf.country || '', lat: +cf.latitude || null, lon: +cf.longitude || null }), { headers: { ...cors, 'content-type': 'application/json', 'cache-control': 'private, no-store' } });
@@ -77,6 +79,7 @@ export default {
       if (url.pathname === '/api/reports/clear') { if (!adminOk(req, env)) return json({ error: 'Wrong code' }, 403); await env.EC_KV.put('reports', '[]'); return json({ ok: true }); }
       if (url.pathname === '/api/vendors/set') { if (!adminOk(req, env)) return json({ error: 'Wrong code' }, 403); return await vendorSet(env, body, json); }
       if (url.pathname === '/api/reviews/set') { if (!adminOk(req, env)) return json({ error: 'Wrong code' }, 403); return await reviewSet(env, body, json); }
+      if (url.pathname === '/api/pass/checkout') { if (!env.EC_KV || !env.STRIPE_SECRET_KEY) return json({ error: 'Card payments are not switched on yet.' }, 503); return await passCheckout(env, body, url, json); }
       if (url.pathname === '/api/checkout') { if (!env.EC_KV || !env.STRIPE_SECRET_KEY) return json({ error: 'Card payments are not switched on yet.' }, 503); return await checkout(env, body, url, json); }
       if (url.pathname === '/api/planreq/new') { if (!env.EC_KV) return json({ error: 'Requests are not connected yet.' }, 503); const pr = await planReqNew(env, body); return pr.error ? json(pr, 400) : json(pr); }
       if (url.pathname === '/api/planreq/set') { if (!adminOk(req, env)) return json({ error: 'Wrong code' }, 403); return await planReqSet(env, body, json); }
@@ -848,6 +851,57 @@ async function checkout(env, b, url, json) {
   rec.session = j.id; await env.EC_KV.put('cq:' + ref, JSON.stringify(rec), { expirationTtl: 60 * 60 * 24 * 366 });
   return json({ url: j.url });
 }
+/* ---------- Event Pass: Stripe Checkout for keeping a plan on the website ----------
+   The price is worked out here from the guest count (the same tiers as PASSES in js/data.js, checked by tests/pass_checkout.py),
+   never taken from the browser. The pass is marked paid only by Stripe's signed webhook; the browser then asks /api/pass/<ref>. */
+const PASS_TIERS = [['Intimate', 50, 999], ['Celebration', 100, 1999], ['Grand', 200, 3999], ['Signature', 350, 5999], ['Premier', 500, 7999], ['Luxe', 1000, 9999], ['Elite', 2000, 14999], ['Spectacular', 5000, 19999], ['Mega Event', 10000, 34999]];
+function passTier(guests) {
+  const g = Math.max(1, Math.ceil(+guests || 1));
+  for (const [name, max, cents] of PASS_TIERS) if (g <= max) return { name, max, cents };
+  const extra = Math.ceil((g - 10000) / 5000);
+  return { name: 'Mega Event', max: 10000 + extra * 5000, cents: 34999 + 15000 * extra };
+}
+async function passCheckout(env, b, url, json) {
+  const guests = Math.round(+b.guests || 0);
+  if (!(guests >= 1 && guests <= 20000)) return json({ error: 'Enter how many guests first.' }, 400);
+  const evId = String(b.ev || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40); if (!evId) return json({ error: 'That plan wasn’t found.' }, 400);
+  const evName = String(b.name || 'Your event').replace(/[\u0000-\u001f<>]/g, '').slice(0, 80) || 'Your event';
+  const tier = passTier(guests);
+  let prevCents = 0, prevRef = '';
+  if (b.prev) {   // moving up: she pays only the difference from a pass Stripe already confirmed
+    prevRef = String(b.prev); if (!/^[a-f0-9]{24}$/.test(prevRef)) return json({ error: 'Your current pass wasn’t found.' }, 400);
+    const prev = await env.EC_KV.get('pass:' + prevRef, 'json');
+    if (!prev || !prev.paid || prev.ev !== evId) return json({ error: 'Your current pass wasn’t found.' }, 404);
+    if (tier.max <= prev.max) return json({ error: 'Your pass already covers ' + guests + ' guests.' }, 409);
+    prevCents = prev.cents;
+  }
+  const due = tier.cents - prevCents; if (due < 50) return json({ error: 'Nothing to pay.' }, 400);
+  if (!(await ensureWebhook(env, url.origin))) return json({ error: 'Card payments couldn’t be set up. Please try again in a minute.' }, 502);
+  const ref = [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(16).padStart(2, '0')).join('');
+  const label = (tier.max === 50 ? 'up to 50' : 'up to ' + tier.max.toLocaleString('en-US')) + ' guests';
+  const rec = { kind: 'pass', ev: evId, name: evName, guests, max: tier.max, tierName: tier.name, cents: tier.cents, due, prev: prevRef, paid: false, mode: keyMode(env), at: new Date().toISOString() };
+  const f = new URLSearchParams();
+  f.set('mode', 'payment'); f.set('client_reference_id', ref);
+  f.set('line_items[0][quantity]', '1'); f.set('line_items[0][price_data][currency]', 'usd'); f.set('line_items[0][price_data][unit_amount]', String(due));
+  f.set('line_items[0][price_data][product_data][name]', (prevRef ? 'Event Pass upgrade: ' : 'Event Pass: ') + tier.name + ' (' + label + ')');
+  f.set('line_items[0][price_data][product_data][description]', 'Keeps “' + evName + '” on Event Couture. One payment, no subscription.');
+  f.set('metadata[kind]', 'pass'); f.set('metadata[ref]', ref); f.set('metadata[guests]', String(guests)); f.set('metadata[event]', evName);
+  f.set('payment_intent_data[metadata][kind]', 'pass'); f.set('payment_intent_data[metadata][ref]', ref);
+  f.set('payment_intent_data[description]', ('Event Pass ' + tier.name + (prevRef ? ' upgrade' : '') + ' · ' + evName).slice(0, 900));
+  f.set('success_url', SITE + '#/passpaid/' + ref); f.set('cancel_url', SITE + '#/e/' + evId + '/overview');
+  f.set('expires_at', String(Math.floor(Date.now() / 1000) + 3600));
+  const r = await fetch('https://api.stripe.com/v1/checkout/sessions', { method: 'POST', headers: { authorization: 'Bearer ' + env.STRIPE_SECRET_KEY, 'content-type': 'application/x-www-form-urlencoded', 'idempotency-key': 'pass-' + ref }, body: f.toString() });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.url) return json({ error: 'Card payment couldn’t start. Please try again in a minute.' }, 502);
+  rec.session = j.id; await env.EC_KV.put('pass:' + ref, JSON.stringify(rec), { expirationTtl: 60 * 60 * 24 * 800 });
+  return json({ url: j.url, ref, max: tier.max, price: tier.cents / 100 });
+}
+async function passStatus(env, ref, json) {
+  if (!env.EC_KV) return json({ error: 'Not found' }, 404);
+  const r = await env.EC_KV.get('pass:' + ref, 'json');
+  if (!r) return json({ error: 'Not found' }, 404);
+  return json({ pass: { ev: r.ev, name: r.name, paid: !!r.paid, refunded: !!r.refunded, max: r.max, price: r.cents / 100, paidAt: r.paidAt || null, test: r.mode === 'test' } });
+}
 function hex(buf) { return [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 function sameText(a, b) { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; }
 async function stripeSignatureOk(secret, header, payload, nowSec) {
@@ -871,6 +925,16 @@ async function stripeWebhook(req, env, json) {
   const o = (ev.data && ev.data.object) || {};
   if ((ev.type === 'checkout.session.completed' || ev.type === 'checkout.session.async_payment_succeeded') && o.payment_status === 'paid') {
     const ref = String(o.client_reference_id || (o.metadata && o.metadata.ref) || '');
+    if (o.metadata && o.metadata.kind === 'pass' && /^[a-f0-9]{24}$/.test(ref)) {
+      const pr = await env.EC_KV.get('pass:' + ref, 'json');
+      if (pr && !pr.paid) {
+        pr.paid = o.amount_total === pr.due; pr.paidAt = new Date().toISOString(); pr.amountPaid = o.amount_total; pr.session = o.id; pr.paymentIntent = o.payment_intent || '';
+        if (!pr.paid) pr.paymentProblem = 'Amount ' + o.amount_total + ' did not match ' + pr.due;
+        await env.EC_KV.put('pass:' + ref, JSON.stringify(pr), { expirationTtl: 60 * 60 * 24 * 800 });
+      }
+      await env.EC_KV.put('sevt:' + ev.id, '1', { expirationTtl: 60 * 60 * 24 * 30 });
+      return json({ received: true });
+    }
     const rec = /^[a-f0-9]{24}$/.test(ref) ? await env.EC_KV.get('cq:' + ref, 'json') : null;
     if (rec && !rec.paid) {
       const expected = cqPriceOf(env, rec.tier) * 100;
@@ -880,11 +944,14 @@ async function stripeWebhook(req, env, json) {
       await env.EC_KV.put('cq:' + ref, JSON.stringify(rec), { expirationTtl: 60 * 60 * 24 * 366 });
     }
   }
-  if (ev.type === 'charge.refunded' && o.metadata && /^[a-f0-9]{24}$/.test(o.metadata.ref || '')) {
+  if (ev.type === 'charge.refunded' && o.metadata && o.metadata.kind === 'pass' && /^[a-f0-9]{24}$/.test(o.metadata.ref || '')) {
+    const pr = await env.EC_KV.get('pass:' + o.metadata.ref, 'json');
+    if (pr) { pr.refunded = true; pr.refundedAt = new Date().toISOString(); await env.EC_KV.put('pass:' + o.metadata.ref, JSON.stringify(pr), { expirationTtl: 60 * 60 * 24 * 800 }); }
+  } else if (ev.type === 'charge.refunded' && o.metadata && /^[a-f0-9]{24}$/.test(o.metadata.ref || '')) {
     const rec = await env.EC_KV.get('cq:' + o.metadata.ref, 'json');
     if (rec) { rec.refunded = true; rec.refundedAt = new Date().toISOString(); await env.EC_KV.put('cq:' + o.metadata.ref, JSON.stringify(rec), { expirationTtl: 60 * 60 * 24 * 366 }); }
   }
   await env.EC_KV.put('sevt:' + ev.id, '1', { expirationTtl: 60 * 60 * 24 * 30 });
   return json({ received: true });
 }
-export { stripeSignatureOk };
+export { stripeSignatureOk, passTier };
