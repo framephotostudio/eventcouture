@@ -1,6 +1,7 @@
 /* Event Couture: the app. Hash routes, local storage, every screen. */
 (function () {
   'use strict';
+  var HOME_TITLE = document.title || 'Event Couture by Always Luxe';   /* the home page keeps the title search engines index */
   var D = window.EC_DATA, E = window.EC_ENGINE, CFG = window.EC_CONFIG || {};
   var money = E.money;
   function T(n, p) { try { (window.ecTrack || function () {})(n, p); } catch (e) {} }
@@ -287,7 +288,7 @@
     app.removeAttribute('data-pre');
     var ld = document.getElementById('loader'); if (ld && !ld.classList.contains('done')) { ld.classList.add('done'); setTimeout(function () { if (ld.parentNode) ld.parentNode.removeChild(ld); }, 450); }
     if (location.hash !== lastHash) window.scrollTo(0, 0);
-    var h2 = app.querySelector('main h1, main h2'); document.title = (h2 && location.hash.length > 2 ? h2.textContent.replace(/Rename$/, '').trim() + ' \u00b7 ' : '') + 'Event Couture by Always Luxe';
+    var h2 = app.querySelector('main h1, main h2'); document.title = h2 && location.hash.length > 2 ? h2.textContent.replace(/Rename$/, '').trim() + ' \u00b7 Event Couture by Always Luxe' : HOME_TITLE;
     lastHash = location.hash;
   }
 
