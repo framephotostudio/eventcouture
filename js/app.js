@@ -744,12 +744,18 @@
 
   /* ---------- new event wizard ---------- */
   /* Sensible defaults the host can change: family showers default to no alcohol, brunches to beer and wine. */
-  function defaultAlcohol(type, text) {
-    text = (text || '').toLowerCase();
+  /* Drinks to start with; the host can always change it. Never alcohol for a teen or child's party; none by default for cultures
+     whose weddings are usually alcohol-free, and in the Gulf. "Champagne" as a color (champagne and gold) is not a drink. */
+  var DRY_CULTURES = ['arabic', 'pakistani', 'moroccan'], DRY_COUNTRIES = ['SA', 'KW', 'AE', 'QA', 'BH', 'OM'];
+  function defaultAlcohol(type, text, d) {
+    text = (text || '').toLowerCase().replace(/champagne(?!\s*(toast|tower|bottles?|glass(es)?|bar|pour|brunch))/g, '');
+    if (['quince', 'sweet16', 'kids-birthday'].indexOf(type) >= 0) return 'none';
     if (/no alcohol|alcohol[- ]free|\bdry\b|mocktail|sober|no drinking/.test(text)) return 'none';
+    var cc = ($('#country') && $('#country').value) || (d && d.country) || '';
+    if (d && DRY_CULTURES.indexOf(d.culture) >= 0 || DRY_COUNTRIES.indexOf(cc) >= 0) return /cocktail|open bar|full bar|wine|beer/.test(text) ? (/cocktail|open bar|full bar/.test(text) ? 'full' : 'wine') : 'none';
     if (/wine|mimosa|champagne|beer/.test(text) && !/cocktail|open bar|full bar/.test(text)) return 'wine';
     if (/cocktail|open bar|full bar|tequila|whiskey|martini/.test(text)) return 'full';
-    if (['baby-shower', 'gender-reveal', 'quince', 'sweet16', 'kids-birthday'].indexOf(type) >= 0) return 'none';
+    if (['baby-shower', 'gender-reveal'].indexOf(type) >= 0) return 'none';
     if (type === 'corporate') return 'wine';
     if (['brunch', 'bridal-shower', 'graduation'].indexOf(type) >= 0) return 'wine';
     return 'full';
@@ -1002,7 +1008,7 @@
         '<div class="grid2">' + areaField(draft.city, draft.area || '', ['area', 'areaOther']) +
         '<label class="field"><span id="budgetLbl">Your total budget (' + E.currency() + ')</span><input class="input num" type="number" min="0" step="50" id="budget" value="' + (draft.budget || '') + '" placeholder="e.g. 25000"><span class="small muted">We build your plan to fit it, then show a lighter and a more lavish option beside it. Not sure yet? Leave it blank to see typical prices.</span></label>' +
         '</div>' +
-        '<div class="row wiz-checks"><label class="row small"><input type="checkbox" id="kids"' + (draft.kids ? ' checked' : '') + '> Children will attend</label><label class="row small"><input type="checkbox" id="alc"' + ((draft.alcoholTouched ? draft.alcohol : defaultAlcohol(draft.type, draft.inspiration && draft.inspiration.text)) !== 'none' ? ' checked' : '') + '> Serve alcohol</label></div></div>' +
+        '<div class="row wiz-checks"><label class="row small"><input type="checkbox" id="kids"' + (draft.kids ? ' checked' : '') + '> Children will attend</label><label class="row small"><input type="checkbox" id="alc"' + ((draft.alcoholTouched ? draft.alcohol : defaultAlcohol(draft.type, draft.inspiration && draft.inspiration.text, draft)) !== 'none' ? ' checked' : '') + '> Serve alcohol</label></div></div>' +
         '<div class="panel stack"><label class="field"><span>Name your event</span><input class="input" id="name" maxlength="100" value="' + esc(draft.name) + '" placeholder="Name it, or tap an idea below"></label><span class="muted small">Ideas from your inspiration</span><div class="chips" id="names"></div><span class="muted small">Your event saves under this name in My events, so you can come back and finish anytime.</span></div>' +
         '<div class="grid2">' +
         '<div class="field"><label class="field" id="dateOne"' + (draft.dateFrom && !draft.date ? ' hidden' : '') + '><span>Date</span><input class="input" type="date" id="date" min="' + todayISO() + '" value="' + esc(draft.date) + '"></label><div class="grid2" id="dateRange"' + (draft.dateFrom && !draft.date ? '' : ' hidden') + '><label class="field"><span>Earliest date</span><input class="input" type="date" id="dateFrom" min="' + todayISO() + '" value="' + esc(draft.dateFrom || '') + '"></label><label class="field"><span>Latest date</span><input class="input" type="date" id="dateTo" min="' + todayISO() + '" value="' + esc(draft.dateTo || '') + '"></label></div><label class="row small"><input type="checkbox" id="dateFlex"' + (draft.dateFrom && !draft.date ? ' checked' : '') + '> No exact date yet, pick a range</label></div>' +
@@ -1011,7 +1017,7 @@
          '<label class="field"><span>How many you expect will come</span><input class="input num" type="number" min="1" id="expected" value="' + draft.expected + '"></label>' +
         '<label class="field"><span>Your starting point for drive times (optional)</span><input class="input" id="start" value="' + esc(draft.start) + '" placeholder="Home, hotel or ceremony address"></label>' +
         '</div>' +
-        '<div class="grid2"><div class="stack"><h3 id="alcLbl">Drinks</h3><div class="chips" id="alcohol" role="group" aria-labelledby="alcLbl">' + [['none', 'No alcohol'], ['wine', 'Beer and wine'], ['full', 'Full bar or cocktails']].map(function (o) { return '<button type="button" class="chip" data-v="' + o[0] + '" aria-pressed="' + ((draft.alcohol || defaultAlcohol(draft.type, draft.inspiration && draft.inspiration.text)) === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>' +
+        '<div class="grid2"><div class="stack"><h3 id="alcLbl">Drinks</h3><div class="chips" id="alcohol" role="group" aria-labelledby="alcLbl">' + [['none', 'No alcohol'], ['wine', 'Beer and wine'], ['full', 'Full bar or cocktails']].map(function (o) { return '<button type="button" class="chip" data-v="' + o[0] + '" aria-pressed="' + ((draft.alcohol || defaultAlcohol(draft.type, draft.inspiration && draft.inspiration.text, draft)) === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>' +
         '<div class="stack"><h3 id="payLbl">Who\u2019s paying?</h3><div class="chips" id="payer" role="group" aria-labelledby="payLbl">' + [['host', 'I\u2019m hosting and paying'], ['own', 'Everyone pays their own'], ['shared', 'We\u2019re splitting the cost']].map(function (o) { return '<button type="button" class="chip" data-v="' + o[0] + '" aria-pressed="' + ((draft.payer || 'host') === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div></div>' +
         '<div class="stack"><h3>Your must-haves</h3><span class="muted small">These are protected first when the plan is fitted to your budget.' + ((draft.priorities || []).length && draft.mustsGuessed && !draft.mustsTouched ? ' We picked the highlighted ones from your description; tap to change.' : '') + '</span><div class="chips" id="musts">' + MUSTS.map(function (m) { return '<button type="button" class="chip" data-must="' + m[0] + '" aria-pressed="' + ((draft.priorities || []).indexOf(m[0]) >= 0) + '">' + esc(m[1]) + '</button>'; }).join('') + '</div></div>' +
         '</div></details>' +
@@ -1034,7 +1040,8 @@
         var cu = E.culture(draft); if (cu) setTimeout(function () { if (!draft.guestsTouched) { $('#guests').value = cu.guests; $('#expected').value = cu.guests; } if (!draft.hoursTouched) $('#hours').value = cu.hours; }, 0); });
       $('#type').addEventListener('change', function () { draft.typeChosen = true; var t = E.typeOf(this.value); if (this.value === 'kids-birthday') $('#kids').checked = true; if (!draft.hoursTouched) $('#hours').value = t.hours; if (!draft.guestsTouched) { $('#guests').value = t.defaultGuests; $('#expected').value = t.defaultGuests; }
         if (!draft.timeTouched) $('#time').value = defaultTime(this.value, $('#kids').checked);
-        if (!draft.alcoholTouched) { var da = defaultAlcohol(this.value, draft.inspiration && draft.inspiration.text); $$('#alcohol button').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.v === da); }); $('#alc').checked = da !== 'none'; } });
+        if (!draft.alcoholTouched) { var da = defaultAlcohol(this.value, draft.inspiration && draft.inspiration.text, draft); $$('#alcohol button').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.v === da); }); $('#alc').checked = da !== 'none'; } });
+      if ($('#country')) $('#country').addEventListener('change', function () { if (draft.alcoholTouched || !$('#alcohol')) return; var da = defaultAlcohol($('#type').value, draft.inspiration && draft.inspiration.text, draft); $$('#alcohol button').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.v === da); }); if ($('#alc')) $('#alc').checked = da !== 'none'; });
       $('#dateFlex').addEventListener('change', function () { $('#dateOne').hidden = this.checked; $('#dateRange').hidden = !this.checked; });
       $('#time').addEventListener('input', function () { draft.timeTouched = true; });
       $('#hours').addEventListener('input', function () { draft.hoursTouched = true; });
@@ -1087,7 +1094,7 @@
       $('#expected').addEventListener('input', function () { draft.expectedTouched = true; });
       $('#guests').addEventListener('input', function () { if (!draft.expectedTouched && +this.value >= 1) $('#expected').value = Math.round(+this.value); });
       $('#alcohol').addEventListener('click', function () { draft.alcoholTouched = true; setTimeout(function () { var on = $('#alcohol [aria-pressed="true"]'); $('#alc').checked = !on || on.dataset.v !== 'none'; }, 0); });
-      $('#alc').addEventListener('change', function () { draft.alcoholTouched = true; var want = this.checked ? (defaultAlcohol($('#type').value, draft.inspiration && draft.inspiration.text) === 'wine' ? 'wine' : 'full') : 'none'; var cur = $('#alcohol [aria-pressed="true"]'); if (this.checked && cur && cur.dataset.v !== 'none') return; $$('#alcohol button').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.v === want); }); });   /* the checkbox and the Drinks choice under More details always agree */
+      $('#alc').addEventListener('change', function () { draft.alcoholTouched = true; var want = this.checked ? (defaultAlcohol($('#type').value, draft.inspiration && draft.inspiration.text, draft) === 'wine' ? 'wine' : 'full') : 'none'; var cur = $('#alcohol [aria-pressed="true"]'); if (this.checked && cur && cur.dataset.v !== 'none') return; $$('#alcohol button').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.v === want); }); });   /* the checkbox and the Drinks choice under More details always agree */
       ['alcohol', 'payer'].forEach(function (g) { $('#' + g).addEventListener('click', function (e) { var bt = e.target.closest('button'); if (!bt) return; $$('#' + g + ' button').forEach(function (x) { x.setAttribute('aria-pressed', x === bt); }); }); });
       $('#musts').addEventListener('click', function (e) { var b = e.target.closest('[data-must]'); if (b) draft.mustsTouched = true; if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });
       $('#setting').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; draft.settingChosen = true;
@@ -1101,7 +1108,7 @@
         var sb = $('#setting [aria-pressed="true"]'); draft.settingOpen = !!(sb && sb.dataset.v === 'unsure'); draft.setting = sb ? (draft.settingOpen || sb.dataset.v === 'ballroom' ? 'indoor' : sb.dataset.v) : null; draft.venueKind = sb && sb.dataset.v === 'ballroom' ? 'ballroom' : ''; delete draft.settingChoices; var picks = $$('#setting [aria-pressed="true"]').map(function (x) { return x.dataset.v; });
         if (picks.length > 1 && picks.every(function (v) { return v === 'indoor' || v === 'ballroom'; })) { draft.setting = 'indoor'; draft.venueKind = 'both'; }   /* both: packages show an event venue and a hotel ballroom */
         else if (picks.length > 1) { draft.settingOpen = true; draft.settingChoices = picks; draft.setting = picks[0] === 'ballroom' ? 'indoor' : picks[0]; draft.venueKind = picks[0] === 'ballroom' ? 'ballroom' : ''; }   /* she's deciding between these: the plan compares them */ draft.kids = $('#kids').checked || draft.type === 'kids-birthday'; draft.priorities = $$('#musts [aria-pressed="true"]').map(function (b) { return b.dataset.must; }); draft.tier = draft.budget ? 'F' : 'S';
-        var ab = $('#alcohol [aria-pressed="true"]'); draft.alcohol = ab ? ab.dataset.v : defaultAlcohol(draft.type, draft.inspiration && draft.inspiration.text);
+        var ab = $('#alcohol [aria-pressed="true"]'); draft.alcohol = ab ? ab.dataset.v : defaultAlcohol(draft.type, draft.inspiration && draft.inspiration.text, draft);
         var pb = $('#payer [aria-pressed="true"]'); draft.payer = pb ? pb.dataset.v : 'host';
         if ($('#area')) draft.area = readArea($('#area'), $('#areaOther'));
         matchCultureInspo(draft);
