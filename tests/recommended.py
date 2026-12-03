@@ -104,6 +104,9 @@ with sync_playwright() as p:
         pg.goto(U+base+'/overview'); pg.wait_for_selector('#pkgStart'); pg.click('#pkgStart'); pg.wait_for_selector('.pkg-cmp', timeout=20000); pg.wait_for_timeout(600); (pg.query_selector('#pkgMore') and pg.click('#pkgMore')); pg.wait_for_timeout(1200)
         ck=pk(pg, "cake"); check(n, ck[:1]==['Maca Cake Baker'], 'Houston cakes: Maca first: '+str(ck[:3]))
         dc=pk(pg, "decor"); check(n, dc[:1]==['Leah\u2019s Blissful Events'], 'Houston decor: Leah\u2019s Blissful Events first: '+str(dc[:3]))
+        shown=[c.get_attribute('data-pki') for c in pg.query_selector_all('tr[data-pkrow="decor"] td[data-pki]')]
+        check(n, shown==sorted(shown) and pg.inner_text('tr[data-pkrow="decor"] td[data-pki]').startswith('Leah'), 'Package 1 is the first column on screen: '+str(shown))
+        check(n, 'Our top picks' not in pg.inner_text('.pkg-cmp') and pg.query_selector('.pk-top') is None, 'no top-picks label on a middle package')
         if n=='phone': pg.evaluate("document.querySelector('tr[data-pkrow=\"decor\"]').scrollIntoView({block:'center'})"); pg.wait_for_timeout(200); pg.screenshot(path=f'{OUT}/rec_decor_{n}.png')
         if n=='desktop': pg.evaluate("document.querySelector('tr[data-pkrow=\"decor\"]').scrollIntoView({block:'center'})"); pg.wait_for_timeout(200); pg.screenshot(path=f'{OUT}/rec_decor_{n}.png')
         dj=pk(pg, "dj"); check(n, dj[:2]==['DJ Yamani','DJ Roy'], 'Houston Arabic wedding: DJ Yamani first, DJ Roy second: '+str(dj))

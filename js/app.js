@@ -2237,7 +2237,7 @@
     /* Step 2: every package side by side; swap anything, remove what isn't needed, choose one. */
     if (!ev.pkgConfirmed || ev.sample) {
       var addCol = pks.length > 1 && pks.length < 3 && !ev.sample, ncol = pks.length + (addCol ? 1 : 0) + 1;
-      var head = '<tr><th class="pk-corner"><span class="small muted">' + plural(cats.length, 'item') + '</span></th>' + pkOrder(pks).map(function (i, pos) { var x = pks[i]; return '<th class="pk-colh' + (PKG_TIER[i] === 'S' && pks.length > 1 ? ' pk-top' : '') + '"><span class="pk-coln">Package ' + (pos + 1) + '</span>' + (PKG_TIER[i] ? '<span class="pk-tier">' + esc(tierName(PKG_TIER[i])) + '</span><span class="small muted num pk-tot"><span class="pk-ab">about </span>' + money(E.budget(ev, PKG_TIER[i]).total) + '</span>' : '') + (ev.sample ? '' : '<button class="btn small gold" data-pkuse="' + i + '">Choose</button>' + (pks.length > 1 ? '<button class="link small quiet" data-pkdel="' + i + '">Remove</button>' : '')) + '</th>'; }).join('') +
+      var head = '<tr><th class="pk-corner"><span class="small muted">' + plural(cats.length, 'item') + '</span></th>' + pkOrder(pks).map(function (i, pos) { var x = pks[i]; return '<th class="pk-colh"><span class="pk-coln">Package ' + (pos + 1) + '</span>' + (PKG_TIER[i] ? '<span class="pk-tier">' + esc(tierName(PKG_TIER[i])) + '</span><span class="small muted num pk-tot"><span class="pk-ab">about </span>' + money(E.budget(ev, PKG_TIER[i]).total) + '</span>' : '') + (ev.sample ? '' : '<button class="btn small gold" data-pkuse="' + i + '">Choose</button>' + (pks.length > 1 ? '<button class="link small quiet" data-pkdel="' + i + '">Remove</button>' : '')) + '</th>'; }).join('') +
         (addCol ? '<th class="pk-colh pk-addcol"><button class="btn small ghost" id="pkgMore">+ Create package ' + (pks.length + 1) + '</button><span class="small muted">Different picks to compare</span></th>' : '') + '</tr>';
       var TIER_B = PKG_TIER.map(function (t) { return E.budget(ev, t); });   /* each package priced at its own tier */
       var rowsH = cats.map(function (c) {
@@ -2393,9 +2393,9 @@
   var PERFORMERS = ['transport', 'dj', 'singer', 'zaffe', 'liveMusic', 'dabke', 'dhol', 'mariachi', 'mc', 'qawwali', 'davul', 'dakka', 'flamenco', 'gospel', 'lionDance', 'secondLine'];
   function onRequest(ev, cat, x) { var ov = (ev.overrides || {})[cat]; return !!(x && x.rec && PERFORMERS.indexOf(cat) >= 0 && !(ov && ov.amount > 0)); }
   /* Package 1, 2 and 3 line up with the pricing tiers: Luxe for Less, Signature and Ultra Luxe. Choosing one sets the plan's tier. */
-  var PKG_TIER = ['S', 'L', 'U'];   /* the first package (our top picks) is Signature; shown in price order: Luxe for Less, Signature, Ultra Luxe */
+  var PKG_TIER = ['S', 'L', 'U'];   /* the first package (first-choice vendors) is Signature; packages show in order: 1, 2, 3 */
   var TIER_RANK = { L: 0, S: 1, U: 2 };
-  function pkOrder(pks) { return pks.map(function (x, i) { return i; }).sort(function (a, b) { return (PKG_TIER[a] ? TIER_RANK[PKG_TIER[a]] : 9 + a) - (PKG_TIER[b] ? TIER_RANK[PKG_TIER[b]] : 9 + b); }); }
+  function pkOrder(pks) { return pks.map(function (x, i) { return i; }); }   /* Package 1 (her first-choice vendors) always shows first, then 2 and 3 */
   function pkVenue(ev, pk) { var vc = venueCat(ev), id = pk && pk.items[vc], x = id && savedFor(ev, vc).find(function (o) { return o.id === id; }); return x ? x.name : ''; }
   function pkgData(ev, b, cats, cp) {
     var bizOf = function (cat) { var id = cp.items[cat]; return id && savedFor(ev, cat).find(function (o) { return o.id === id; }); };
