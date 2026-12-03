@@ -18,10 +18,14 @@ module.exports = function articles({ D, E, OCC, page, write, urls, esc, money, e
     const ld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: a.h1, description: a.desc, image: `${BASE}img/hero.jpg`, datePublished: '2026-11-19', dateModified: today, author: { '@type': 'Organization', name: 'Event Couture', url: BASE }, publisher: { '@type': 'Organization', name: 'Event Couture by Always Luxe', logo: { '@type': 'ImageObject', url: `${BASE}img/brand/ec-mark-256.png` } }, mainEntityOfPage: url },
       { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: a.faqs.map(([q, x]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: x } })) }];
     const more = `<h2>More articles</h2><div class="cols">${ALL.filter(x => x[0] !== slug).map(x => `<a href="../${x[0]}/">${esc(x[1])}</a>`).join('')}<a href="../">All articles</a></div>`;
-    write(`articles/${slug}/index.html`, page({ rel: 2, title: a.title, desc: a.desc, h1: a.h1, body: a.body + faqHtml(a.faqs) + more, canonical: url, ld, crumb: 'Articles' }));
+    write(`articles/${slug}/index.html`, page({ rel: 2, title: [a.title, a.title.replace(' | Event Couture', '')].find(x => x.replace(/&/g, '&amp;').length <= 70) || a.title.replace(' | Event Couture', ''), desc: a.desc, h1: a.h1, body: a.body + faqHtml(a.faqs) + more, canonical: url, ld, crumb: 'Articles' }));
     urls.splice(1, 0, url); list.push([slug, a.h1, a.desc]);
   };
-  const ALL = [['quinceanera-cost-houston', 'Quinceañera cost in Houston'], ['quinceanera-planning-checklist', 'Quinceañera planning checklist'], ['arabic-wedding-traditions-budget', 'Arabic wedding traditions and budget'], ['indian-wedding-cost-usa', 'Indian wedding cost in the US']];
+  const ALL = [['quinceanera-cost-houston', 'Quinceañera cost in Houston'], ['quinceanera-planning-checklist', 'Quinceañera planning checklist'], ['arabic-wedding-traditions-budget', 'Arabic wedding traditions and budget'], ['indian-wedding-cost-usa', 'Indian wedding cost in the US'],
+    ['how-much-does-an-event-planner-cost', 'How much does an event planner cost?'], ['do-i-need-a-wedding-planner', 'Do I need a wedding planner?'], ['wedding-planner-vs-day-of-coordinator', 'Wedding planner vs. day-of coordinator'], ['wedding-planning-checklist', 'Wedding planning checklist'],
+    ['holiday-party-planning', 'Holiday party planning guide'], ['corporate-holiday-party-houston', 'Company holiday party in Houston'], ['baby-shower-planner', 'Baby shower planner'], ['bridal-shower-planner', 'Bridal shower planner']];
+  /* the "let us plan it" box every planning article ends a section with */
+  const hire = what => `<div class="panel stack guide-planner"><b>Want us to plan your ${esc(what)} for you?</b><p class="small muted">Event Couture finds, compares, negotiates and books your venue and vendors, by phone and online, anywhere in the US. Tell us about your event and we\u2019ll get back to you within 24 hours with recommendations and a custom quote. No payment to ask.</p><div class="cta"><a class="btn gold" href="../../#/plan-for-me">Get my free consultation</a></div></div>`;
 
   /* 1. Quinceañera cost in Houston */
   { const q = occ('quince'), t = tot(q, HOU), b = bud(q, HOU), big = b.items.slice().sort((x, y) => y.mid - x.mid).slice(0, 3);
@@ -127,6 +131,145 @@ ${cta('#/start/indian-wedding', 'Plan my Indian wedding, free')}
         ['How many guests are at an Indian wedding?', `Many Indian weddings in the US have 200 to 500 guests; ${o.guests} is a common size.`],
         ['Can you have a baraat at a hotel?', 'Often yes, but ask early: many hotels allow a baraat in the driveway or parking area with set times, and some require insurance for a horse.']]
     }); }
+
+
+  /* 5. Event planner cost */
+  add('how-much-does-an-event-planner-cost', {
+    title: `How Much Does an Event Planner Cost? (${YEAR} Guide) | Event Couture`,
+    h1: `How much does an event planner cost? (${YEAR})`,
+    desc: 'What event and wedding planners charge, how flat fees, hourly rates and percentage pricing work, what is included, and how to get a quote built around your budget.',
+    body: `<p class="lead">Event planners usually charge in one of three ways: a flat fee for a defined package, an hourly rate for advice and smaller jobs, or a percentage of the total event budget for full-service planning. What you pay depends on the size of the event, how much of the work you hand over, and your city.</p>
+${cta('#/new/1', 'See what my event will cost, free')}
+<h2>The three ways planners charge</h2>${ul([
+  '<b>Flat fee:</b> one price for a set list of services, such as vendor booking or full planning. Easy to budget and compare.',
+  '<b>Hourly:</b> common for consultations, a planning roadmap or vendor recommendations when you will do the booking yourself.',
+  '<b>Percentage of the budget:</b> many full-service wedding planners charge a share of the total event budget, so the fee rises with the size of the event.'])}
+<h2>What changes the price</h2>${ul([
+  '<b>How much you hand over:</b> vendor booking only costs less than full planning with design, timeline, guest management and invitations.',
+  '<b>Event size and type:</b> a 300-guest wedding with several events takes far more work than a 30-guest shower.',
+  '<b>Time before the date:</b> planning a wedding in 3 months is more work than in 12.',
+  '<b>On-site help:</b> a coordinator at the event on the day is a separate service from planning, and usually priced separately.'])}
+<h2>What a planner can save you</h2><p>A good planner knows what vendors should cost, catches extra fees in contracts, and often gets better prices or added extras because they book vendors regularly. They also save you many hours of research, calls and follow-ups.</p>
+<h2>What the event itself costs</h2><p>Planner fees are separate from what you pay vendors. For a sense of the full budget, see the <a href="../../plan/wedding/">wedding</a>, <a href="../../plan/quinceanera/">quinceañera</a>, <a href="../../plan/birthday-party/">birthday</a> and <a href="../../plan/baby-shower/">baby shower</a> cost guides, or build a budget for your city in a minute.</p>
+${hire('event')}`,
+    faqs: [['How much does an event planner cost?', 'It depends on the size of the event and how much you hand over. Planners charge a flat fee per package, an hourly rate, or a percentage of the total budget. Event Couture gives a free consultation and a custom quote built around your event and budget.'],
+      ['Is an event planner worth the money?', 'Often, especially for weddings, quinceañeras and large events: planners know fair vendor prices, catch hidden fees and save many hours of research and calls.'],
+      ['Are planner fees included in vendor prices?', 'No. You pay vendors directly; the planner fee is separate.']]
+  });
+
+  /* 6. Do I need a wedding planner */
+  add('do-i-need-a-wedding-planner', {
+    title: `Do I Need a Wedding Planner? How to Decide (${YEAR}) | Event Couture`,
+    h1: 'Do I need a wedding planner? How to decide',
+    desc: 'Seven signs a wedding planner is worth it, what you can do yourself, and the in-between options: vendor booking only, remote planning and day-of coordination.',
+    body: `<p class="lead">You don’t need a wedding planner, but many couples are glad they had one. The question is how much time you have, how big and complicated the wedding is, and how much you enjoy calling vendors and comparing quotes.</p>
+<h2>Signs a planner is worth it</h2>${ul(['You have more than about 100 guests, or several events (engagement, mehndi, henna night, rehearsal dinner).', 'You work full time and don’t have hours each week for vendor calls.', 'You are planning from another city, or a destination wedding.', 'You have a cultural or multicultural wedding with specialist vendors to find.', 'You want a set budget kept to, with fair prices and no surprise fees.', 'Family members have strong, different opinions and you want a neutral organizer.', 'Your date is less than 6 months away.'])}
+<h2>When you might not need one</h2>${ul(['A small wedding at one venue with in-house catering and a venue coordinator.', 'You enjoy planning and have the time.', 'You already have trusted vendors from friends and family.'])}
+<h2>The in-between options</h2>${ul(['<b>Vendor booking only:</b> a planner finds, compares and books your vendors; you handle the rest.', '<b>Remote planning:</b> full planning by phone and online, often at a lower cost than an in-person planner.', '<b>Day-of coordination:</b> someone runs the wedding day itself. See <a href="../wedding-planner-vs-day-of-coordinator/">planner vs. day-of coordinator</a>.'])}
+<h2>Plan it yourself, with help</h2><p>Event Couture builds your wedding plan for free: the look, a budget for your city and guest count, top-rated venues and vendors, a 12-month checklist and invitations. Use it on your own, or ask us to take over the booking.</p>${cta('#/start/wedding', 'Start my wedding plan, free')}
+${hire('wedding')}`,
+    faqs: [['Do I really need a wedding planner?', 'Not always. A planner is most worth it for larger weddings, several events, cultural weddings, planning from another city, or when you have little time. Small one-venue weddings often go fine without one.'],
+      ['What is the difference between a wedding planner and a coordinator?', 'A planner helps for months before the wedding: budget, vendors, design and timeline. A day-of coordinator runs the wedding day itself, usually starting a few weeks before.'],
+      ['Can a wedding planner work remotely?', 'Yes. Much of planning is research, calls, quotes and contracts, which can all be done by phone and online.']]
+  });
+
+  /* 7. Planner vs day-of coordinator */
+  add('wedding-planner-vs-day-of-coordinator', {
+    title: `Wedding Planner vs. Day-of Coordinator: What’s the Difference? | Event Couture`,
+    h1: 'Wedding planner vs. day-of coordinator: what’s the difference?',
+    desc: 'What a wedding planner does, what a day-of coordinator does, how they differ in timing and cost, and which one you need.',
+    body: `<p class="lead">A wedding planner helps for months before the wedding; a day-of coordinator makes sure the wedding day itself runs on time. Many couples use one, some use both.</p>
+<style>.guide table.vs{width:100%;border-collapse:collapse}.guide table.vs th,.guide table.vs td{text-align:left;vertical-align:top;padding:10px 8px;border-bottom:1px solid var(--line,#eadfcc);overflow-wrap:normal;word-break:normal;hyphens:none}.guide table.vs td:first-child{width:28%}.guide table.vs b{overflow-wrap:normal;word-break:normal}</style><div class="panel"><table class="vs"><thead><tr><th></th><th>Wedding planner</th><th>Day-of coordinator</th></tr></thead><tbody>
+<tr><td><b>When</b></td><td>From early planning to the wedding</td><td>Usually the last 4 to 8 weeks and the day</td></tr>
+<tr><td><b>Budget and vendors</b></td><td>Builds the budget, finds, compares and books vendors</td><td>Works with vendors you already booked</td></tr>
+<tr><td><b>Design</b></td><td>Helps choose the look, colors and decor</td><td>Sets up what you planned</td></tr>
+<tr><td><b>Timeline</b></td><td>Builds the full planning timeline</td><td>Builds and runs the wedding-day schedule</td></tr>
+<tr><td><b>On the day</b></td><td>Depends on the package</td><td>On site, managing vendors and timing</td></tr></tbody></table></div>
+<h2>Which one do you need?</h2>${ul(['<b>Choose a planner</b> if you need help finding vendors, staying on budget or designing the event.', '<b>Choose a day-of coordinator</b> if everything is booked and you just want someone to run the day.', '<b>Choose both</b> for large weddings, several events or cultural weddings with many moving parts.'])}
+<p>Event Couture’s planning service is remote: we find, negotiate and book your vendors and build the timeline your vendors follow, by phone and online. Many venues include a coordinator on the day, and we can help you find one if yours doesn’t.</p>
+${hire('wedding')}`,
+    faqs: [['Is a day-of coordinator the same as a wedding planner?', 'No. A planner helps for months before the wedding with budget, vendors and design; a day-of coordinator runs the wedding day itself.'],
+      ['Does my venue coordinator count as a day-of coordinator?', 'Partly. Venue coordinators look after the venue, the food and the room, but usually not your outside vendors, family photos or the ceremony order. Ask what they cover.']]
+  });
+
+  /* 8. Wedding planning checklist */
+  { const w = occ('wedding'), d = new Date(); d.setFullYear(d.getFullYear() + 1); const ev = Object.assign({}, evFor(w, NAT), { date: d.toISOString().slice(0, 10) }); E.useCountry(NAT);
+    const steps = E.checklist(ev, new Date()); const t = tot(w, NAT);
+    add('wedding-planning-checklist', {
+      title: `Wedding Planning Checklist: 12-Month Timeline (${YEAR}) | Event Couture`,
+      h1: 'Wedding planning checklist: a 12-month timeline',
+      desc: 'A month-by-month wedding planning checklist: what to book first, when to send invitations, and the final-week to-dos, plus what a wedding costs.',
+      body: `<p class="lead">About 12 months is a comfortable time to plan a wedding. Book the venue first, then the vendors who sell out (photographer, caterer, music), then the details. Here is the order, month by month.</p>${cta('#/start/wedding', 'Make my checklist with my date, free')}
+<h2>12 to 10 months before</h2>${ul(['Set the budget and a first guest list; the guest count drives almost every cost.', 'Choose the date and book the venue.', 'Book the photographer, caterer (if not in-house) and DJ or band.', 'Start dress shopping: many gowns take 4 to 6 months to arrive.'])}
+<h2>9 to 6 months before</h2>${ul(['Book the florist, officiant, videographer, and hair and makeup.', 'Send save-the-dates, especially for out-of-town guests.', 'Reserve hotel room blocks.', 'Build the registry.'])}
+<h2>5 to 3 months before</h2>${ul(['Order the cake and rentals; confirm decor and lighting.', 'Plan the ceremony and the reception order with your vendors.', 'Order invitations; send them 6 to 8 weeks before.', 'Book transportation.'])}
+<h2>The last 2 months</h2>${ul(['Track RSVPs and finish the seating chart.', 'Final dress fittings; break in the shoes.', 'Give vendors the final guest count, usually 2 to 3 weeks before.', 'Share the day-of schedule with vendors and the wedding party; pay balances and prepare tips.'])}
+<h2>Your checklist, counted back from your date</h2><p>Event Couture turns this into a checklist with real due dates from your wedding date:</p><ol class="plain">${steps.slice(0, 12).map(c => `<li>${esc(c.text)}</li>`).join('')}</ol>
+<h2>What a wedding costs</h2><p>For about ${w.guests} guests, ${money(t[0], NAT)} to ${money(t[2], NAT)} at average US prices in ${YEAR}. See the <a href="../../plan/wedding/">full wedding budget</a> or <a href="../../plan/">your city</a>.</p>
+${hire('wedding')}`,
+      faqs: [['What should I book first for a wedding?', 'The venue, since it sets the date and guest count. Then the photographer, caterer and music, which sell out early for popular dates.'],
+        ['When should wedding invitations go out?', '6 to 8 weeks before the wedding, or 10 to 12 weeks for a destination wedding. Save-the-dates go out 6 to 8 months before.'],
+        ['Can I plan a wedding in 6 months?', 'Yes. Book the venue, photographer, caterer and music in the first month, and choose a dress that ships quickly.']]
+    }); }
+
+  /* 9. Holiday party planning */
+  { const h = occ('holiday'), t = tot(h, NAT), tc = tot(occ('christmas'), NAT);
+    add('holiday-party-planning', {
+      title: `Holiday Party Planning Guide: Checklist, Ideas and Budget (${YEAR}) | Event Couture`,
+      h1: 'Holiday party planning guide: checklist, ideas and budget',
+      desc: `How to plan a holiday or Christmas party: a timeline, venue and theme ideas, food and drink amounts, and what it costs (about ${money(t[0], NAT)} to ${money(t[2], NAT)} for ${h.guests} guests).`,
+      body: `<p class="lead">December weekends fill up fast, so the earlier you lock in a date and venue, the better. For about ${h.guests} guests, a holiday party costs about <b>${money(t[0], NAT)}</b> done simply, <b>${money(t[1], NAT)}</b> with the key pieces handled by pros, and <b>${money(t[2], NAT)}</b> or more for full-service luxury, at average US prices in ${YEAR}. A Christmas party for ${occ('christmas').guests} guests runs about ${money(tc[0], NAT)} to ${money(tc[2], NAT)}.</p>
+${cta('#/start/holiday', 'Plan my holiday party, free')}
+<h2>Holiday party timeline</h2>${ul(['<b>6 to 8 weeks before:</b> set the budget and guest list, pick the date, book the venue or restaurant private room.', '<b>4 to 6 weeks:</b> book catering, a DJ or band, a photographer or photo booth; send invitations.', '<b>2 to 3 weeks:</b> order decor and florals; plan games, gifts or a toast.', '<b>1 week:</b> confirm the final count with the venue and caterer; share the schedule.'])}
+<h2>Theme ideas</h2>${ul(['<b>Winter white and gold:</b> ivory linens, gold candles and white florals.', '<b>Blue and silver:</b> velvet blue ribbons, silver ornaments and a snowy tablescape.', '<b>Classic red and green:</b> plaid, pine garland and a hot cocoa bar.', '<b>New Year’s glam:</b> black and gold, sparkle and a midnight toast.'])}
+<h2>Where the money goes (Signature, ${h.guests} guests)</h2>${lines(h, NAT)}
+<h2>Save on a holiday party</h2>${ul(['Host on a Thursday or Sunday, or in early December or January, when venues have more openings.', 'A restaurant private room includes food, tables and service.', 'Spend on lighting, candles and one statement piece instead of decor everywhere.'])}
+<p>Planning a work party? See <a href="../corporate-holiday-party-houston/">company holiday parties in Houston</a>.</p>
+${hire('holiday party')}`,
+      faqs: [['How far ahead should I plan a holiday party?', '6 to 8 weeks for most parties; 3 to 4 months for a large company party on a December Friday or Saturday.'],
+        [`How much does a holiday party cost?`, `About ${money(t[0], NAT)} to ${money(t[2], NAT)} for ${h.guests} guests at average US prices in ${YEAR}.`],
+        ['Can I still plan a holiday party in December?', 'Yes. Look at weeknights, Sundays, restaurant private rooms and early January dates, which are easier to book at short notice.']]
+    }); }
+
+  /* 10. Company holiday party Houston */
+  { const c = occ('corporate'), h = occ('holiday'), t = tot(h, HOU, { guests: 80, expected: 80 }), tc = tot(c, HOU);
+    add('corporate-holiday-party-houston', {
+      title: `Company Holiday Party in Houston: Venues, Costs and Planning (${YEAR}) | Event Couture`,
+      h1: `Company holiday party in Houston: venues, costs and planning (${YEAR})`,
+      desc: `Plan your company holiday party in Houston: venue areas, timing, and costs (about ${money(t[0], HOU)} to ${money(t[2], HOU)} for 80 guests). We can plan and book it for you.`,
+      body: `<p class="lead">A company holiday party for about 80 guests in Houston costs about <b>${money(t[0], HOU)}</b> done simply, <b>${money(t[1], HOU)}</b> with the key pieces handled by pros, and <b>${money(t[2], HOU)}</b> or more for full-service luxury, in ${YEAR}, including Texas sales tax and tips.</p>
+${cta('#/start/holiday/' + encodeURIComponent(HOU), 'Get my Houston party budget, free')}
+<h2>Cost by headcount</h2>${sizes(h, HOU, [30, 50, 80, 120, 200])}
+<h2>Where to host it</h2>${ul(['<b>Galleria / Uptown:</b> hotel ballrooms and upscale restaurant private rooms, easy parking.', '<b>Downtown:</b> rooftops, historic venues and hotels close to many offices.', '<b>The Heights and Montrose:</b> restaurants, lofts and bars with private rooms for smaller teams.', '<b>Energy Corridor, Sugar Land and The Woodlands:</b> hotels and conference venues close to suburban offices.'])}
+<h2>Planning tips for work parties</h2>${ul(['Thursday nights and the first or second week of December are easier to book than mid-December Fridays.', 'Ask the venue for a food-and-drink minimum instead of a room fee; it is often the better deal.', 'Offer non-alcoholic drinks, plan rides home, and set an end time.', 'Add a photo booth, a short awards moment or a raffle so the party has a focal point.', 'Too late for December? A January "new year" party is easier to book and often cheaper.'])}
+<p>For other company events, see the <a href="../../corporate-event-planner/">corporate event planner</a> guide.</p>
+${hire('company holiday party')}`,
+      faqs: [['How much does a company holiday party cost in Houston?', `About ${money(t[0], HOU)} to ${money(t[2], HOU)} for 80 guests in ${YEAR}, depending on the venue, food, drinks and entertainment.`],
+        ['Can someone plan our office holiday party for us?', 'Yes. Event Couture can find and book the venue, catering, entertainment and decor for your company party in Houston, by phone and online.'],
+        ['When should we book a December company party?', '2 to 4 months ahead for a Friday or Saturday in December. Weeknights and January dates are easier at short notice.']]
+    }); }
+
+  /* 11-12. Shower planners */
+  for (const [slug, key, nm, ideas] of [
+    ['baby-shower-planner', 'baby-shower', 'baby shower', ['Sage garden brunch', 'Oh baby balloon arch in soft neutrals', 'Teddy bear picnic', 'Twinkle twinkle little star', 'Boho rainbow']],
+    ['bridal-shower-planner', 'bridal-shower', 'bridal shower', ['Garden tea party', 'Brunch with a mocktail bar', 'Something blue', 'Parisian café', 'Mediterranean long table']]]) {
+    const o = occ(key), t = tot(o, NAT), th = tot(o, HOU);
+    add(slug, {
+      title: `${nm.replace(/\b\w/g, x => x.toUpperCase())} Planner: Ideas, Costs and Planning Help (${YEAR}) | Event Couture`,
+      h1: `${nm[0].toUpperCase() + nm.slice(1)} planner: ideas, costs and planning help`,
+      desc: `Plan a ${nm} without the stress: theme ideas, a timeline, what it costs (about ${money(t[0], NAT)} to ${money(t[2], NAT)} for ${o.guests} guests), or let us plan it for you.`,
+      body: `<p class="lead">For about ${o.guests} guests, a ${nm} costs about <b>${money(t[0], NAT)}</b> done simply, <b>${money(t[1], NAT)}</b> with the key pieces handled by pros, and <b>${money(t[2], NAT)}</b> or more for full-service luxury, at average US prices in ${YEAR}. In Houston it runs about ${money(th[0], HOU)} to ${money(th[2], HOU)}.</p>
+${cta('#/start/' + key, `Plan my ${nm}, free`)}
+<h2>Theme ideas</h2>${ul(ideas.map(esc))}
+<h2>Timeline</h2>${ul(['<b>8 weeks before:</b> set the budget and guest list, choose the date and venue (restaurant private room, tea room or home).', '<b>6 weeks:</b> send invitations; book the cake, balloons and a photographer if you want one.', '<b>3 to 4 weeks:</b> plan the menu, games and favors; order decor.', '<b>1 week:</b> confirm the headcount; prepare a simple schedule for the day.'])}
+<h2>Where the money goes (Signature, ${o.guests} guests)</h2>${lines(o, NAT)}
+<h2>Where to host it</h2><p>Restaurant private rooms and tea rooms are the easiest: food, tables and cleanup are included. At home costs the least; add a balloon installation, a dessert table and rented chairs and linens.</p>
+${hire(nm)}`,
+      faqs: [[`How much does a ${nm} cost?`, `About ${money(t[0], NAT)} to ${money(t[2], NAT)} for ${o.guests} guests at average US prices in ${YEAR}.`],
+        [`Can I hire someone to plan a ${nm}?`, `Yes. Event Couture can plan your ${nm} for you: venue, food, cake, balloons, decor and invitations, by phone and online.`],
+        [`How far ahead should I plan a ${nm}?`, 'About 6 to 8 weeks, and send invitations 4 to 6 weeks before.']]
+    });
+  }
 
   /* the hub */
   const hub = `<p class="lead">Guides to plan and budget your event, with real ${YEAR} prices from the Event Couture planning engine.</p><div class="stack">${list.map(([s, h, d]) => `<a class="panel stack" style="text-decoration:none" href="${s}/"><b>${esc(h)}</b><span class="small muted">${esc(d)}</span></a>`).join('')}</div>`;

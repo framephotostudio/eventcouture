@@ -48,7 +48,7 @@ function build(ctx) {
       offers: { '@type': 'Offer', name: 'Planning deposit', priceCurrency: 'USD', price: '50', description: 'Starts vendor sourcing; applied to your custom package and refunded if no options fit your budget' } },
       { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }];
     const faqHtml = `<h2>Questions people ask</h2><div class="faq">${faqs.map(([q, a]) => `<details class="panel"><summary><b>${esc(q)}</b></summary><p>${esc(a)}</p></details>`).join('')}</div>`;
-    write(`${slug}/index.html`, page({ rel: 1, title: `${title} (${YEAR}) | Event Couture`, desc, h1, body: body + faqHtml, canonical: `${BASE}${slug}/`, ld, crumb: h1 }));
+    write(`${slug}/index.html`, page({ rel: 1, title: [`${title} (${YEAR}) | Event Couture`, `${title} | Event Couture`, title].find(x => x.length <= 70) || title, desc, h1, body: body + faqHtml, canonical: `${BASE}${slug}/`, ld, crumb: h1 }));
     urls.splice(1, 0, `${BASE}${slug}/`); pages.push(slug);
   };
 
@@ -87,7 +87,7 @@ ${how}${cta(o, city)}${more}${P.nearCities.length ? `<h2>${esc(k.key === 'event'
         ...(cu ? [[`Can you plan a traditional ${what}?`, `Yes. ${cu.blurb} We book vendors who specialize in ${what}s.`]] : []),
         [`How far ahead should I book?`, k.pk === 'small' ? 'For most parties, 4 to 8 weeks ahead gives the best choice of venues and vendors. Shorter notice is often possible too.' : 'Ideally 9 to 12 months ahead for a wedding or quinceañera, since popular venues and vendors book early. Shorter timelines are possible; send a request and we will tell you what is available.'],
         [`Can I plan it myself instead?`, `Yes. Event Couture’s free planner builds the look, a budget for ${c} prices, local vendors and a checklist, and you can switch to our planning service anytime.`]];
-      add(slug, title, `${h1}: let us plan it for you. We find, negotiate and book your vendors in ${c}, with a free consultation and a custom quote built around your budget.`, h1, body, faqs, { '@type': 'City', name: city });
+      add(slug, title, `${h1}: we find, negotiate and book your vendors in ${c}. Free consultation and a custom quote for your budget.`, h1, body, faqs, { '@type': 'City', name: city });
     }
   }
 
