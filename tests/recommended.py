@@ -21,6 +21,7 @@ def check(n, ok, what): print(n, 'OK  ' if ok else 'FAIL', what); (None if ok el
 def plan(pg, city, start='#/start/arabic-wedding/', text='Ivory and gold wedding with a grand zaffe entrance'):
     pg.goto(U+start); pg.wait_for_selector('#text'); pg.fill('#text', text); pg.click('#next'); pg.wait_for_selector('#type')
     if city.endswith((', ON',', BC',', QC',', AB')): pg.select_option('#country','CA'); pg.wait_for_timeout(200)
+    if city.endswith(', UAE'): pg.select_option('#country','AE'); pg.wait_for_timeout(200)
     pg.select_option('#city', city); pg.fill('#guests','200'); pg.click('#setting [data-v=indoor]'); pg.click('#next')
     pg.wait_for_selector('.concept', timeout=20000); pg.click('.concept button >> nth=0'); pg.wait_for_selector('.plan-head')
     return '#/'+'/'.join(pg.url.split('#/')[1].split('/')[:2])
@@ -103,6 +104,7 @@ with sync_playwright() as p:
         check(n, vn[:1]==['The Peach Orchard Venue'] and hr2[:1]==['Wassim Hair Stylist'] and 'Decor 2 Remember' not in fl, 'The Woodlands: Peach Orchard venue, Houston hair picks, local florists: '+str(vn[:2])+str(hr2[:1])+str(fl[:2]))
         pg.goto(U+base+'/overview'); pg.wait_for_selector('#pkgStart'); pg.click('#pkgStart'); pg.wait_for_selector('.pkg-cmp', timeout=20000); pg.wait_for_timeout(600); (pg.query_selector('#pkgMore') and pg.click('#pkgMore')); pg.wait_for_timeout(1200)
         ck=pk(pg, "cake"); check(n, ck[:1]==['Maca Cake Baker'], 'Houston cakes: Maca first: '+str(ck[:3]))
+        ph=pk(pg, "photographer"); check(n, ph[:2]==['MA Production USA','AJ Photography (Ali Aljanabi)'], 'Houston photographers: MA Production, then AJ Photography: '+str(ph[:3]))
         dc=pk(pg, "decor"); check(n, dc[:1]==['Leah\u2019s Blissful Events'], 'Houston decor: Leah\u2019s Blissful Events first: '+str(dc[:3]))
         shown=[c.get_attribute('data-pki') for c in pg.query_selector_all('tr[data-pkrow="decor"] td[data-pki]')]
         check(n, shown==sorted(shown) and pg.inner_text('tr[data-pkrow="decor"] td[data-pki]').startswith('Leah'), 'Package 1 is the first column on screen: '+str(shown))
@@ -119,6 +121,10 @@ with sync_playwright() as p:
         hr=pk(pg, "hair"); check(n, hr[:1]==['Wassim Hair Stylist'] or hr[:1]==['Makeup by Suzette'], 'classic Houston event: a recommended hair stylist first: '+str(hr[:2]))
         t=pg.inner_text('.pkg-cmp'); check(n, 'DJ Mosses' not in t and 'Chris Hawat' not in t and 'DJ Yamani' in t, 'classic Houston party: DJ Yamani shows, the LA DJ and Arabic singer do not')
         if n=='phone': pg.evaluate("document.querySelector('tr[data-pkrow=\"dj\"]').scrollIntoView({block:'center'})"); pg.wait_for_timeout(200); pg.screenshot(path=f'{OUT}/rec_yamani_{n}.png')
+        base=plan(pg, 'Washington, DC'); pg.goto(U+base+'/overview'); pg.wait_for_selector('#pkgStart'); pg.click('#pkgStart'); pg.wait_for_selector('.pkg-cmp', timeout=20000); pg.wait_for_timeout(600); (pg.query_selector('#pkgMore') and pg.click('#pkgMore')); pg.wait_for_timeout(1200)
+        zf=pk(pg, "zaffe"); check(n, zf[:1]==['Mohamed Karzon'], 'Washington DC Arabic wedding: Mohamed Karzon first for drums: '+str(zf[:3]))
+        base=plan(pg, 'Dubai, UAE'); pg.goto(U+base+'/overview'); pg.wait_for_selector('#pkgStart'); pg.click('#pkgStart'); pg.wait_for_selector('.pkg-cmp', timeout=20000); pg.wait_for_timeout(600); (pg.query_selector('#pkgMore') and pg.click('#pkgMore')); pg.wait_for_timeout(1200)
+        rt=pk(pg, "rentals"); check(n, rt[:1]==['Neoon 366'], 'Dubai rentals: Neoon 366 first: '+str(rt[:3]))
         check(n, not e, 'no page errors '+str(e)); check(n, pg.evaluate('document.documentElement.scrollWidth')<=w, 'no sideways scroll')
         ctx.close()
     b.close()
