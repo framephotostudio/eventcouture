@@ -59,6 +59,7 @@
     popcornCart:  { name: 'Popcorn and cotton candy cart', group: 'Food and drink', fixed: [200, 600], flat: true, tier: 'U', taxable: true },
     booth360:     { name: '360 video booth', group: 'Memories', fixed: [500, 1200], flat: true, tier: 'U' },
     livePainter:  { name: 'Live event painter', group: 'Memories', fixed: [800, 2500], flat: true, tier: 'U' },
+    bellyDancer:  { name: 'Belly dancer', group: 'Music and fun', fixed: [300, 900], flat: true, tier: 'SU', tip: true },
     caricature:   { name: 'Caricature artist', group: 'Music and fun', fixed: [300, 800], flat: true, tier: 'U', tip: true },
     flowerWall:   { name: 'Flower wall backdrop', group: 'Style', fixed: [300, 900], flat: true, tier: 'U', taxable: true },
     bounceHouse:  { name: 'Bounce house and inflatables', group: 'Music and fun', fixed: [200, 600], flat: true, tier: 'U' },
@@ -180,7 +181,7 @@
       scale: { singer: 1.6 },   /* an Arabic singer's full band and zaffe-ready sound costs more */
       add: ['kosha'],
       labels: { singer: 'Arabic singer with live band', officiant: 'Officiant (sheikh or priest)', catering: 'Middle Eastern catering', cake: 'Wedding cake and Arabic sweets', dj: 'DJ (Arabic and international music)' },
-      search: { singer: 'arabic wedding singer and band', dj: 'arabic wedding DJ', zaffe: 'zaffe group wedding', dabke: 'dabke dance group', kosha: 'wedding kosha stage decor', catering: 'middle eastern mediterranean catering', officiant: 'sheikh imam or priest wedding officiant' },
+      search: { singer: 'arabic wedding singer and band', bellyDancer: 'belly dancer for weddings', dj: 'arabic wedding DJ', zaffe: 'zaffe group wedding', dabke: 'dabke dance group', kosha: 'wedding kosha stage decor', catering: 'middle eastern mediterranean catering', officiant: 'sheikh imam or priest wedding officiant' },
       hint: 'arabic,arab,lebanese,middle eastern,mediterranean,zaffe,zaffa,kosha',
       moments: [[-30, 'Guests arrive and are seated'], [0, 'Zaffe: drums and dancers lead the couple in'], [20, 'The couple takes their seats at the kosha'], [40, 'First dance'], [60, 'Dinner'], [120, 'Dabke and dancing'], [180, 'Cake cutting and sweets'], ['end', 'Send-off']],
       /* The same traditions for the engagement party (khutbe or katb el kitab). */
@@ -415,6 +416,7 @@
       { id: 'livePainter', only: ['wedding', 'engagement', 'anniversary', 'gala', 'quince'] } ] },
     { group: 'Music and fun', items: [
       { id: 'dj' }, { id: 'liveMusic' },
+      { id: 'bellyDancer', only: ['wedding', 'engagement'], cultures: ['arabic'] },   /* an add-on for Arabic weddings and engagements */
       { id: 'caricature', only: ['birthday', 'kids-birthday', 'graduation', 'corporate', 'sweet16', 'retirement', 'holiday', 'christmas', 'milestone'] },
       ] },
     { group: 'Style and wow', items: [
@@ -824,7 +826,11 @@
       /* Dec 3, 2026 additions, ranked after the vendors she already placed: Houston venue, photo and video, belly dancer; D.C. percussionist; Dubai LED event furniture; DJ SAS nationwide for Arabic weddings */
       { name: 'The Blank Space at Memorial', ig: 'theblankspaceatmemorial', site: 'https://blankspacevenuehtx.com', maps: 'The Blank Space at Memorial 14348 Memorial Dr Houston TX 77079', cats: ['venue'], cities: ['Houston, TX'], weight: 9, note: 'Industrial modern event space on Memorial Dr in west Houston for weddings, quincea\u00f1eras, birthdays and celebrations. Schedule a tour at (832) 818-3635' },
       { name: 'AJ Photography (Ali Aljanabi)', ig: 'ajphotography1989', site: 'https://alialjanabi89.com', cats: ['photographer', 'videographer'], cities: ['Houston, TX'], weight: 35, note: 'Houston wedding photographer and videographer for weddings, events and business, including Arabic weddings' },
-      { name: 'Sara Raqasa Masriya', ig: 'sararaqsbellydance', cats: ['entertainment'], cities: ['Houston, TX'], onlyTypes: ['birthday', 'milestone', 'bachelorette', 'engagement', 'anniversary', 'wedding', 'gala', 'holiday', 'christmas', 'dinner', 'other'], weight: -3, note: 'Egyptian belly dancer based in Houston for weddings, parties, restaurant nights and events. Book by Instagram message' },
+      { name: 'Sara Raqasa Masriya', ig: 'sararaqsbellydance', cats: ['bellyDancer'], cities: ['Houston, TX'], note: 'Egyptian belly dancer based in Houston for Arabic weddings, engagements and celebrations. Book by Instagram message' },
+      { name: 'Sahara Houston Bellydancer', ig: 'sahara_bellydancer_houston', cats: ['bellyDancer'], cities: ['Houston, TX'], weight: 18, note: 'Houston belly dance shows for weddings, engagements and events; creator of the Yallabina belly dance troupe' },
+      { name: 'Bija', ig: 'bellydancewithbija', cats: ['bellyDancer'], cities: ['Houston, TX'], weight: 17, note: 'Houston belly dancer for events, live music nights and restaurants. Book by Instagram message' },
+      { name: 'Caroline Bellydancer', ig: 'carol_bellydance', cats: ['bellyDancer'], cities: ['Los Angeles, CA', 'Orange County, CA', 'Long Beach, CA'], note: 'Professional belly dancer in Los Angeles, Orange County and the Inland Empire for weddings, events, stage and TV' },
+      { name: 'Sherok', ig: 'belly_dancer_sherok', cats: ['bellyDancer'], country: 'EG', note: 'Belly dancer in Egypt for weddings and celebrations. Book through her Instagram' },
       { name: 'Mohamed Karzon', ig: 'karzon.mohamed', site: 'https://linktr.ee/karzon.mohamed', cats: ['liveMusic', 'zaffe'], cities: ['Washington, DC'], note: 'Percussionist based in Washington, D.C., with degrees in classical and Arabic music: live drums for weddings, private events and live shows' },
       { name: 'Neoon 366', ig: 'neoon366', cats: ['rentals', 'lighting'], country: 'AE', note: 'LED infinity event furniture designed and made in Dubai: DJ booths, serving tables, coffee stations and glowing display pieces' },
       { name: 'DJ SAS', ig: 'dj.sas.samer', site: 'https://www.sasdj.com', cats: ['dj'], country: 'US', cultures: ['arabic'], weight: -1000, note: 'DJ SAS (Samer Al-Falahat): international pro DJ and sound and light engineer based in Atlanta, voted #1 DJ in Jordan in 2012; Arabic and international music for weddings, engagements, henna nights and events; serves nationwide. sasdj.com' },
