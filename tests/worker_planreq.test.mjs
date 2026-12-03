@@ -16,4 +16,8 @@ r = await call('/api/planreq', null, 'GET'); assert.equal(r.status, 403, 'the li
 r = await call('/api/planreq', null, 'GET', { 'x-admin-code': 'local-test-only' }); const j = await r.json(); assert.equal(j.requests.length, 1, 'the owner sees it');
 r = await call('/api/planreq/set', { id: saved.id, status: 'handled' }, 'POST', { 'x-admin-code': 'local-test-only' }); assert.equal(r.status, 200);
 assert.equal(JSON.parse(store.get('preq:' + saved.id)).status, 'handled', 'marked handled');
+r = await call('/api/planreq/new', { name: 'Ana', phone: '713 555 0101', help: ['Decor and styling', 'DJ or music'], start: '7:00 PM', end: '11:00 PM', venue: 'The Grand Hall', budgets: 'Decor $2,000', theme: 'Lavender', photos: 'https://pinterest.com/x', stage: 'ready', depositOk: true });
+assert.equal(r.status, 200);
+const ana = [...store.values()].map(v => JSON.parse(v)).find(x => x.name === 'Ana');
+assert.deepEqual([ana.help, ana.start, ana.end, ana.venue, ana.budgets, ana.theme, ana.photos, ana.stage, ana.depositOk], [['Decor and styling', 'DJ or music'], '7:00 PM', '11:00 PM', 'The Grand Hall', 'Decor $2,000', 'Lavender', 'https://pinterest.com/x', 'ready', true], 'the full intake is saved');
 console.log('plan requests ok');

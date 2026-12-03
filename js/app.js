@@ -1710,9 +1710,7 @@
   /* At the moment she's looking at her packages: offer to have Event Couture book it all, with the matching planning package */
   function bookForMeBox(ev) {
     if (CFG.app || ev.sample) return '';
-    var big = !!ev.culture || /wedding|engagement|quince|gala|corporate|conference|team|sweet16|anniversary|retirement|holiday|christmas/i.test(ev.type || '');
-    var k = PR_PKGS[big ? 0 : 2], k2 = big ? PR_PKGS[1] : null;
-    return '<div class="book-for-me"><div class="grow"><b>Love this plan? Let us book it for you.</b><span class="small muted"> We contact, compare and book every vendor in ' + esc((ev.city || '').split(',')[0] || 'your city') + ', by phone and online. ' + esc(k.name) + ' (' + esc(k.id.toLowerCase()) + ') from ' + k.from + (k2 ? ' \u00b7 ' + esc(k2.name) + ' (' + esc(k2.id.toLowerCase()) + ') from ' + k2.from : '') + '. Holiday special, no payment to send a request.</span></div><a class="btn gold" href="#/plan-for-me" data-planner data-bfm>See what\u2019s included</a></div>';
+    return '<div class="book-for-me"><div class="grow"><b>Love this plan? Let us book it for you.</b><span class="small muted"> We contact, compare and book every vendor in ' + esc((ev.city || '').split(',')[0] || 'your city') + ', by phone and online, with a custom quote built around your budget. Free consultation, no payment to send a request.</span></div><a class="btn gold" href="#/plan-for-me" data-planner data-bfm>Tell us about your event</a></div>';
   }
   function plannerBox(ev) { return CFG.app || ev.sample ? '' : '<div class="panel planner-box"><div class="grow"><b>Want us to plan it for you?</b><span class="small muted"> Our paid planning service finds and books your vendors and builds your schedule, by phone and online. Send us a quick request, or text, Instagram or email us, and we\u2019ll get back to you.</span></div><div class="row"><a class="btn small gold" href="#/plan-for-me" data-planner>Send a request</a><a class="btn small ghost" href="sms:+17135343603" data-planner>Text 713-534-3603</a><a class="btn small ghost" href="https://instagram.com/always_luxe" target="_blank" rel="noopener" data-planner>Instagram @always_luxe</a><a class="btn small ghost" href="mailto:hello@eventcouture.app" data-planner>Email us</a></div></div>'; }
   TAB_VIEWS.overview = function (ev, b) {
@@ -3964,55 +3962,45 @@
     }).catch(function () {});
   }
   /* Owner only: approve reviews. The admin code is typed each time and kept only on this page. */
-  /* "Let us plan it for you": a short request for the founder's paid planning service; she's alerted by email (GitHub) and reads it at #/admin/requests */
-  /* The planning packages, each with what's included. Weddings and large events: Vendor Booking or Full Planning; smaller parties: Party Planning. */
-  var PR_PKGS = [
-    { id: 'Vendor Booking', name: 'The Atelier', for: 'Weddings, engagements, quinceañeras & large events', was: '$2,500', from: '$1,900',
-      inc: ['Venue & vendor research and booking', 'Vendors matched to your budget and city', 'Quotes compared & prices negotiated', 'Vendor communication & final details', 'Vendor confirmations before your event'] },
-    { id: 'Full Planning', name: 'The Haute Couture', for: 'Weddings, engagements, quinceañeras & large events', was: '$3,500', from: '$2,500', top: true,
-      inc: ['Everything in The Atelier', 'Budget management & planning', 'Decoration & color direction', 'Floor plan & seating-chart guidance', 'Invitations, RSVPs & gift registry', 'Custom event-day timeline for every vendor'] },
-    { id: 'Party Planning', name: 'The Soir\u00e9e', for: 'Birthdays, showers, graduations & more', was: '$750', from: '$500',
-      inc: ['Theme & decoration ideas', 'Venue & vendor research and booking', 'Budget & planning checklist', 'Invitations & RSVPs', 'Custom party-day timeline'] }];
+  /* "Let us plan it for you": a request for the founder's planning service; she's alerted by email (GitHub) and reads it at #/admin/requests */
+  /* No package prices: every event is different, so she quotes each one. A $50 deposit, applied to the package, starts vendor sourcing. */
+  var PR_SERVICES = ['Full planning', 'Venue', 'Decor and styling', 'Balloons and backdrop', 'Florals', 'Catering', 'Cake and desserts', 'DJ or music', 'Entertainment', 'Photography', 'Videography', 'Hair and makeup', 'Rentals', 'Invitations', 'Day-of coordination'];
   function planForMePage() {
     var last = Object.values(events()).filter(function (e) { return e && !e.sample; }).sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); })[0] || {};
-    var BIG = /wedding|engagement|quince|gala|corporate|conference|team building|sweet ?16|anniversary|retirement|holiday|christmas/i;
-    var lastBig = last.type ? BIG.test(last.culture ? 'wedding' : last.type) : true;
-    frame('<div class="wizard stack-lg pr-page"><div class="stack"><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><h2>Let us plan it for you</h2><span class="badge sale">Holiday special</span></div><p class="muted">Choose a package and send your request. We’ll get back to you within 24 hours. No payment now.</p></div>' +
+    var fld = function (id, label, attrs, opt) { return '<label class="field"><span>' + label + (opt ? ' <span class="muted small">(optional)</span>' : '') + '</span><input class="input" id="' + id + '" ' + attrs + '></label>'; };
+    frame('<div class="wizard stack-lg pr-page"><div class="stack"><h2>Let us plan it for you</h2><p class="muted">Tell us about your event and we’ll get back to you within 24 hours with our recommendations and a custom quote. Every event is different, so every package is built around your vision, city and budget. No payment now.</p></div>' +
       '<form id="prForm" class="stack-lg" novalidate>' +
-      '<div class="pr-pkgs" id="prPkgs" role="radiogroup" aria-label="Planning package">' + PR_PKGS.map(function (k, i) {
-        var on = lastBig ? i === 1 : i === 2;
-        return '<button type="button" class="pr-pkg' + (k.top ? ' top' : '') + '" role="radio" aria-checked="' + on + '" data-pkg="' + i + '">' + (k.top ? '<span class="pr-pop">Most popular</span>' : '') +
-          '<span class="pr-name">' + esc(k.name) + '</span><span class="pr-kind">' + esc(k.id) + '</span><span class="pr-for">' + esc(k.for) + '</span><span class="pr-cost"><s>' + k.was + '</s> <b>from ' + k.from + '</b></span>' +
-          '<ul class="pr-inc">' + k.inc.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><span class="pr-sel" aria-hidden="true">' + (on ? '✓ Selected' : 'Choose') + '</span></button>';
-      }).join('') + '</div>' +
-      '<p class="small muted pr-terms">Vendor costs are separate and paid directly to your vendors · 50% to start, the rest once your vendors are booked · Planning by phone and online</p>' +
       '<div class="panel stack"><h3>Your event</h3><div class="grid2">' +
-      '<label class="field"><span>Event</span><select class="input" id="prType"><option value="">Choose one</option>' + D.EVENT_TYPES.map(function (t) { return '<option' + (last.type === t.id && !last.culture ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '<optgroup label="Cultural weddings">' + Object.keys(D.CULTURES).map(function (k) { return '<option' + (last.type === 'wedding' && last.culture === k ? ' selected' : '') + '>' + esc(D.CULTURES[k].name) + '</option>'; }).join('') + '</optgroup></select></label>' +
-      '<label class="field"><span>Date <span class="muted small">(or month)</span></span><input class="input" id="prDate" maxlength="40" placeholder="e.g. June 2027" value="' + esc(last.date || '') + '"></label>' +
+      '<label class="field"><span>Type of event</span><select class="input" id="prType"><option value="">Choose one</option>' + D.EVENT_TYPES.map(function (t) { return '<option' + (last.type === t.id && !last.culture ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '<optgroup label="Cultural weddings">' + Object.keys(D.CULTURES).map(function (k) { return '<option' + (last.type === 'wedding' && last.culture === k ? ' selected' : '') + '>' + esc(D.CULTURES[k].name) + '</option>'; }).join('') + '</optgroup></select></label>' +
+      fld('prDate', 'Event date', 'maxlength="40" placeholder="e.g. June 14, 2027" value="' + esc(last.date || '') + '"') +
+      fld('prStart', 'Start time', 'maxlength="20" placeholder="e.g. 6:00 PM"') +
+      fld('prEnd', 'End time', 'maxlength="20" placeholder="e.g. 11:00 PM"') +
       '<label class="field"><span>City</span><input class="input" id="prCity" list="prCities" maxlength="80" placeholder="e.g. Houston, TX" autocomplete="off" value="' + esc(last.city || '') + '"><datalist id="prCities">' + D.CITIES.filter(function (c) { return !/^Other /.test(c.name); }).map(function (c) { return '<option value="' + esc(c.name) + '">'; }).join('') + '</datalist></label>' +
-      '<label class="field"><span>Guests</span><input class="input num" id="prGuests" type="number" min="0" max="100000" value="' + (last.guests || '') + '" placeholder="e.g. 100"></label>' +
-      '<label class="field"><span>Budget <span class="muted small">(optional)</span></span><input class="input" id="prBudget" maxlength="40" placeholder="e.g. $15,000" value="' + (last.budget ? esc(money(last.budget)) : '') + '"></label>' +
+      fld('prVenue', 'Venue, if selected', 'maxlength="120" placeholder="Or not chosen yet"', true) +
+      fld('prGuests', 'Number of guests', 'type="number" min="0" max="100000" inputmode="numeric" placeholder="e.g. 100" value="' + (last.guests || '') + '"') +
+      fld('prBudget', 'Maximum overall budget', 'maxlength="40" inputmode="decimal" placeholder="e.g. $15,000" value="' + (last.budget ? esc(money(last.budget)) : '') + '"') +
       '</div></div>' +
+      '<div class="panel stack"><h3>Services needed</h3><p class="small muted">Choose everything you’d like us to help with.</p><div class="chips" id="prServices" role="group" aria-label="Services needed">' + PR_SERVICES.map(function (s) { return '<button type="button" class="chip" data-svc="' + esc(s) + '" aria-pressed="false">' + esc(s) + '</button>'; }).join('') + '</div>' +
+      '<label class="field"><span>Budget for each service <span class="muted small">(if you have one)</span></span><textarea class="input" id="prBudgets" maxlength="1000" placeholder="e.g. Decor $2,000, DJ $800, Cake $400"></textarea></label></div>' +
+      '<div class="panel stack"><h3>Your vision</h3>' +
+      '<label class="field"><span>Preferred theme and colors</span><input class="input" id="prTheme" maxlength="300" placeholder="e.g. Ivory and gold, garden romance"></label>' +
+      '<label class="field"><span>Inspiration photos <span class="muted small">(optional)</span></span><input class="input" id="prPhotos" maxlength="500" placeholder="Paste a Pinterest or Instagram link"></label>' +
+      '<p class="small muted" style="margin-top:-6px">You can also text photos to 713-534-3603 or send them to @always_luxe on Instagram.</p>' +
+      '<label class="field"><span>Any specific requirements <span class="muted small">(optional)</span></span><textarea class="input" id="prNotes" maxlength="2000" placeholder="Must-haves, dietary needs, cultural traditions, anything we should know"></textarea></label>' +
+      '<div class="stack"><span class="small">Where are you in planning?</span><div class="chips" id="prStage" role="group" aria-label="Where are you in planning">' + [['ready', 'Ready to book if the package fits my budget'], ['exploring', 'Just exploring options']].map(function (c) { return '<button type="button" class="chip" data-stage="' + c[0] + '" aria-pressed="false">' + c[1] + '</button>'; }).join('') + '</div></div></div>' +
       '<div class="panel stack"><h3>Your details</h3><div class="grid2">' +
       '<label class="field"><span>Name</span><input class="input" id="prName" maxlength="80" autocomplete="name"></label>' +
       '<label class="field"><span>Phone</span><input class="input" id="prPhone" type="tel" maxlength="30" autocomplete="tel" inputmode="tel"></label>' +
       '<label class="field"><span>Email</span><input class="input" id="prEmail" type="email" maxlength="120" autocomplete="email" inputmode="email"></label>' +
-      '</div><div class="stack"><span class="small">Best way to reach you</span><div class="chips" id="prContact" role="group" aria-label="Best way to reach you">' + [['text', 'Text me'], ['call', 'Call me'], ['email', 'Email me']].map(function (c, i) { return '<button type="button" class="chip" data-contact="' + c[0] + '" aria-pressed="' + (i === 0) + '">' + c[1] + '</button>'; }).join('') + '</div></div>' +
-      '<label class="field"><span>Anything else? <span class="muted small">(optional)</span></span><textarea class="input" id="prNotes" maxlength="2000" placeholder="Your vision, colors, must-haves, or questions"></textarea></label></div>' +
-      '<label class="check small"><input type="checkbox" id="prOk"><span id="prOkTxt"></span></label>' +
+      '</div><div class="stack"><span class="small">Best way to reach you</span><div class="chips" id="prContact" role="group" aria-label="Best way to reach you">' + [['text', 'Text me'], ['call', 'Call me'], ['email', 'Email me']].map(function (c, i) { return '<button type="button" class="chip" data-contact="' + c[0] + '" aria-pressed="' + (i === 0) + '">' + c[1] + '</button>'; }).join('') + '</div></div></div>' +
+      '<div class="panel stack pr-deposit"><h3>How it works</h3><ol class="pr-steps"><li><b>Free consultation.</b> We review your request and tell you what’s realistic for your budget.</li><li><b>$50 deposit to start.</b> It covers the vendor research, availability checks and quotes we gather for your event. It goes toward your package when you book, and it’s fully refunded if we can’t find options within your budget.</li><li><b>Your custom package.</b> One clear price that includes our services, with no extra planning fees. Vendor costs are paid directly to your vendors.</li></ol></div>' +
+      '<label class="check small"><input type="checkbox" id="prOk"><span>I understand a $50 deposit, applied to my package, is needed before vendor sourcing begins</span></label>' +
       '<div><button class="btn gold block-phone" type="submit" id="prSend">Send my request</button></div>' +
       '<p class="small muted">We use your details only to contact you about planning your event (<a href="#/privacy">Privacy</a>). Prefer to talk now? Text <a href="sms:+17135343603">713-534-3603</a> or message <a href="https://instagram.com/always_luxe" target="_blank" rel="noopener">@always_luxe</a> on Instagram.</p>' +
       '</form></div>', { noRibbon: true });
     T('planner_form_open', {});
-    /* the package she picks sets the starting price she agrees to */
-    var pkgOf = function () { var b = $('#prPkgs [aria-checked="true"]'); return PR_PKGS[b ? +b.dataset.pkg : 1]; };
-    var priceFor = function () { return pkgOf().from; };
-    var upd = function () { var k = pkgOf(); $('#prOkTxt').textContent = 'I understand ' + k.name + ' (' + k.id + ') starts at ' + k.from + ' (vendor costs are separate)'; };
-    upd();
-    $('#prPkgs').addEventListener('click', function (e) { var b = e.target.closest('[data-pkg]'); if (!b) return; $$('#prPkgs [data-pkg]').forEach(function (x) { var on = x === b; x.setAttribute('aria-checked', on); $('.pr-sel', x).textContent = on ? '✓ Selected' : 'Choose'; }); $('#prOk').checked = false; upd(); T('planner_package', { pkg: pkgOf().id }); });
-    /* choosing a smaller party moves her to Party Planning; a wedding or large event moves her off it */
-    $('#prType').addEventListener('change', function () { var t = this.value; if (!t) return; var big = BIG.test(t), cur = pkgOf(); if (big === (cur.id !== 'Party Planning')) return; var want = big ? 1 : 2; var b = $('#prPkgs [data-pkg="' + want + '"]'); if (b) b.click(); });
-    $('#prContact').addEventListener('click', function (e) { var b = e.target.closest('[data-contact]'); if (!b) return; $$('#prContact [data-contact]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); });
+    var toggle = function (sel, one) { $(sel).addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; if (one) $$(sel + ' .chip').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); else b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); }); };
+    toggle('#prServices'); toggle('#prStage', true); toggle('#prContact', true);
     $('#prForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var v = function (id) { return ($('#' + id).value || '').trim(); }, name = v('prName'), phone = v('prPhone'), email = v('prEmail'), btn = $('#prSend');
@@ -4020,14 +4008,14 @@
       if (!phone && !email) { $('#prPhone').focus(); return toast('Add a phone number or an email so we can reach you'); }
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $('#prEmail').focus(); return toast('Check your email address'); }
       if (phone && phone.replace(/\D/g, '').length < 7) { $('#prPhone').focus(); return toast('Check your phone number'); }
-      if (!$('#prOk').checked) { $('#prOk').focus(); return toast('Tick the box about the package price to send your request'); }
-      var help = [], contact = ($('#prContact [aria-pressed="true"]') || {}).dataset;
-      if (!CFG.apiUrl) return toast('Requests aren\u2019t connected yet. Text 713-534-3603 and we\u2019ll get back to you.');
-      btn.disabled = true; btn.textContent = 'Sending\u2026';
-      tsToken().then(function (ts) { return fetch(CFG.apiUrl + '/api/planreq/new', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ts: ts, priceOk: priceFor(), pkg: pkgOf().id, help: help, type: v('prType'), date: v('prDate'), city: v('prCity'), guests: +v('prGuests') || 0, budget: v('prBudget'), name: name, phone: phone, email: email, contact: contact ? contact.contact : 'text', notes: v('prNotes') }) }); })
-        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Couldn\u2019t send that. Try again, or text 713-534-3603.'); return j; }); })
+      if (!$('#prOk').checked) { $('#prOk').focus(); return toast('Tick the box about the $50 deposit to send your request'); }
+      var help = $$('#prServices [aria-pressed="true"]').map(function (b) { return b.dataset.svc; }), contact = ($('#prContact [aria-pressed="true"]') || {}).dataset, stage = ($('#prStage [aria-pressed="true"]') || {}).dataset;
+      if (!CFG.apiUrl) return toast('Requests aren’t connected yet. Text 713-534-3603 and we’ll get back to you.');
+      btn.disabled = true; btn.textContent = 'Sending…';
+      tsToken().then(function (ts) { return fetch(CFG.apiUrl + '/api/planreq/new', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ts: ts, depositOk: true, help: help, type: v('prType'), date: v('prDate'), start: v('prStart'), end: v('prEnd'), city: v('prCity'), venue: v('prVenue'), guests: +v('prGuests') || 0, budget: v('prBudget'), budgets: v('prBudgets'), theme: v('prTheme'), photos: v('prPhotos'), stage: stage ? stage.stage : '', name: name, phone: phone, email: email, contact: contact ? contact.contact : 'text', notes: v('prNotes') }) }); })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Couldn’t send that. Try again, or text 713-534-3603.'); return j; }); })
         .then(function () {
-          T('planner_request', { event_type: v('prType') || 'none', pkg: pkgOf().id });
+          T('planner_request', { event_type: v('prType') || 'none', services: help.length });
           $('main').innerHTML = '<div class="wizard stack-lg"><div class="panel stack pr-done"><h2>Thank you, ' + esc(name.split(' ')[0]) + '!</h2><p>We got your request and will ' + (contact && contact.contact === 'call' ? 'call you' : contact && contact.contact === 'email' ? 'email you' : 'text you') + ' within 24 hours about planning your event.</p><p class="muted small">In the meantime, you can start your free plan to see looks, prices and vendors for your city.</p><div><a class="btn primary" href="#/new">See my free plan</a></div></div></div>'; window.scrollTo(0, 0);
         })
         .catch(function (er) { btn.disabled = false; btn.textContent = 'Send my request'; toast(er.message); });
@@ -4045,8 +4033,9 @@
             var dial = (r.phone || '').replace(/[^\d+]/g, '');
             return '<div class="panel stack"><div class="row" style="justify-content:space-between"><b>' + esc(r.name) + '</b><span class="badge' + (r.status === 'handled' ? ' ok' : '') + '">' + (r.status === 'handled' ? 'Handled' : 'New') + '</span></div>' +
               '<span class="small muted">' + esc(String(r.at || '').slice(0, 16).replace('T', ' ')) + ' UTC \u00b7 prefers ' + esc(r.contact === 'call' ? 'a call' : r.contact === 'email' ? 'email' : 'a text') + '</span>' +
-              '<div>' + [r.type, r.date, r.city, r.guests ? r.guests + ' guests' : '', r.budget ? 'Budget ' + r.budget : ''].filter(Boolean).map(esc).join(' \u00b7 ') + '</div>' +
-              (r.pkg ? '<div class="small"><b>Package:</b> ' + esc(r.pkg) + '</div>' : '') + (r.help && r.help.length ? '<div class="small"><b>Help with:</b> ' + esc(r.help.join(', ')) + '</div>' : '') + (r.priceOk ? '<div class="small muted">Agreed planning starts at ' + esc(r.priceOk) + '</div>' : '') + (r.notes ? '<div class="small muted">\u201c' + esc(r.notes) + '\u201d</div>' : '') +
+              '<div>' + [r.type, r.date, r.start || r.end ? [r.start, r.end].filter(Boolean).join(' to ') : '', r.city, r.venue ? 'Venue: ' + r.venue : '', r.guests ? r.guests + ' guests' : '', r.budget ? 'Budget ' + r.budget : ''].filter(Boolean).map(esc).join(' \u00b7 ') + '</div>' +
+              (r.stage ? '<div class="small"><b>' + (r.stage === 'ready' ? 'Ready to book if the package fits her budget' : 'Just exploring options') + '</b></div>' : '') + (r.budgets ? '<div class="small"><b>Budget per service:</b> ' + esc(r.budgets) + '</div>' : '') + (r.theme ? '<div class="small"><b>Theme and colors:</b> ' + esc(r.theme) + '</div>' : '') + (r.photos ? '<div class="small"><b>Inspiration:</b> ' + (/^https?:\/\//.test(r.photos) ? '<a href="' + esc(r.photos) + '" target="_blank" rel="noopener">' + esc(r.photos) + '</a>' : esc(r.photos)) + '</div>' : '') + (r.depositOk ? '<div class="small muted">Agreed to the $50 deposit before vendor sourcing</div>' : '') +
+              (r.pkg ? '<div class="small"><b>Package:</b> ' + esc(r.pkg) + '</div>' : '') + (r.help && r.help.length ? '<div class="small"><b>Services:</b> ' + esc(r.help.join(', ')) + '</div>' : '') + (r.priceOk ? '<div class="small muted">Agreed planning starts at ' + esc(r.priceOk) + '</div>' : '') + (r.notes ? '<div class="small muted">\u201c' + esc(r.notes) + '\u201d</div>' : '') +
               '<div class="row">' + (dial ? '<a class="btn small gold" href="sms:' + esc(dial) + '">Text ' + esc(r.phone) + '</a><a class="btn small ghost" href="tel:' + esc(dial) + '">Call</a>' : '') + (r.email ? '<a class="btn small ghost" href="mailto:' + esc(r.email) + '">Email</a>' : '') +
               '<button class="btn small ghost" data-pr="' + (r.status === 'handled' ? 'new' : 'handled') + '" data-id="' + esc(r.id) + '">' + (r.status === 'handled' ? 'Mark as new' : 'Mark handled') + '</button><button class="link small" data-pr="delete" data-id="' + esc(r.id) + '">Delete</button></div></div>';
           }).join('') : '<p class="muted">No requests yet.</p>';

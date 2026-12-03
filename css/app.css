@@ -1417,3 +1417,7 @@ main:not(.auto-picking) .pkg-progress.auto-look { display: none; }
 @media (max-width: 640px) { .pp { gap: 28px; } .pp-cards { grid-template-columns: 1fr 1fr; gap: 12px; } .pp-card { padding: 22px 12px 20px; } .pp-name { font-size: 1.25rem; } .pp-price { font-size: 2rem; } .pp-card .pp-cap { width: 90%; font-size: .9rem; }
   .pp-minis, .pp-blocks { grid-template-columns: 1fr; } }
 @media (max-width: 360px) { .pp-cards { grid-template-columns: 1fr; } }
+
+.pr-steps { margin: 0; padding-left: 20px; display: grid; gap: 10px; line-height: 1.45; }
+.pr-deposit { border-color: var(--champagne); background: linear-gradient(180deg, var(--champagne-soft), var(--surface) 70%); }
+#prServices .chip, #prStage .chip { white-space: normal; text-align: left; }

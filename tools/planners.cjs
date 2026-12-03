@@ -1,7 +1,7 @@
 // "Hire a planner" pages: for people searching to have their event planned for them ("Arabic wedding planner Houston",
-// "quinceañera planner Dallas", "virtual wedding planner"), not to plan it themselves. Each page shows the Event Couture
-// planning packages with what's included, what that event costs in that city, and leads to the "Let us plan it for you" form.
-// The packages and prices are read from js/app.js so these pages always match the form. Called from tools/seo.cjs.
+// "quinceañera planner Dallas", "virtual wedding planner"), not to plan it themselves. Each page shows what Event Couture
+// can plan and how pricing works (a custom quote per event, $50 deposit to start vendor sourcing), what that event costs
+// in that city, and leads to the "Let us plan it for you" form. Services are read from js/app.js. Called from tools/seo.cjs.
 'use strict';
 /* Every US and Canadian city gets an event, wedding and party planner page (plus quinceañera in the US);
    the biggest metros also get the cultural wedding planner pages. Houston and Dallas list their suburbs by name. */
@@ -34,20 +34,18 @@ function listFor(city) { const p = PLACES[city]; return p ? KINDS(p.short, p).ma
 function build(ctx) {
   const { D, OCC, page, write, urls, esc, money, totals, YEAR, BASE, recsIn, catLabel, noteFor, CITIES } = ctx;
   const src = require('fs').readFileSync(require('path').join(__dirname, '../js/app.js'), 'utf8');
-  const PKGS = eval(src.match(/var PR_PKGS = (\[[\s\S]*?\]\]?\s*\}\]);/)[1]);
+  const SERVICES = eval(src.match(/var PR_SERVICES = (\[[^\]]*\]);/)[1]);
   const occ = id => OCC.find(o => o.key === id);
   const pages = [];
-  const cards = (which, note) => {
-    const list = which === 'all' ? PKGS : which === 'small' ? PKGS.filter(k => k.id === 'Party Planning') : PKGS.filter(k => k.id !== 'Party Planning');
-    return `<div class="pr-pkgs${list.length < 3 ? ' pr-two' : ''}">${list.map(k => `<div class="pr-pkg${k.top ? ' top' : ''}">${k.top ? '<span class="pr-pop">Most popular</span>' : ''}<span class="pr-name">${esc(k.name)}</span><span class="pr-kind">${esc(k.id)}</span><span class="pr-for">${esc(k.for)}</span><span class="pr-cost"><s>${k.was}</s> <b>from ${k.from}</b></span><ul class="pr-inc">${k.inc.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>
-<p class="small muted pr-terms">Holiday special prices${note || ''} · Vendor costs are separate and paid directly to your vendors · 50% to start, the rest once your vendors are booked · Planning by phone and online</p>`;
-  };
-  const how = `<h2>How it works</h2><ol class="plain"><li><b>Send a request.</b> Choose a package and tell us about your event. No payment to send it.</li><li><b>We get back to you within 24 hours</b> by text, call or email, whichever you prefer, to talk through your vision, date and budget.</li><li><b>We find, compare and book your vendors,</b> negotiating prices for you. You approve every choice and pay your vendors directly.</li><li><b>You get a full timeline</b> shared with every vendor, so the day runs the way you planned it.</li></ol>`;
-  const cta = (o, city) => `<div class="cta"><a class="btn gold" href="../#/plan-for-me">See packages and send a request</a><a class="btn ghost" href="../#/start/${o.start}/${city ? encodeURIComponent(city) : ''}">Or plan it yourself, free</a></div>`;
+  /* no fixed package prices: every event is quoted on its own */
+  const cards = (which, note) => `<div class="panel stack"><p>Every event is different, so every package is built around your vision, city and budget. We can help with any or all of these:</p><ul class="pr-inc" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">${SERVICES.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+<p class="small muted">Free consultation · $50 deposit to start vendor sourcing, applied to your package and fully refunded if we can’t find options within your budget · One clear price with no extra planning fees${note || ''} · Vendor costs are paid directly to your vendors</p></div>`;
+  const how = `<h2>How it works</h2><ol class="plain"><li><b>Send a request.</b> Tell us about your event, the services you need and your budget. No payment to send it.</li><li><b>Free consultation within 24 hours</b> by text, call or email, whichever you prefer, to tell you what’s realistic for your budget.</li><li><b>$50 deposit to start.</b> It covers the vendor research, availability checks and quotes we gather for you, and goes toward your package.</li><li><b>We find, compare and book your vendors,</b> negotiating prices for you, with one clear price for our services. You approve every choice and pay your vendors directly.</li><li><b>You get a full timeline</b> shared with every vendor, so the day runs the way you planned it.</li></ol>`;
+  const cta = (o, city) => `<div class="cta"><a class="btn gold" href="../#/plan-for-me">Tell us about your event</a><a class="btn ghost" href="../#/start/${o.start}/${city ? encodeURIComponent(city) : ''}">Or plan it yourself, free</a></div>`;
   const add = (slug, title, desc, h1, body, faqs, areaServed) => {
     const ld = [{ '@context': 'https://schema.org', '@type': 'Service', name: h1, serviceType: 'Event planning', description: desc, url: `${BASE}${slug}/`, areaServed,
       provider: { '@type': 'Organization', name: 'Event Couture by Always Luxe', url: BASE, logo: `${BASE}img/brand/ec-mark-256.png` },
-      offers: PKGS.map(k => ({ '@type': 'Offer', name: `${k.name} (${k.id})`, priceCurrency: 'USD', price: k.from.replace(/[^0-9]/g, ''), description: k.inc.join('; ') })) },
+      offers: { '@type': 'Offer', name: 'Planning deposit', priceCurrency: 'USD', price: '50', description: 'Starts vendor sourcing; applied to your custom package and refunded if no options fit your budget' } },
       { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }];
     const faqHtml = `<h2>Questions people ask</h2><div class="faq">${faqs.map(([q, a]) => `<details class="panel"><summary><b>${esc(q)}</b></summary><p>${esc(a)}</p></details>`).join('')}</div>`;
     write(`${slug}/index.html`, page({ rel: 1, title: `${title} (${YEAR}) | Event Couture`, desc, h1, body: body + faqHtml, canonical: `${BASE}${slug}/`, ld, crumb: h1 }));
@@ -56,7 +54,7 @@ function build(ctx) {
 
   for (const city of Object.keys(PLACES)) {
     const P = PLACES[city], c = P.short, area = P.near ? `${c} and nearby, including ${P.near.slice(0, -1).join(', ')} and ${P.near[P.near.length - 1]}` : `${c} and the surrounding area`;
-    const cityObj = CITIES.find(x => x.name === city), usd = P.cc === 'US' ? '' : ' \u00b7 Planning fees in US dollars';
+    const cityObj = CITIES.find(x => x.name === city), usd = P.cc === 'US' ? '' : ' \u00b7 Quotes in US dollars';
     const picks = (recsIn(city) || []).slice(0, 8);
     const siblings = listFor(city);
     for (const k of KINDS(c, P)) {
@@ -76,21 +74,20 @@ function build(ctx) {
       const trad = cu ? `<h2>${esc(cu.name.replace(/ wedding$/, ''))} traditions we plan for</h2><p>${esc(cu.blurb)} We book vendors who specialize in ${esc(what)}s and know the order of the night, from ${esc((cu.music || []).map(m => m[1].replace(/^([A-Z])([a-z])/, (x, a, b) => a.toLowerCase() + b)).join(', '))} to the menu.</p>` : '';
       const more = `<h2>Other planners in ${esc(c)}</h2><div class="cols">${siblings.filter(s => s.slug !== slug).map(s => { const kk = KINDS(c, P).find(x => x.key === s.key); const nm = kk.culture ? D.CULTURES[kk.culture].name.replace(/ wedding$/, '') + ' wedding planner' : kk.h1.replace(` in ${c}`, ''); return `<a href="../${s.slug}/">${esc(nm.charAt(0).toUpperCase() + nm.slice(1))}</a>`; }).join('')}<a href="../virtual-wedding-planner/">Virtual wedding planner</a></div>`;
       const body = `<p class="lead">${esc(lead)}</p>${cta(o, city)}
-<h2>Planning packages</h2>${cards(k.pk, usd)}
+<h2>How we plan</h2>${cards(k.pk, usd)}
 ${trad}
-<h2>What ${k.key === 'event' ? 'events' : k.key === 'party' ? 'parties' : (/^[aeiou]/i.test(what) ? 'an ' : 'a ') + esc(what)} cost${k.key === 'event' || k.key === 'party' ? '' : 's'} in ${esc(c)}</h2><p class="small muted">Typical ${YEAR} budgets for the event itself (venue, food, vendors), separate from our planning fee.</p>${costTable}
+<h2>What ${k.key === 'event' ? 'events' : k.key === 'party' ? 'parties' : (/^[aeiou]/i.test(what) ? 'an ' : 'a ') + esc(what)} cost${k.key === 'event' || k.key === 'party' ? '' : 's'} in ${esc(c)}</h2><p class="small muted">Typical ${YEAR} budgets for the event itself (venue, food, vendors), separate from planning.</p>${costTable}
 <h2>Planning notes for ${esc(c)}</h2><p>${esc(noteFor(cityObj))}</p>
 ${picks.length ? `<h2>Event Couture picks in ${esc(c)}</h2><p class="small muted">Vendors we recommend in ${esc(c)}; not paid placement.</p><ul class="plain">${picks.map(r => `<li><b>${esc(r.name)}</b> \u00b7 ${esc(r.cats.map(catLabel).join(', '))}</li>`).join('')}</ul>` : ''}
 ${how}${cta(o, city)}${more}${P.nearCities.length ? `<h2>${esc(k.key === 'event' ? 'Event' : k.key === 'party' ? 'Party' : cu ? cu.name.replace(/ wedding$/, '') + ' wedding' : k.what.charAt(0).toUpperCase() + k.what.slice(1))} planners nearby</h2><div class="cols">${P.nearCities.map(n => { const q = PLACES[n]; if (!q) return ''; const has = KINDS(q.short, q).some(x => x.key === k.key); return `<a href="../${q.slug}-${has ? k.key : 'event'}-planner/">${esc(q.short)}</a>`; }).join('')}</div>` : ''}`;
-      const fee = k.pk === 'small' ? 'The Soirée (party planning) starts at $500' : 'The Atelier (vendor booking) starts at $1,900 and The Haute Couture (full planning) at $2,500';
       const faqs = [
-        [`How much does ${k.key === 'party' ? 'a party planner' : k.key === 'event' ? 'an event planner' : (/^[aeiou]/i.test(what) ? 'an ' : 'a ') + what + ' planner'} cost in ${c}?`, `${fee}, with our holiday special prices. Your vendor costs are separate and paid directly to your vendors. 50% of the planning fee is due to start and the rest once your vendors are booked.`],
+        [`How much does ${k.key === 'party' ? 'a party planner' : k.key === 'event' ? 'an event planner' : (/^[aeiou]/i.test(what) ? 'an ' : 'a ') + what + ' planner'} cost in ${c}?`, 'Every event is quoted on its own, based on your vision, city and the services you need. The consultation is free; a $50 deposit, applied to your package, starts vendor sourcing. Your vendor costs are paid directly to your vendors.'],
         [`Do you plan in person?`, `Planning is by phone and online: we research, compare, negotiate and book your vendors and build a timeline every vendor follows. Your venue and vendors run the day itself.`],
         [`Which areas do you serve?`, `${area}. We can also plan events anywhere in the US remotely.`],
         ...(cu ? [[`Can you plan a traditional ${what}?`, `Yes. ${cu.blurb} We book vendors who specialize in ${what}s.`]] : []),
         [`How far ahead should I book?`, k.pk === 'small' ? 'For most parties, 4 to 8 weeks ahead gives the best choice of venues and vendors. Shorter notice is often possible too.' : 'Ideally 9 to 12 months ahead for a wedding or quinceañera, since popular venues and vendors book early. Shorter timelines are possible; send a request and we will tell you what is available.'],
         [`Can I plan it myself instead?`, `Yes. Event Couture’s free planner builds the look, a budget for ${c} prices, local vendors and a checklist, and you can switch to our planning service anytime.`]];
-      add(slug, title, `${h1}: ${k.pk === 'small' ? 'party planning from $500' : 'vendor booking from $1,900 and full planning from $2,500'}, holiday special. We find, negotiate and book your vendors in ${c}, by phone and online.`, h1, body, faqs, { '@type': 'City', name: city });
+      add(slug, title, `${h1}: let us plan it for you. We find, negotiate and book your vendors in ${c}, with a free consultation and a custom quote built around your budget.`, h1, body, faqs, { '@type': 'City', name: city });
     }
   }
 
@@ -105,29 +102,29 @@ ${how}${cta(o, city)}${more}${P.nearCities.length ? `<h2>${esc(k.key === 'event'
     const where = country && country !== short ? `${short}, ${country}` : short;
     const others = DEST.filter(x => x !== c && (x.name.split(', ')[1] === country)).concat(DEST.filter(x => x !== c && x.name.split(', ')[1] !== country)).slice(0, 10);
     const body = `<p class="lead">Dreaming of a wedding in ${esc(where)}? Event Couture plans it with you remotely from home: we find and book your venue and vendors in ${esc(short)}, negotiate prices, keep every quote in one place and build the timeline your vendors follow, so you arrive to a wedding that is ready.</p>${cta(wedO, place)}
-<h2>Planning packages</h2>${cards('big', ' \u00b7 Planning fees in US dollars')}
-<h2>What a wedding costs in ${esc(short)}</h2><p>For about ${wedO.guests} guests, a wedding in ${esc(short)} typically costs <b>${money(t[0], place)}</b> done smartly, <b>${money(t[1], place)}</b> with the key pieces handled by pros, and <b>${money(t[2], place)}</b> or more for full-service luxury in ${YEAR}, before travel and our planning fee. Destination weddings are often smaller, and every line scales with your guest count. <a href="../plan/${c.slug}/wedding/">See the full wedding budget for ${esc(short)}</a>.</p>
+<h2>How we plan</h2>${cards('big', ' \u00b7 Quotes in US dollars')}
+<h2>What a wedding costs in ${esc(short)}</h2><p>For about ${wedO.guests} guests, a wedding in ${esc(short)} typically costs <b>${money(t[0], place)}</b> done smartly, <b>${money(t[1], place)}</b> with the key pieces handled by pros, and <b>${money(t[2], place)}</b> or more for full-service luxury in ${YEAR}, before travel and planning. Destination weddings are often smaller, and every line scales with your guest count. <a href="../plan/${c.slug}/wedding/">See the full wedding budget for ${esc(short)}</a>.</p>
 <h2>Planning notes for ${esc(short)}</h2><p>${esc(noteFor(c))}</p>
 ${picks.length ? `<h2>Event Couture picks in ${esc(short)}</h2><p class="small muted">Vendors we recommend in ${esc(short)}; not paid placement.</p><ul class="plain">${picks.map(r => `<li><b>${esc(r.name)}</b> · ${esc(r.cats.map(catLabel).join(', '))}</li>`).join('')}</ul>` : ''}
 <h2>How it works</h2><ol class="plain"><li><b>Send a request.</b> Tell us your destination, dates and guest count. No payment to send it.</li><li><b>We get back to you within 24 hours</b> to talk through your vision and budget.</li><li><b>We research, compare and book</b> your venue and vendors in ${esc(short)}, negotiating for you. You approve every choice and pay your vendors directly.</li><li><b>You get a full timeline</b> shared with every vendor, plus a guest page with travel details and RSVPs.</li></ol>${cta(wedO, place)}
 <h2>More destination weddings</h2><div class="cols">${others.map(x => `<a href="../${destSlug(x)}/">${esc(x.name.split(',')[0])}</a>`).join('')}<a href="../destination-wedding-planner/">All destinations</a></div>`;
     const faqs = [
-      [`How much does a destination wedding planner for ${short} cost?`, 'The Atelier (vendor booking) starts at $1,900 and The Haute Couture (full planning) at $2,500, with our holiday special prices, in US dollars. Vendor costs are separate and paid directly to your vendors.'],
+      [`How much does a destination wedding planner for ${short} cost?`, 'Every event is quoted on its own, based on your vision, city and the services you need. The consultation is free; a $50 deposit, applied to your package, starts vendor sourcing. Your vendor costs are paid directly to your vendors.'],
       [`Can you plan a wedding in ${short} if we live in the US or Canada?`, `Yes. Planning is by phone and online, so you can plan your ${short} wedding from home. Your venue and vendors run the day itself, following the timeline we build with them.`],
       [`Can we legally marry in ${short}?`, `Rules for foreign couples differ by country and can change, so we point you to the official requirements early. Many couples hold a legal ceremony at home and the celebration in ${short}.`],
       ['How far ahead should we book?', 'Ideally 12 to 18 months ahead for a destination wedding, since popular venues and peak dates book early and guests need time to arrange travel.'],
       ['Can we plan it ourselves instead?', `Yes. Event Couture’s free planner builds the look, a budget for ${short} prices, local vendors and a checklist, and you can switch to our planning service anytime.`]];
-    add(slug, `Destination Wedding Planner in ${where}`, `Destination wedding planner for ${where}: we plan remotely from home and book your venue and vendors in ${short}. Vendor booking from $1,900, full planning from $2,500 (holiday special).`, `Destination wedding planner in ${where}`, body, faqs, { '@type': 'Place', name: where });
+    add(slug, `Destination Wedding Planner in ${where}`, `Destination wedding planner for ${where}: we plan remotely from home and book your venue and vendors in ${short}. Free consultation and a custom quote.`, `Destination wedding planner in ${where}`, body, faqs, { '@type': 'Place', name: where });
   }
   /* the hub listing every destination */
   {
     const byCountry = {}; DEST.forEach(c => { const k = c.name.split(', ')[1] || c.name; (byCountry[k] = byCountry[k] || []).push(c); });
-    const body = `<p class="lead">Event Couture plans destination weddings remotely from home: we find and book your venue and vendors abroad, negotiate prices and build the timeline your vendors follow. Choose your destination to see its costs and planning notes.</p><div class="cta"><a class="btn gold" href="../#/plan-for-me">See packages and send a request</a></div>
-<h2>Planning packages</h2>${cards('big', ' \u00b7 Planning fees in US dollars')}
+    const body = `<p class="lead">Event Couture plans destination weddings remotely from home: we find and book your venue and vendors abroad, negotiate prices and build the timeline your vendors follow. Choose your destination to see its costs and planning notes.</p><div class="cta"><a class="btn gold" href="../#/plan-for-me">Tell us about your event</a></div>
+<h2>How we plan</h2>${cards('big', ' \u00b7 Quotes in US dollars')}
 <h2>Destinations</h2><div class="cols">${Object.keys(byCountry).sort().map(k => byCountry[k].map(c => `<a href="../${destSlug(c)}/">${esc(c.name.split(',')[0])}${c.name.includes(',') ? ', ' + esc(k) : ''}</a>`).join('')).join('')}</div>`;
     const faqs = [['What does a destination wedding planner do?', 'Finds and books your venue and vendors abroad, negotiates prices, keeps quotes and choices in one place, and builds the timeline your vendors follow, all by phone and online.'],
-      ['How much does it cost?', 'Vendor booking starts at $1,900 and full planning at $2,500, with our holiday special prices, in US dollars. Vendor costs are separate.']];
-    add('destination-wedding-planner', 'Destination Wedding Planner: Plan Your Wedding Abroad', `Destination wedding planner: we plan your wedding abroad remotely, in ${DEST.length} destinations from Mallorca and Santorini to Cancún, Bali and Dubai. From $1,900 (holiday special).`, 'Destination wedding planner', body, faqs, { '@type': 'Place', name: 'Worldwide' });
+      ['How much does it cost?', 'Every event is quoted on its own, based on your vision, city and the services you need. The consultation is free; a $50 deposit, applied to your package, starts vendor sourcing. Your vendor costs are paid directly to your vendors.']];
+    add('destination-wedding-planner', 'Destination Wedding Planner: Plan Your Wedding Abroad', `Destination wedding planner: we plan your wedding abroad remotely, in ${DEST.length} destinations from Mallorca and Santorini to Cancún, Bali and Dubai. Free consultation and a custom quote.`, 'Destination wedding planner', body, faqs, { '@type': 'Place', name: 'Worldwide' });
   }
 
   /* Virtual planners: anywhere in the US */
@@ -136,15 +133,15 @@ ${picks.length ? `<h2>Event Couture picks in ${esc(short)}</h2><p class="small m
     { slug: 'virtual-event-planner', title: 'Virtual Event Planner: Weddings, Parties and More', h1: 'Virtual event planner', what: 'event', pk: 'all', o: wed }]) {
     const t = totals(wed, 'Other US city');
     const body = `<p class="lead">A virtual ${v.what} planner plans everything by phone and online, so you get a planner’s know-how without paying for travel or day-of hours. Event Couture researches, compares and books your venue and vendors anywhere in the US, negotiates prices for you and builds the timeline your vendors follow.</p>${cta(wed, null)}
-<h2>Planning packages</h2>${cards(v.pk)}
+<h2>How we plan</h2>${cards(v.pk)}
 <h2>Why go virtual</h2><ol class="plain"><li><b>Lower cost.</b> You pay for the planning, not travel time or hours on site.</li><li><b>Any city.</b> Planning a ${v.what} back home or in another state works the same way.</li><li><b>Everything in one place.</b> Quotes, choices and your timeline stay organized, and you approve every booking.</li></ol>
-<p>For reference, a 120-guest wedding at average US prices costs about ${money(t[0], 'Other US city')} to ${money(t[2], 'Other US city')} in ${YEAR}, before planning fees.</p>
+<p>For reference, a 120-guest wedding at average US prices costs about ${money(t[0], 'Other US city')} to ${money(t[2], 'Other US city')} in ${YEAR}, before planning.</p>
 ${how}${cta(wed, null)}<h2>Local planners</h2><div class="cols">${Object.keys(PLACES).map(city => `<a href="../${PLACES[city].slug}-wedding-planner/">Wedding planner in ${PLACES[city].short}</a><a href="../${PLACES[city].slug}-event-planner/">Event planner in ${PLACES[city].short}</a>`).join('')}</div>`;
     const faqs = [[`What does a virtual ${v.what} planner do?`, 'Everything that doesn’t need someone on site: vendor research and booking, price negotiation, budget, decoration direction, invitations and RSVPs, and a timeline every vendor follows.'],
-      [`How much does a virtual ${v.what} planner cost?`, v.pk === 'all' ? 'Party planning starts at $500; for weddings and large events, vendor booking starts at $1,900 and full planning at $2,500, with holiday special prices. Vendor costs are separate.' : 'Vendor booking starts at $1,900 and full planning at $2,500, with holiday special prices. Vendor costs are separate and paid directly to your vendors.'],
+      [`How much does a virtual ${v.what} planner cost?`, 'Every event is quoted on its own, based on your vision, city and the services you need. The consultation is free; a $50 deposit, applied to your package, starts vendor sourcing. Your vendor costs are paid directly to your vendors.'],
       ['Which cities do you plan in?', 'Anywhere in the US.'],
       ['Who runs the day itself?', 'Your venue and vendors, following the timeline we build with them. Many venues include a day-of coordinator; we can help you find one if yours does not.']];
-    add(v.slug, v.title, `${v.h1}: we plan by phone and online anywhere in the US. ${v.pk === 'all' ? 'Party planning from $500, ' : ''}vendor booking from $1,900, full planning from $2,500 (holiday special).`, v.h1, body, faqs, { '@type': 'Country', name: 'United States' });
+    add(v.slug, v.title, `${v.h1}: we plan by phone and online anywhere in the US. Free consultation and a custom quote built around your budget.`, v.h1, body, faqs, { '@type': 'Country', name: 'United States' });
   }
   return pages;
 }

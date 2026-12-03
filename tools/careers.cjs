@@ -3,51 +3,10 @@
 'use strict';
 module.exports = function careers({ page, write, urls, esc, BASE }) {
   const EMAIL = 'hello@eventcouture.app';
-  const TITLE = 'Director of Business Development, Sales & Marketing';
   const posted = '2026-11-14', until = '2027-02-14';
-  const subject = encodeURIComponent('Business Development – [Your Name]');
   const li = a => `<ul class="plain">${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
-  const sections = [
-    ['1. Client acquisition and event bookings', [
-      'Find and secure paying clients for weddings, corporate events, private parties and celebrations.',
-      'Generate leads through networking, referrals, social media and direct outreach.',
-      'Manage inquiries, proposals, follow-ups and sales negotiations.',
-      'Convert prospective clients into confirmed bookings.',
-      'Develop relationships with individuals, companies and organizations that regularly host events.']],
-    ['2. Vendor recruitment and partnerships', [
-      'Recruit venues, photographers, DJs, caterers, decorators, entertainers, makeup artists and other event vendors.',
-      'Negotiate referral fees, booking commissions, preferred pricing and partnership agreements.',
-      'Develop and maintain strong vendor relationships locally, nationally and internationally.',
-      'Identify sponsorships, paid vendor promotions and additional revenue opportunities.']],
-    ['3. Social media and marketing', [
-      'Develop and carry out social media marketing strategies.',
-      'Create or coordinate engaging posts, reels, promotional videos and campaigns.',
-      'Manage brand promotion across Instagram, Facebook, TikTok, LinkedIn and relevant communities.',
-      'Build influencer relationships and strategic marketing partnerships.',
-      'Drive website traffic, qualified leads and paying customers.']],
-    ['4. Event planning and coordination (remote, with optional on-site)', [
-      'Assist clients with planning weddings, celebrations and corporate events.',
-      'Coordinate vendors, timelines, budgets and event logistics.',
-      'Manage communications with clients and vendors before events.',
-      'Optionally provide on-site event coordination, including vendor management, setup supervision, scheduling and event-day execution.',
-      'Help expand Event Couture’s in-person planning services in markets where qualified partners are available.']],
-    ['5. Business development and operations', [
-      'Identify new markets, clients and partnership opportunities.',
-      'Develop strategies to grow bookings, platform usage and revenue.',
-      'Manage the sales pipeline and track leads, bookings and partnerships.',
-      'Represent Event Couture professionally in client and vendor communications.',
-      'Provide regular progress updates and work independently with minimal supervision.']]
-  ];
-  const ideal = [
-    'Proven experience in business development, sales, event planning or marketing.',
-    'Demonstrated ability to generate paying clients and close deals.',
-    'Strong vendor relationships and negotiation skills.',
-    'Experience managing social media content and promotional campaigns.',
-    'Highly motivated, entrepreneurial, organized and self-directed.',
-    'Event planning and on-site coordination experience is a plus.',
-    'US-based candidates preferred; qualified international candidates welcome.'];
-
-  /* The two roles posted on Indeed on Nov 16, in her words. No pay rates on the website. */
+  /* The manager and coordinator roles posted on Indeed on Nov 16, in her words, plus the Event Planning Coordinator (Dec 2026,
+     replacing the director role) and the Social Media Specialist. All commission-based; no pay rates on the website. */
   const others = [
     { id: 'manager', title: 'Business Development & Marketing Manager', subj: 'Business Development & Marketing Manager – [Your Name]', posted: '2026-11-16',
       meta: 'Independent contractor · Commission-based · Remote / Houston, TX',
@@ -68,32 +27,46 @@ module.exports = function careers({ page, write, urls, esc, BASE }) {
         ['Vendor partnerships', ['Identify and recruit event vendors, including venues, photographers, DJs, caterers, decorators, entertainers, and beauty professionals.', 'Introduce vendors to Event Couture and explain partnership opportunities.', 'Develop relationships with vendors and negotiate referral opportunities.', 'Help generate revenue through vendor bookings and partnerships.']],
         ['Client & event support', ['Respond to prospective client inquiries.', 'Assist with proposals, vendor recommendations, and booking coordination.', 'Follow up with leads and help convert them into confirmed bookings.', 'Maintain professional relationships with clients and vendors.']]],
       ideal: ['Experience or strong interest in business development, sales, marketing, or client acquisition.', 'Excellent communication, networking, and interpersonal skills.', 'Familiarity with social media marketing and digital promotion.', 'Comfortable contacting potential clients and businesses.', 'Creative, self-motivated, organized, and results-driven.', 'Ability to work independently and take initiative.', 'Experience in event planning, hospitality, or related industries is a plus but not required.', 'Entry-level candidates with strong sales and marketing abilities are encouraged to apply.'],
-      apply: 'Please email your resume along with a brief introduction describing your experience in sales, marketing, business development, or event planning. We would also like to hear how you would help Event Couture attract paying clients, increase brand visibility, and achieve significant business growth.' }];
+      apply: 'Please email your resume along with a brief introduction describing your experience in sales, marketing, business development, or event planning. We would also like to hear how you would help Event Couture attract paying clients, increase brand visibility, and achieve significant business growth.' },
+    { id: 'event-coordinator', title: 'Event Planning Coordinator', subj: 'Event Planning Coordinator – [Your Name]', posted: '2026-12-03',
+      meta: 'Independent contractor · Commission-based · Remote, with optional on-site events',
+      intro: 'We are looking for an organized, client-focused Event Planning Coordinator to help our clients plan weddings, celebrations and corporate events, from the first inquiry to a beautifully run event day.',
+      sections: [
+        ['Client planning', ['Review new planning requests and help clients understand what is realistic for their budget.', 'Research vendors and gather availability and quotes for each event.', 'Present vendor options and help clients make confident choices.', 'Follow up with clients and help turn inquiries into confirmed bookings.']],
+        ['Vendor coordination', ['Coordinate venues, decorators, DJs, caterers, photographers and other vendors.', 'Confirm bookings, details and payment schedules with each vendor.', 'Build timelines that every vendor follows on the event day.', 'Maintain strong, professional vendor relationships.']],
+        ['Event-day coordination (optional)', ['Provide on-site coordination where available, including setup supervision, vendor management and scheduling.', 'Help expand Event Couture’s in-person planning services in your city.']]],
+      ideal: ['Experience or strong interest in event planning, hospitality or customer service.', 'Highly organized, detail-oriented and calm under pressure.', 'Excellent communication with clients and vendors.', 'Comfortable working independently and managing several events at once.', 'On-site event experience is a plus.'],
+      apply: 'Please email your resume and a short note about any events you have planned or helped with, and the city where you would like to work.' },
+    { id: 'social-media', title: 'Social Media Specialist', subj: 'Social Media Specialist – [Your Name]', posted: '2026-12-03',
+      meta: 'Independent contractor · Commission-based · Remote',
+      intro: 'We are looking for a creative Social Media Specialist to grow Event Couture’s audience and turn followers into planning clients and website users.',
+      sections: [
+        ['Content creation', ['Create reels, TikToks, stories and posts that showcase our events, vendors and planning tools.', 'Edit event photos and videos into engaging, on-brand content.', 'Plan and keep a regular posting schedule across Instagram, TikTok and Facebook.', 'Follow trends and turn them into content that fits a luxury event brand.']],
+        ['Growth and engagement', ['Grow followers, reach and engagement across our accounts.', 'Reply to comments and messages and pass planning inquiries to our team.', 'Find influencer, creator and vendor collaborations.', 'Drive visitors to eventcouture.app and to our planning request form.']],
+        ['Results', ['Share your own tracked link or code in your content so the clients you bring in are credited to you.', 'Report monthly on reach, engagement, website visits and bookings from your content.']]],
+      ideal: ['Experience creating content for a brand, business or your own audience.', 'Strong eye for style, editing and storytelling.', 'Comfortable with Instagram, TikTok, CapCut, Canva or similar tools.', 'Self-motivated, consistent and results-driven.', 'Experience in events, beauty, fashion or hospitality is a plus.'],
+      apply: 'Please email links to your social media accounts or examples of content you have created, and a short note on how you would grow Event Couture’s audience and bookings.' }];
   const roleHtml = j => `<section class="job" id="${j.id}"><div class="panel stack"><h2 style="margin:0">${esc(j.title)}</h2><p class="small muted" style="margin:0">${esc(j.meta)}</p><p>${esc(j.intro)}</p><div class="cta"><a class="btn gold" href="mailto:${EMAIL}?subject=${encodeURIComponent(j.subj)}">Apply by email</a></div></div>
 <h3>What you’ll do</h3>${j.sections.map(([h, a]) => `<h4>${esc(h)}</h4>${li(a.map(esc))}`).join('')}
 <h3>Who we’re looking for</h3>${li(j.ideal.map(esc))}
 <h3>How to apply</h3><p>${esc(j.apply)} Send it to <a href="mailto:${EMAIL}?subject=${encodeURIComponent(j.subj)}"><b>${EMAIL}</b></a> with the subject line <b>“${esc(j.subj)}”</b>.</p></section>`;
 
-  const directorHtml = `<section class="job" id="director"><div class="panel stack"><h2 style="margin:0">${esc(TITLE)}</h2><p class="small muted" style="margin:0">Independent contractor · Commission-based · Remote, with optional on-site events</p><p>We are looking for an experienced, entrepreneurial business development partner to grow our brand, bring in paying clients, build vendor relationships and run marketing.</p><div class="cta"><a class="btn gold" href="mailto:${EMAIL}?subject=${subject}">Apply by email</a></div></div>
-<h3>What you’ll do</h3>${sections.map(([h, a]) => `<h4>${esc(h)}</h4>${li(a.map(esc))}`).join('')}
-<h3>Who we’re looking for</h3>${li(ideal.map(esc))}
-<h3>How to apply</h3><p>Email your resume to <a href="mailto:${EMAIL}?subject=${subject}"><b>${EMAIL}</b></a> with the subject line <b>“Business Development – [Your Name]”</b>. Please include a short note about the clients, events or vendor partnerships you’ve brought in before, and the city or market you’d focus on.</p>
-<p>We’re looking for a motivated partner who can bring real business, build lasting relationships and help Event Couture grow globally.</p></section>`;
-
-  const roles = [{ id: 'director', title: TITLE, meta: 'Senior · Remote, optional on-site' }, { id: 'manager', title: others[0].title, meta: 'Experienced · Remote / Houston' }, { id: 'coordinator', title: others[1].title, meta: 'Entry-level welcome · Remote / Houston' }];
+  const order = ['manager', 'event-coordinator', 'coordinator', 'social-media'], jobs = order.map(id => others.find(j => j.id === id));
+  const tag = { manager: 'Experienced · Remote / Houston', 'event-coordinator': 'Remote, optional on-site', coordinator: 'Entry-level welcome · Remote / Houston', 'social-media': 'Remote' };
+  const roles = jobs.map(j => ({ id: j.id, title: j.title, meta: tag[j.id] }));
   const body = `<p class="lead">Event Couture is a global AI-powered event planning platform that helps people plan weddings, birthdays, corporate events, private parties and celebrations. We offer AI planning tools, personalized event planning services, vendor connections and optional on-site coordination.</p>
 <h2>Open roles</h2><div class="job-list">${roles.map(r => `<a class="panel job-link" href="#${r.id}"><b>${esc(r.title)}</b><span class="small muted">${esc(r.meta)}</span></a>`).join('')}</div>
 <style>.job-list{display:grid;gap:10px;margin-bottom:28px}.job-link{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit}.job-link:hover{border-color:#c9a35b}.job{margin-top:36px;scroll-margin-top:80px}.job h4{margin:14px 0 4px}</style>
-${directorHtml}${others.map(roleHtml).join('')}`;
+${jobs.map(roleHtml).join('')}`;
 
-  const desc = `Careers at Event Couture: ${TITLE}, ${others[0].title} and ${others[1].title}. Remote independent contractor roles bringing in clients, vendor partners and marketing growth for a global AI event planning platform.`;
+  const desc = `Careers at Event Couture: ${jobs.map(j => j.title).join(', ')}. Remote, commission-based independent contractor roles in event planning, business development and social media.`;
   const canonical = `${BASE}careers/`;
   const org = { '@type': 'Organization', name: 'Event Couture', sameAs: BASE, logo: `${BASE}img/brand/ec-mark-256.png` };
   const job = (title, html, from, id, local) => Object.assign({ '@context': 'https://schema.org', '@type': 'JobPosting', title, description: html, datePosted: from, validThrough: until + 'T23:59:59',
     employmentType: 'CONTRACTOR', jobLocationType: 'TELECOMMUTE', applicantLocationRequirements: { '@type': 'Country', name: 'USA' }, hiringOrganization: org, directApply: false, url: canonical + '#' + id },
     local ? { jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: 'Houston', addressRegion: 'TX', postalCode: '77057', addressCountry: 'US' } } } : {});
-  const ld = [job(TITLE, directorHtml, posted, 'director'), job(others[0].title, roleHtml(others[0]), others[0].posted, 'manager', 1), job(others[1].title, roleHtml(others[1]), others[1].posted, 'coordinator', 1)];
-  const html = page({ rel: 1, title: 'Careers: Business Development & Marketing Roles | Event Couture', desc, h1: 'Careers at Event Couture', body, canonical, ld, crumb: 'Careers' })
+  const ld = jobs.map(j => job(j.title, roleHtml(j), j.posted, j.id, j.id === 'manager' || j.id === 'coordinator'));
+  const html = page({ rel: 1, title: 'Careers: Event Planning, Marketing & Social Media Roles | Event Couture', desc, h1: 'Careers at Event Couture', body, canonical, ld, crumb: 'Careers' })
     .replace(/<p class="small muted">All prices are [^<]*<\/p>/, '');
   write('careers/index.html', html);
   urls.push(canonical);
