@@ -18,11 +18,11 @@ def api(route):
 def cfg(route):
     r=route.fetch(); route.fulfill(response=r, body=r.text().replace("apiUrl: ''","apiUrl: 'http://api.test'"))
 def check(n, ok, what): print(n, 'OK  ' if ok else 'FAIL', what); (None if ok else F.append(n+' '+what))
-def plan(pg, city, start='#/start/arabic-wedding/', text='Ivory and gold wedding with a grand zaffe entrance'):
+def plan(pg, city, start='#/start/arabic-wedding/', text='Ivory and gold wedding with a grand zaffe entrance', setting='indoor'):
     pg.goto(U+start); pg.wait_for_selector('#text'); pg.fill('#text', text); pg.click('#next'); pg.wait_for_selector('#type')
     if city.endswith((', ON',', BC',', QC',', AB')): pg.select_option('#country','CA'); pg.wait_for_timeout(200)
     if city.endswith(', UAE'): pg.select_option('#country','AE'); pg.wait_for_timeout(200)
-    pg.select_option('#city', city); pg.fill('#guests','200'); pg.click('#setting [data-v=indoor]'); pg.click('#next')
+    pg.select_option('#city', city); pg.fill('#guests','200'); pg.click(f'#setting [data-v={setting}]'); pg.click('#next')
     pg.wait_for_selector('.concept', timeout=20000); pg.click('.concept button >> nth=0'); pg.wait_for_selector('.plan-head')
     return '#/'+'/'.join(pg.url.split('#/')[1].split('/')[:2])
 with sync_playwright() as p:
@@ -132,6 +132,11 @@ with sync_playwright() as p:
         zf=pk(pg, "zaffe"); check(n, zf[:1]==['Mohamed Karzon'], 'Washington DC Arabic wedding: Mohamed Karzon first for drums: '+str(zf[:3]))
         base=plan(pg, 'Dubai, UAE'); pg.goto(U+base+'/overview'); pg.wait_for_selector('#pkgStart'); pg.click('#pkgStart'); pg.wait_for_selector('.pkg-cmp', timeout=20000); pg.wait_for_timeout(600); (pg.query_selector('#pkgMore') and pg.click('#pkgMore')); pg.wait_for_timeout(1200)
         rt=pk(pg, "rentals"); check(n, rt[:1]==['Neoon 366'], 'Dubai rentals: Neoon 366 first: '+str(rt[:3]))
+        base=plan(pg, 'Houston, TX', '#/new/1', 'Princess 5th birthday party with balloons and a bounce house', 'outdoor'); pg.goto(U+base+'/overview'); pg.wait_for_selector('#pkgStart'); pg.click('#pkgStart'); pg.wait_for_selector('.pkg-cmp', timeout=20000); pg.wait_for_timeout(600)
+        pg.click('[data-pkextras]'); pg.wait_for_selector('.sheet [data-pkadd]'); bh=pg.query_selector('.sheet [data-pkadd="bounceHouse"]')
+        if bh: bh.click(); pg.wait_for_selector('tr[data-pkrow="bounceHouse"]', timeout=20000); pg.wait_for_timeout(1500)
+        bo=pk(pg, "bounceHouse"); check(n, bo[:1]==['Balloon King HTX'], 'Houston kids party bounce house: Balloon King HTX first: '+str(bo[:3]))
+        bl=pk(pg, "balloons"); check(n, bl[:2]==['Mr. Balloon Events','Leah\u2019s Blissful Events'], 'Houston balloons still Mr. Balloon, then Leah: '+str(bl[:3]))
         check(n, not e, 'no page errors '+str(e)); check(n, pg.evaluate('document.documentElement.scrollWidth')<=w, 'no sideways scroll')
         ctx.close()
     b.close()
