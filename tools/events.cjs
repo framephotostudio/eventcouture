@@ -11,8 +11,8 @@ module.exports = function events({ page, write, urls, esc, BASE }) {
     image: 'img/hosted/masquerade-dinner-party-2027.jpg',
     experience: ['Dinner by ABAN', 'International DJ', 'Live belly dance show', 'Team challenges & prizes', 'Photo opportunities', 'Meet new people & network'],
     prize: 'Best dressed woman & man win a prize',
-    tickets: [['Regular', '$50', 'Standard seating'], ['VIP', '$60', 'Premium seating']],
-    early: 'Early bird: Regular $45 until January 8',
+    tickets: [['Regular', '$55', 'Standard seating'], ['VIP', '$60', 'Premium seating']],
+    early: 'Early bird: Regular $49 until January 8',
     dress: 'Cocktail dresses, gowns, suits or blazers. Masquerade masks encouraged.',
     reserve: `Text ${PHONE} to reserve. Pay by Zelle.`,
     sponsorPerks: ['Featured at the event', 'Select sponsors join our Best Dressed judging panel', 'A spotlight on our social media', 'Featured on our website: https://eventcouture.app'],
@@ -48,7 +48,7 @@ ${upcoming.length ? upcoming.map(card).join('') : `<div class="panel"><p>New eve
     location: { '@type': 'Place', name: e.venue, address: { '@type': 'PostalAddress', streetAddress: e.street, addressLocality: e.city, addressRegion: e.region, addressCountry: 'US' } },
     organizer: { '@type': 'Organization', name: 'Event Couture by Always Luxe', url: BASE },
     offers: e.tickets.map(([t, p]) => ({ '@type': 'Offer', name: t, price: p.replace('$', ''), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: canonical + '#' + e.id })) }));
-  const desc = upcoming.length ? `${upcoming[0].name} in Houston on ${upcoming[0].dateText}: dinner, international DJ, belly dance show and prizes. Tickets from $45. Sponsor spots open.` : 'Elegant evenings hosted by Event Couture in Houston.';
+  const desc = upcoming.length ? `${upcoming[0].name} in Houston on ${upcoming[0].dateText}: dinner, international DJ, belly dance show and prizes. Early bird tickets $49. Sponsor spots open.` : 'Elegant evenings hosted by Event Couture in Houston.';
   const html = page({ rel: 1, title: 'Events in Houston: Masquerade Dinner Party | Event Couture', desc, h1: 'Events by Event Couture', body, canonical, ld, crumb: 'Events', image: upcoming.length ? BASE + upcoming[0].image : undefined })
     .replace(/<p class="small muted">All prices are [^<]*<\/p>/, '');
   write('events/index.html', html);
