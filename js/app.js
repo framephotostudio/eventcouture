@@ -2296,7 +2296,7 @@
   var CQ_TEST = (function () { try { var m = location.search.match(/[?&]cqtest=([01])/); if (m) localStorage.setItem('ec_cqtest', m[1]); return localStorage.getItem('ec_cqtest') === '1'; } catch (e) { return /[?&]cqtest=1/.test(location.search); } })();
   function cqCard() { var c = cqCfg(); return c.stripe === true || (c.stripe === 'test' && CQ_TEST); }
   function cqLive(id) { return cqCard() || !!(cqCfg().links || {})[id]; }
-  function cqOn(ev) { return !CFG.app && !ev.sample && !!CFG.apiUrl && E.countryOf(ev.city || '').id === 'US' && CQ_TIERS.some(function (t) { return cqLive(t.id); }); }
+  function cqOn(ev) { return cqCfg().tiers !== false && !CFG.app && !ev.sample && !!CFG.apiUrl && E.countryOf(ev.city || '').id === 'US' && CQ_TIERS.some(function (t) { return cqLive(t.id); }); }
   function cqPrice(t) { return cqCfg().founding !== false ? t.founding : t.price; }
   function cqBest(ev, n) { if (ev.type === 'wedding' || ev.culture) return CQ_TIERS[2]; return CQ_TIERS.find(function (t) { return n <= t.max; }) || CQ_TIERS[2]; }
   function conciergeCard(ev, cats) {

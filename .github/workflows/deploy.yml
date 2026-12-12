@@ -88,6 +88,9 @@ jobs:
           sed -i "s#apiUrl: ''#apiUrl: '${{ steps.worker.outputs.url }}'#" js/config.js
           sv=true; [ "$STRIPE_MODE" = "test" ] && sv="'test'"
           [ "$STRIPE_ON" = "yes" ] && sed -i "s#founding: true, stripe: false#founding: true, stripe: $sv#" js/config.js || true
+          # a live Stripe key switches real payments on: the free launch offer and the preview mode end together
+          # (plans started on or before freeUntil stay free); a test key changes nothing for the public
+          if [ "$STRIPE_ON" = "yes" ] && [ "$STRIPE_MODE" != "test" ]; then sed -i -e "s#^  preview: true,#  preview: false,#" -e "s#^  launchFree: true,#  launchFree: false,#" js/config.js; echo "Live payments: ON"; fi
           [ -n "$TS_SITEKEY" ] && sed -i "s#turnstile: ''#turnstile: '$TS_SITEKEY'#" js/config.js || true   # stays in preview mode for payments until real checkout exists
           cat js/config.js
       - name: Package site
