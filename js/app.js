@@ -1022,7 +1022,7 @@
         '<div class="stack"><h3 id="payLbl">Who\u2019s paying?</h3><div class="chips" id="payer" role="group" aria-labelledby="payLbl">' + [['host', 'I\u2019m hosting and paying'], ['own', 'Everyone pays their own'], ['shared', 'We\u2019re splitting the cost']].map(function (o) { return '<button type="button" class="chip" data-v="' + o[0] + '" aria-pressed="' + ((draft.payer || 'host') === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div></div>' +
         '<div class="stack"><h3>Your must-haves</h3><span class="muted small">These are protected first when the plan is fitted to your budget.' + ((draft.priorities || []).length && draft.mustsGuessed && !draft.mustsTouched ? ' We picked the highlighted ones from your description; tap to change.' : '') + '</span><div class="chips" id="musts">' + MUSTS.map(function (m) { return '<button type="button" class="chip" data-must="' + m[0] + '" aria-pressed="' + ((draft.priorities || []).indexOf(m[0]) >= 0) + '">' + esc(m[1]) + '</button>'; }).join('') + '</div></div>' +
         '</div></details>' +
-        '<div class="wiz-act"><button class="btn gold" id="next">Create my looks</button><a class="btn ghost" id="back2" href="#/">Back</a></div><p class="small muted wiz-free">' + laterBtn() + '</p></div>');
+        '<div class="wiz-act"><button class="btn gold" id="next">Create my plan</button><a class="btn ghost" id="back2" href="#/">Back</a></div><p class="small muted wiz-free">' + laterBtn() + '</p></div>');
       var lastIdeas = [];
       function showNames() { lastIdeas = suggestNames(draft, $('#type').value); $('#names').innerHTML = lastIdeas.map(function (n) { return '<button type="button" class="chip" data-name="' + esc(n) + '">' + esc(n) + '</button>'; }).join(''); }
       showNames();
@@ -1159,7 +1159,7 @@
     frame('<div class="wizard stack-lg">' + prog + '<div class="stack"><h2>Does this look right?</h2><p class="muted">Your looks, prices and timeline are built from these details. Fix anything before we start.</p></div>' +
       '<div class="panel confirm">' + rowsHtml.map(function (r) { return '<div class="crow"><span class="muted small">' + r[0] + '</span><span>' + r[1] + '</span></div>'; }).join('') + '</div>' +
       '<p class="muted small">' + (CFG.app ? 'Planning and keeping your plan are free.' : CFG.launchFree ? 'Planning and keeping your plan are free until ' + freeUntilText() + ', and plans started by then stay free.' : 'Planning is free. You only pay if you want to keep your plan and share it with guests.') + '</p>' +
-      '<div class="wiz-act"><button class="btn gold" id="go">Create my looks</button><a class="btn ghost" href="' + W + '2/' + draft.id + '">Edit details</a>' + laterBtn() + '</div></div>');
+      '<div class="wiz-act"><button class="btn gold" id="go">Create my plan</button><a class="btn ghost" href="' + W + '2/' + draft.id + '">Edit details</a>' + laterBtn() + '</div></div>');
     $('#later').addEventListener('click', function () { persist(); location.hash = '#/events'; setTimeout(function () { toast('Saved. Pick it up anytime from My events.'); }, 80); });
     if (AI.live && !(CFG.app && store.get('aiConsent', '') !== 'yes')) AI.concepts(draft, []);   /* start the AI now; it's usually ready by the time the host taps Create */
     $('#go').addEventListener('click', function () {
