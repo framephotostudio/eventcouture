@@ -15,7 +15,7 @@ module.exports = function events({ page, write, urls, esc, BASE }) {
     early: 'Early bird: Regular $45 until January 8',
     dress: 'Cocktail dresses, gowns, suits or blazers. Masquerade masks encouraged.',
     reserve: `Text ${PHONE} to reserve. Pay by Zelle.`,
-    sponsorPerks: ['Featured at the event', 'A spotlight on our social media', 'Featured on our website: https://eventcouture.app'],
+    sponsorPerks: ['Featured at the event', 'Select sponsors join our Best Dressed judging panel', 'A spotlight on our social media', 'Featured on our website: https://eventcouture.app'],
     sponsors: []
   }];
   const today = new Date().toISOString().slice(0, 10);
