@@ -1418,3 +1418,21 @@ main:not(.auto-picking) .pkg-progress.auto-look { display: none; }
 .pr-steps { margin: 0; padding-left: 20px; display: grid; gap: 10px; line-height: 1.45; }
 .pr-deposit { border-color: var(--champagne); background: linear-gradient(180deg, var(--champagne-soft), var(--surface) 70%); }
 #prServices .chip, #prStage .chip { white-space: normal; text-align: left; }
+/* Next step bar (Dec 12, 2026): the one thing to do next, fixed at the bottom of every plan page */
+.next-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--surface); border-top: 1.5px solid var(--champagne); box-shadow: 0 -6px 18px rgba(75, 18, 53, .08); }
+.next-bar .nb-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.25; }
+.next-bar .nb-step { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-text); }
+.next-bar b { font-family: var(--display); font-weight: 500; font-size: 1.05rem; color: var(--ink); }
+.next-bar .nb-detail { font-size: .78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.next-bar .btn { flex: none; min-width: 112px; }
+@media (min-width: 900px) { .next-bar { left: 50%; right: auto; transform: translateX(-50%); width: min(760px, calc(100% - 32px)); bottom: 16px; border: 1.5px solid var(--champagne); border-radius: 16px; padding: 12px 18px; } }
+body:has(.next-bar) main { padding-bottom: 96px; }
+/* one View per vendor in the comparison */
+.pkg-cmp .pk-cell-acts > .pk-view { padding: 4px 14px; min-height: 30px; border: 1px solid var(--champagne); border-radius: 999px; color: var(--ink); background: var(--surface); font-weight: 500; }
+.fc-end { text-align: center; margin: 4px 0 0; }
+/* phones: the package names, totals and Choose stay at the top while scrolling the vendors */
+@media (max-width: 640px) {
+  .pkg-cmp-wrap { overflow: visible; }
+  .pkg-cmp thead { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 4; background: var(--surface); box-shadow: 0 8px 10px -9px rgba(75, 18, 53, .3); }
+  .pkg-cmp thead th { position: static; background: var(--surface); }
+}

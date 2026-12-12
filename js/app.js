@@ -337,6 +337,7 @@
       if (p[0] === 'admin' && p[1] === 'emails') return emailExportPage();
       if (p[0] === 'admin' && p[1] === 'reviews') return reviewsAdminPage();
       if (p[0] === 'admin' && p[1] === 'requests') return requestsAdminPage();
+      if (p[0] === 'admin' && p[1] === 'free') return ownerFreePage();
       if (p[0] === 'plan-for-me') return planForMePage();
       if (p[0] === 'cq' && p[1]) return cqRequest(p[1]);
       if (p[0] === 'vendors' && p[1] === 'requests') { if (CFG.app) { location.replace('#/'); return; } return vendorRequests(); }
@@ -1224,9 +1225,11 @@
   /* ---------- Keep this plan: the Event Pass, asked for once the plan is built ---------- */
   /* Event Pass card checkout (Stripe, on our server). With a Stripe test key it runs only on a device that opened the site with
      ?passtest=1 (?passtest=0 turns it off), so the public never sees a test checkout. With a live key it runs once the free offer ends. */
+  /* Owner testing (Dec 12, 2026): after the admin code is checked by the server at #/admin/free, keeping a plan is free on that device */
+  var OWNER_FREE = (function () { try { return localStorage.getItem('ec_owner_free') === '1'; } catch (e) { return false; } })();
   var PASS_TEST = (function () { try { var m = location.search.match(/[?&]passtest=([01])/); if (m) localStorage.setItem('ec_passtest', m[1]); return localStorage.getItem('ec_passtest') === '1'; } catch (e) { return /[?&]passtest=1/.test(location.search); } })();
   function passCard() { var st = CFG.concierge && CFG.concierge.stripe; return !CFG.app && !!CFG.apiUrl && !!st && (st === 'test' ? PASS_TEST : PASS_TEST || (!CFG.launchFree && !CFG.preview)); }
-  function passFree() { return CFG.app || (CFG.launchFree && !passCard()); }
+  function passFree() { return CFG.app || OWNER_FREE || (CFG.launchFree && !passCard()); }
   /* Opens Stripe Checkout for a new pass (prev empty) or a move up (prev = the paid pass's ref). The pass is unlocked on #/passpaid/<ref>
      only after the server says Stripe confirmed it. */
   function passCheckout(ev, guests, prev, btn) {
@@ -1299,7 +1302,7 @@
   function keepSheet(ev, why, onDone) {
     var pass = E.passFor(ev.guests), FREE = passFree(), CARD = !FREE && passCard();
     /* In the iPhone and Android apps, keeping a plan is free until in-app purchase is connected, so no prices are shown there. */
-    sheet('<h3>' + esc(why || 'Keep your plan') + '</h3><p class="muted">' + (FREE ? 'Keeping ' + esc(ev.name) + ' is free' + (CFG.app ? '' : ' for a limited time') + '. Guests never pay to view, RSVP or vote.' : 'One payment for ' + esc(ev.name) + ', ' + esc(pass.label.toLowerCase()) + '. No subscription. Guests never pay to view, RSVP or vote.') + '</p>' +
+    sheet('<h3>' + esc(why || 'Keep your plan') + '</h3><p class="muted">' + (FREE ? 'Keeping ' + esc(ev.name) + ' is free' + (CFG.app ? '' : OWNER_FREE ? ' (owner testing on this device)' : ' for a limited time') + '. Guests never pay to view, RSVP or vote.' : 'One payment for ' + esc(ev.name) + ', ' + esc(pass.label.toLowerCase()) + '. No subscription. Guests never pay to view, RSVP or vote.') + '</p>' +
       (FREE ? '' : '<div class="price-big num">$' + pass.price.toFixed(2) + '</div>') +
       '<ul class="incl"><li><span>Send your invitation, collect RSVPs and save your finished plan as a PDF</span></li><li><span>Saved with every edit until <b>' + esc(accessUntil(ev)) + '</b></span></li><li><span>Guest list, RSVPs' + (ev.setting === 'restaurant' ? '' : ', seating') + ', voting' + (hasRegistry(ev) ? ' and registry' : '') + (canSplit(ev) ? ' and cost splitting' : '') + '</span></li><li><span>Checklist with due dates and your day-of schedule</span></li></ul>' +
       (SHARING ? '<p class="muted small">Your plan is saved on this ' + (CFG.app ? 'phone' : 'device') + '. Guests RSVP from your invitation link on their own phones.</p>' : CFG.app ? '<p class="muted small">Your plan is saved on this phone. Send your invitation from the Invitation page.</p>' : CFG.preview ? '<p class="muted small">Your plan is saved on this device.</p>' : '') +
@@ -1353,8 +1356,8 @@
     var hp = eventPhoto(ev);
     var head = '<div class="plan-head">' + (hp ? thumb(hp, 'banner') : '<div class="swatch" aria-hidden="true">' + (ev.concept.palette || []).map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</div>') +
       '<div class="plan-row"><div style="min-width:0"><h2>' + esc(ev.name) + (ev.sample ? '' : ' <button class="link small" id="rename" style="font-family:var(--body)">Rename</button>') + '</h2><div class="meta">' + (ev.concept.styleName && ev.concept.styleName !== ev.name ? '<span>' + esc(ev.concept.styleName) + '</span>' : '') + '<span>' + (ev.sample ? esc(fmtDate(ev.date)) + (ev.time && ev.date ? ', ' + fmtTime(ev.time) : '') : '<button class="link small" id="when" aria-label="Date and time: ' + esc(ev.date ? fmtDate(ev.date) : 'not set') + '. Change">' + (ev.date || ev.dateFrom ? esc(whenText(ev)) : 'Set your date') + '</button>') + '</span><span>' + esc(ev.city) + '</span><span>' + (ev.sample ? plural(ev.guests, 'guest') : '<button class="link small" id="guestsBtn" aria-label="' + plural(ev.guests, 'guest') + '. Change">' + plural(ev.guests, 'guest') + '</button>') + '</span>' + (ev.sample ? '' : '<span><label class="alc-tgl small"><input type="checkbox" id="alcTgl"' + (ev.alcohol !== 'none' ? ' checked' : '') + '> Alcohol</label></span>') + '<span>' + (ev.sample ? esc(settingName(ev)) : '<button class="link small" id="where" aria-label="Where it happens: ' + esc(settingName(ev)) + '. Change">' + esc(settingName(ev)) + '</button>') + '</span></div></div>' +
-      '<div class="plan-total"><div class="display num" style="font-size:1.9rem">' + money(b.total) + '</div><div class="muted small">' + 'Estimated total \u00b7 ' + (b.tier.id === 'F' ? (b.shortBy ? 'Closest plan, ' + money(b.shortBy) + ' over your budget' : 'Fits your ' + money(ev.budget) + ' budget') : esc(b.tier.name)) + '</div>' + (!ev.sample && !ev.budget && b.tier.id !== 'L' && b.tier.id !== 'F' ? '<button class="link small" data-lower>From ' + money(E.budget(ev, 'L').total) + ' with Luxe for Less</button>' : '') + '</div></div>' +
-      (ev.sample ? '<div class="note">This is a sample plan. <a href="#/new">Start your own</a> to edit it with your details.</div>' : '<p class="small muted save-line"><span aria-hidden="true">\u2713</span> Saved on this device \u00b7 <button class="link small" data-move>Continue on another device</button></p>') + '</div>';
+      '<div class="plan-total"><div class="display num" style="font-size:1.9rem">' + money(b.total) + '</div><div class="muted small">' + 'Estimated total \u00b7 ' + (b.tier.id === 'F' ? (b.shortBy ? 'Closest plan, ' + money(b.shortBy) + ' over your budget' : 'Fits your ' + money(ev.budget) + ' budget') : esc(b.tier.name)) + '</div>' + '</div></div>' +
+      (ev.sample ? '<div class="note">This is a sample plan. <a href="#/new">Start your own</a> to edit it with your details.</div>' : '') + '</div>';
     if (!TAB_VIEWS[tab]) tab = 'overview';
     var gi = groupOf(tab);
     var groupBar = '<nav class="groupbar" aria-label="Plan sections">' + TAB_GROUPS.map(function (g, i) { return '<a href="' + base + '/' + g[1][0][0] + '"' + (i === gi ? ' aria-current="true"' : '') + '>' + esc(g[0]) + '</a>'; }).join('') + '</nav>';
@@ -1363,8 +1366,9 @@
     }).join('') + '</nav>';
     var lockedTab = preview(ev) && LOCKED_TABS[tab];
     var body = lockedTab ? '<div class="stack"><div class="lock-card big"><h3>' + esc(LOCKED_TABS[tab]) + '</h3><p class="muted">Keep your plan to invite guests, track RSVPs and plan together. Your look and estimates stay exactly as they are.</p><button class="btn" data-keep>Keep my plan</button></div></div>' : (TAB_VIEWS[tab] || TAB_VIEWS.overview)(ev, b);
-    var keepBar = isKept(ev) || ev.keepNoteHidden ? '' : '<div class="keep-note small muted"><span>' + (CFG.app ? 'Planning is free.' : CFG.launchFree ? 'Planning and keeping your plan are free until ' + freeUntilText() + ', and plans started by then stay free.' : 'Planning is free. You pay once, ' + usd2(E.passFor(ev.guests).price) + ', only when you share your invitation or save your plan.') + '</span><button class="link small quiet" id="keepNoteX" aria-label="Hide this note">Got it</button></div>';
-    frame(head + keepBar + groupBar + '<div class="workspace">' + rail + '<section id="tab" class="stack-lg" style="min-width:0">' + body + '</section></div>');
+    var keepBar = true ? '' : '<div class="keep-note small muted"><span>' + (CFG.app ? 'Planning is free.' : CFG.launchFree ? 'Planning and keeping your plan are free until ' + freeUntilText() + ', and plans started by then stay free.' : 'Planning is free. You pay once, ' + usd2(E.passFor(ev.guests).price) + ', only when you share your invitation or save your plan.') + '</span><button class="link small quiet" id="keepNoteX" aria-label="Hide this note">Got it</button></div>';
+    frame(head + keepBar + groupBar + '<div class="workspace">' + rail + '<section id="tab" class="stack-lg" style="min-width:0">' + body + '</section></div>' + nextBar(ev, b, tab));
+    bindNextBar(ev, b, tab, function () { planView(ev, tab); });
     var kn = $('#keepNoteX'); if (kn) kn.addEventListener('click', function () { ev.keepNoteHidden = true; saveEvent(ev); kn.closest('.keep-note').remove(); });
     if (!ev.sample) syncQuotes(ev);
     if (!ev.sample && isKept(ev) && ev.published) { publishInvite(ev).catch(function () {}); syncInbox(ev, function () { if (location.hash.indexOf('#/e/' + ev.id) === 0 && !document.querySelector('.sheet-back')) planView(ev, tab); }); }   /* guests' RSVPs come in; edits reach the shared invitation */
@@ -1455,11 +1459,11 @@
     return [
       { done: true, label: 'Choose your look', detail: ev.concept.styleName, href: base + '/concepts' },
       { done: !!(ev.date || ev.dateFrom), label: 'Set your date', detail: ev.date || ev.dateFrom ? whenText(ev) : 'One date, or a range if you\u2019re not sure yet', act: 'when' },
-      ev.setting === 'home' || ev.settingOpen ? null : { done: !!(ev.areaChosen || ev.area), label: 'Choose the area for your venue', detail: ev.area || 'Anywhere in ' + ev.city.split(',')[0], act: 'area' },
+      !AI.live || ev.sample ? null : (ev.packages || []).length ? { done: !!ev.pkgConfirmed, label: 'Choose your package', detail: ev.pkgConfirmed ? 'Package ' + ((ev.pkgChosen || 0) + 1) + ' chosen' : 'Compare ' + plural(ev.packages.length, 'package') + ' and choose one', act: 'pkg', href: base + '/budget' } : { done: false, label: 'Create your packages', detail: 'A top-rated pick for everything, in one tap', href: base + '/budget' },
       where,
-      { done: !vend.length || booked === vend.length, label: 'Choose your vendors', detail: vend.length ? booked + ' of ' + vend.length + ' booked' : 'No other vendors needed', href: base + '/budget' },
       { done: isKept(ev), label: 'Keep your plan', detail: isKept(ev) ? 'Saved and unlocked' : CFG.app ? 'Save, print and share it anytime' : CFG.launchFree ? 'Free until ' + freeUntilText() + ': save, print and share it anytime' : 'Unlocks every detail, invitations and RSVPs', act: 'keep' },
-      { done: !!ev.invited || (ev.guestsList || []).some(function (g) { return g.status === 'yes' || g.status === 'declined'; }), label: 'Invite your guests', detail: (ev.guestsList || []).length ? plural(ev.guestsList.length, 'guest') + ' on your list' : 'Send your invitation link', href: base + '/invite' }
+      { done: !!ev.invited || (ev.guestsList || []).some(function (g) { return g.status === 'yes' || g.status === 'declined'; }), label: 'Invite your guests', detail: (ev.guestsList || []).length ? plural(ev.guestsList.length, 'guest') + ' on your list' : 'Send your invitation link', href: base + '/invite' },
+      { done: !vend.length || booked === vend.length, label: 'Book your other vendors', detail: vend.length ? booked + ' of ' + vend.length + ' booked' : 'No other vendors needed', href: base + '/budget' }
     ];
   }
   /* A line she has a pick for but hasn't booked: her chosen package says what's in it, otherwise the front-runner and the others she's weighing. */
@@ -1474,10 +1478,30 @@
       (next ? '<div class="row">' + (next.act ? '<button class="btn gold small" data-step="' + next.act + '">Next: ' + esc(next.label) + '</button>' : '<a class="btn gold small" href="' + next.href + '">Next: ' + esc(next.label) + '</a>') + '<a class="link small" href="' + base + '/plan">See your finished plan</a></div>'
         : '<div class="note"><b>Your plan is complete.</b> Everything is booked and your guests are invited. Save your finished plan to keep every detail in one place.</div><div class="row"><a class="btn gold small" href="' + base + '/plan">Open your finished plan</a></div>') + '</div>';
   }
+  /* Next step: one button fixed at the bottom of every plan page, always the one thing to do next (Dec 12, 2026) */
+  function nextBar(ev, b, tab) {
+    if (ev.sample) return '';
+    var st = planSteps(ev, b).filter(Boolean), i = st.findIndex(function (x) { return !x.done; }), x = st[i], base = '#/e/' + ev.id;
+    if (!x) return tab === 'plan' ? '' : '<div class="next-bar done"><div class="nb-txt"><span class="nb-step">All ' + st.length + ' steps done</span><b>Your plan is complete</b></div><a class="btn gold" href="' + base + '/plan">See your plan</a></div>';
+    return '<div class="next-bar" role="region" aria-label="Your next step"><div class="nb-txt"><span class="nb-step">Step ' + (i + 1) + ' of ' + st.length + ' \u00b7 Next</span><b>' + esc(x.label) + '</b><span class="nb-detail">' + esc(x.detail || '') + '</span></div>' +
+      '<button type="button" class="btn gold" id="nbGo">' + (x.act === 'pkg' ? (tab === 'budget' ? 'Compare' : 'Go') : x.act === 'when' ? 'Set date' : x.act === 'keep' ? 'Keep plan' : 'Go') + '</button></div>';
+  }
+  function bindNextBar(ev, b, tab, rerender) {
+    var go = $('#nbGo'); if (!go) return;
+    var st = planSteps(ev, b).filter(Boolean), x = st.find(function (y) { return !y.done; }); if (!x) return;
+    go.addEventListener('click', function () {
+      T('next_step', { step: x.label, event_type: ev.type });
+      if (x.act === 'when') { var w = $('#when'); if (w) w.click(); return; }
+      if (x.act === 'keep') return keepSheet(ev, 'Keep your plan', rerender);
+      if (x.act === 'pkg' && tab === 'budget' && $('#pkg')) { var h = $('.pkg-cmp thead') || $('#pkg'); h.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+      if (x.href) location.hash = x.href.slice(x.href.indexOf('#'));
+    });
+  }
   function bindSteps(ev, rerender) {
     $$('[data-step]').forEach(function (b2) { b2.addEventListener('click', function () {
       if (b2.dataset.step === 'when') { var w = $('#when'); if (w) w.click(); }
       if (b2.dataset.step === 'keep') keepSheet(ev, 'Keep your plan', rerender);
+      if (b2.dataset.step === 'pkg') location.hash = '#/e/' + ev.id + '/budget';
       if (b2.dataset.step === 'area') sheet('<h3>Where should your venue be?</h3><p class="muted small">Pick a neighborhood in ' + esc(ev.city.split(',')[0]) + ' or type your own. Your venue options and package look there first.</p>' + areaField(ev.city, ev.area || '', ['sArea', 'sAreaOther']) + '<button class="btn gold block" id="ok">Save area</button><button class="btn ghost block" data-close>Cancel</button>', function (el, close) {
         bindArea($('#sArea', el), $('#sAreaOther', el));
         $('#ok', el).addEventListener('click', function () { if (lockSample(ev)) return; ev.area = readArea($('#sArea', el), $('#sAreaOther', el)); ev.areaChosen = true; saveEvent(ev); close(); rerender(); toast(ev.area ? 'Venues near ' + ev.area : 'Venues anywhere in ' + ev.city.split(',')[0]); });
@@ -2223,7 +2247,7 @@
     }
     var k = Math.min(ev.pkgView || 0, pks.length - 1), pk = pks[k];
     var bizOf = function (pkx, cat) { var id = pkx.items[cat]; return id && savedFor(ev, cat).find(function (o) { return o.id === id; }); };
-    var line = function (x, cat) { return (cat && cat === venueCat(ev) ? venueFit(ev, x).replace(/^ /, '') + ' ' : '') + (x.rec ? '<span class="badge rec" title="Event Couture Pick: recommended by Event Couture. Not paid placement or an independent review.">\u2605 Event Couture Pick</span> ' : '') + hotelBadge(x.name).replace(/^ /, '') + [x.rec && /^ig:/.test(x.id) ? '@' + esc(String(x.id).slice(3)) : '',x.rating ? '★ ' + (Math.round(x.rating * 10) / 10) + (x.reviews ? ' (' + Number(x.reviews).toLocaleString('en-US') + ')' : '') : '', (cat && cat === venueCat(ev) ? '' : PRICE_SIGN[x.price] || ''), x.address ? esc(x.address.split(',').slice(0, 2).join(',')) : ''].filter(Boolean).join(' · '); };
+    var line = function (x, cat) { return (cat && cat === venueCat(ev) ? venueFit(ev, x).replace(/^ /, '') + ' ' : '') + (x.rec ? '<span class="badge rec" title="Event Couture Pick: recommended by Event Couture. Not paid placement or an independent review.">\u2605 Pick</span> ' : '') + hotelBadge(x.name).replace(/^ /, '') + [x.rating ? '★ ' + (Math.round(x.rating * 10) / 10) + (x.reviews ? ' (' + Number(x.reviews).toLocaleString('en-US') + ')' : '') : '', (cat && cat === venueCat(ev) ? '' : PRICE_SIGN[x.price] || ''), x.address ? esc(x.address.split(',').slice(0, 2).join(',')) : ''].filter(Boolean).join(' · '); };
     var est = function (cat, x) { if (x && onRequest(ev, cat, x)) return 'Price on request'; var it = b.items.find(function (i) { return i.id === cat; }); return it ? 'est. ' + money(it.mid) + (cat === 'venue' && ev.venueKind === 'ballroom' && ev.setting === 'indoor' ? ' room fee + food (see Catering)' : '') : ''; };   /* a hotel ballroom is priced through its catering package */
     var links = function (x, cat) { return (cat && isRestaurantPick(ev, cat, x) ? '<a class="btn small gold" target="_blank" rel="noopener" href="' + esc(reserveLink(ev, x)) + '">Reserve a table</a>' : '') + (siteOf(x) ? '<a class="btn small ghost" target="_blank" rel="noopener" href="' + esc(siteOf(x)) + '">' + (/^ig:/.test(x.id) ? 'Instagram' : /google\.[a-z.]+\/maps/.test(siteOf(x)) ? 'Map' : 'Website') + '</a>' : '') + (x.maps && x.maps !== siteOf(x) && !/google\.[a-z.]+\/maps/.test(siteOf(x)) ? '<a class="btn small ghost" target="_blank" rel="noopener" href="' + esc(x.maps) + '">Map</a>' : ''); };
     var row = function (c, pkx, mode) {
@@ -2237,19 +2261,19 @@
     /* Step 2: every package side by side; swap anything, remove what isn't needed, choose one. */
     if (!ev.pkgConfirmed || ev.sample) {
       var addCol = pks.length > 1 && pks.length < 3 && !ev.sample, ncol = pks.length + (addCol ? 1 : 0) + 1;
-      var head = '<tr><th class="pk-corner"><span class="small muted">' + plural(cats.length, 'item') + '</span></th>' + pkOrder(pks).map(function (i, pos) { var x = pks[i]; return '<th class="pk-colh"><span class="pk-coln">Package ' + (pos + 1) + '</span>' + (PKG_TIER[i] ? '<span class="pk-tier">' + esc(tierName(PKG_TIER[i])) + '</span><span class="small muted num pk-tot"><span class="pk-ab">about </span>' + money(E.budget(ev, PKG_TIER[i]).total) + '</span>' : '') + (ev.sample ? '' : '<button class="btn small gold" data-pkuse="' + i + '">Choose</button>' + (pks.length > 1 ? '<button class="link small quiet" data-pkdel="' + i + '">Remove</button>' : '')) + '</th>'; }).join('') +
+      var head = '<tr><th class="pk-corner"><span class="small muted">' + plural(cats.length, 'item') + '</span></th>' + pkOrder(pks).map(function (i, pos) { var x = pks[i]; return '<th class="pk-colh"><span class="pk-coln">Package ' + (pos + 1) + '</span>' + (PKG_TIER[i] ? '<span class="pk-tier">' + esc(tierName(PKG_TIER[i])) + '</span><span class="small muted num pk-tot"><span class="pk-ab">about </span>' + money(E.budget(ev, PKG_TIER[i]).total) + '</span>' : '') + (ev.sample ? '' : '<button class="btn small gold" data-pkuse="' + i + '">Choose</button>' ) + '</th>'; }).join('') +
         (addCol ? '<th class="pk-colh pk-addcol"><button class="btn small ghost" id="pkgMore">+ Create package ' + (pks.length + 1) + '</button><span class="small muted">Different picks to compare</span></th>' : '') + '</tr>';
       var TIER_B = PKG_TIER.map(function (t) { return E.budget(ev, t); });   /* each package priced at its own tier */
       var rowsH = cats.map(function (c) {
         return '<tr data-pkrow="' + c.cat + '"><th scope="row"><div class="pk-rh"><b>' + esc(catName(c.cat, ev)) + '</b>' + (ev.sample ? '' : '<button class="pk-x" data-pkx="' + c.cat + '" aria-label="Remove ' + esc(catName(c.cat, ev)) + ' from my plan" title="Don’t need it">×</button>') + '</div>' + (pks.some(function (q) { return onRequest(ev, c.cat, bizOf(q, c.cat)); }) ? '<span class="small muted num">Price on request</span>' : pks.length > 3 ? '<span class="small muted num">' + est(c.cat) + '</span>' : '') + '</th>' +
-          pkOrder(pks).map(function (i) { var x = pks[i]; var biz = bizOf(x, c.cat), tb = PKG_TIER[i] && TIER_B[i], ti = tb && tb.items.find(function (q) { return q.id === c.cat; }); return '<td data-pki="' + i + '">' + (biz ? '<b>' + esc(biz.name) + '</b>' + (ti && !onRequest(ev, c.cat, biz) ? '<span class="small num pk-cest">est. ' + money(ti.mid) + '</span>' : tb && !ti && !onRequest(ev, c.cat, biz) ? '<span class="small pk-notin">Not included in ' + esc(tierName(PKG_TIER[i])) + '</span>' : '') + '<span class="small muted">' + line(biz, c.cat) + '</span>' + askLine(ev, c.cat, biz) + '<div class="pk-cell-acts">' + (siteOf(biz) ? '<a class="link small" target="_blank" rel="noopener" href="' + esc(siteOf(biz)) + '">' + (/^ig:/.test(biz.id) ? 'Instagram' : /^rec:/.test(biz.id) ? 'Map' : 'Website') + '</a>' : '') + (ev.sample ? '' : '<button class="link small" data-pkmsg="' + c.cat + '" data-pk="' + i + '">Message</button><button class="link small" data-pkswap="' + c.cat + '" data-pk="' + i + '">Swap</button>') + '</div>' : '<span class="small muted">No match yet</span>' + (EMPTY_TIP[c.cat] ? '<span class="small muted">' + EMPTY_TIP[c.cat] + '</span>' : '') + '<br>' + mapsBtn(ev, c.cat, c.q) + '<br>' + (ev.sample ? '' : ' <button class="link small" data-pkswap="' + c.cat + '" data-pk="' + i + '">Find one</button>')) + '</td>'; }).join('') +
+          pkOrder(pks).map(function (i) { var x = pks[i]; var biz = bizOf(x, c.cat), tb = PKG_TIER[i] && TIER_B[i], ti = tb && tb.items.find(function (q) { return q.id === c.cat; }); return '<td data-pki="' + i + '">' + (biz ? '<b>' + esc(biz.name) + '</b>' + (ti && !onRequest(ev, c.cat, biz) ? '<span class="small num pk-cest">est. ' + money(ti.mid) + '</span>' : tb && !ti && !onRequest(ev, c.cat, biz) ? '<span class="small pk-notin">Not included in ' + esc(tierName(PKG_TIER[i])) + '</span>' : '') + '<span class="small muted">' + line(biz, c.cat) + '</span>' + askLine(ev, c.cat, biz) + '<div class="pk-cell-acts">' + (ev.sample ? (siteOf(biz) ? '<a class="link small" target="_blank" rel="noopener" href="' + esc(siteOf(biz)) + '">' + (/^ig:/.test(biz.id) ? 'Instagram' : /^rec:/.test(biz.id) ? 'Map' : 'Website') + '</a>' : '') : '<button type="button" class="btn small ghost pk-view" data-pkview="' + c.cat + '" data-pk="' + i + '">View</button><button class="link small" hidden data-pkmsg="' + c.cat + '" data-pk="' + i + '">Message</button><button class="link small" hidden data-pkswap="' + c.cat + '" data-pk="' + i + '">Swap</button>') + '</div>' : '<span class="small muted">No match yet</span>' + (EMPTY_TIP[c.cat] ? '<span class="small muted">' + EMPTY_TIP[c.cat] + '</span>' : '') + '<br>' + mapsBtn(ev, c.cat, c.q) + '<br>' + (ev.sample ? '' : ' <button class="link small" data-pkswap="' + c.cat + '" data-pk="' + i + '">Find one</button>')) + '</td>'; }).join('') +
           (addCol ? '<td class="pk-addcol"></td>' : '') + '</tr><tr class="pk-swaprow"><td colspan="' + ncol + '"><div class="pk-swap" data-pkswapbox="' + c.cat + '"></div></td></tr>';
       }).join('');
       var ex = (ev.exclude || []).filter(function (id) { return D.CATEGORIES[id]; });
       return '<div class="panel stack pkg" id="pkg">' + PKG_STEPS(2) + '<div class="pkg-top"><h3>' + (pks.length === 1 ? 'Your package' : 'Compare your packages') + '</h3></div>' + AREA_LINE(ev) +
         '<ul class="pkg-howto small"><li><b>Swap</b> any pick you don\u2019t like</li><li><b>\u00d7</b> removes what you don\u2019t need, and your total drops</li><li><b>Choose</b> your favorite package to book it</li></ul>' +
         '<p class="small pkg-x-note">' + (ev.sample ? '' : '<button type="button" class="link small" data-pkextras>+ Add an item</button>') + '</p>' +
-        (pks.length === 1 && !ev.sample ? '<div class="pkg-one-more"><span class="small muted">Want to compare? We make a second package with different top-rated picks.</span><button class="btn small ghost" id="pkgMore">+ Compare with another package</button></div>' : '') + '<div class="pkg-cmp-wrap"><table class="pkg-cmp' + (pks.length === 1 ? ' one' : '') + '" style="--pkn:' + (ncol - 1) + '"><thead>' + head + '</thead><tbody>' + rowsH + rideRow(ev, b, true, ncol) + '</tbody></table></div><p class="small muted">Places and ratings from Google Maps; \u2605 Event Couture Picks are recommended by Event Couture, not paid placement.' + (CFG.app ? '' : ' Is your business listed here? <a class="link small" href="#/vendors">Claim it free</a>.') + '</p>' +
+        (pks.length === 1 && !ev.sample ? '<div class="pkg-one-more"><span class="small muted">Want to compare? We make a second package with different top-rated picks.</span><button class="btn small ghost" id="pkgMore">+ Compare with another package</button></div>' : '') + '<div class="pkg-cmp-wrap"><table class="pkg-cmp' + (pks.length === 1 ? ' one' : '') + '" style="--pkn:' + (ncol - 1) + '"><thead>' + head + '</thead><tbody>' + rowsH + rideRow(ev, b, true, ncol) + '</tbody></table></div><p class="small muted">Places and ratings from Google Maps; \u2605 Event Couture Picks are recommended by Event Couture, not paid placement.' + '' + '</p>' +
         (ex.length && !ev.sample ? '<p class="small muted">Removed: ' + ex.map(function (id) { return esc(catName(id, ev)) + ' <button class="link small" data-pkunx="' + id + '">Add back</button>'; }).join(' · ') + '</p>' : '') +
         '<p class="small muted" id="pkgMsg" aria-live="polite"></p>' + bookForMeBox(ev) + '</div>';
     }
@@ -2591,6 +2615,18 @@
     $$('[data-pkback]').forEach(function (bt) { bt.addEventListener('click', function () { if (lockSample(ev)) return; ev.pkgConfirmed = false; ev.pkgView = ev.pkgChosen || 0; save(); rerender(); }); });
     $$('[data-pkbook]').forEach(function (bt) { bt.addEventListener('click', function () { var cat = bt.dataset.pkbook, pk = ev.packages[Math.min((ev.pkgConfirmed ? ev.pkgChosen : ev.pkgView) || 0, ev.packages.length - 1)]; compareSheet(ev, cat, rerender, { book: pk.items[cat] }); }); });
     checkAsks(ev, rerender);   /* any vendor replies since she last looked */
+    /* View: one tap per vendor opens their page, a message and a swap, so the comparison stays clean */
+    $$('[data-pkview]').forEach(function (bt) { bt.addEventListener('click', function () {
+      var cat = bt.dataset.pkview, k = +bt.dataset.pk, id = (ev.packages[k] || {}).items[cat], biz = id && savedFor(ev, cat).find(function (o) { return o.id === id; }); if (!biz) return;
+      var cell = bt.closest('td'), site = siteOf(biz), kind = /^ig:/.test(biz.id) ? 'Instagram' : /^rec:/.test(biz.id) ? 'Map' : 'Website';
+      var info = [biz.rating ? '\u2605 ' + (Math.round(biz.rating * 10) / 10) + (biz.reviews ? ' (' + Number(biz.reviews).toLocaleString('en-US') + ' reviews)' : '') : '', biz.address ? biz.address.split(',').slice(0, 2).join(',') : ''].filter(Boolean).join(' \u00b7 ');
+      sheet('<p class="eyebrow">' + esc(catName(cat, ev)) + '</p><h3>' + esc(biz.name) + '</h3>' + (biz.rec ? '<p class="small"><span class="badge rec">\u2605 Event Couture Pick</span></p>' : '') + (biz.note ? '<p class="small muted">' + esc(biz.note) + '</p>' : '') + (info ? '<p class="small muted">' + esc(info) + '</p>' : '') +
+        (site ? '<a class="btn ghost block" target="_blank" rel="noopener" href="' + esc(site) + '">' + (kind === 'Instagram' ? 'See their Instagram' : kind === 'Map' ? 'See it on the map' : 'Visit their website') + '</a>' : '') +
+        '<button class="btn block" id="vMsg">Message them</button><button class="btn ghost block" id="vSwap">Swap for another ' + esc(E.lc(catName(cat, ev))) + '</button><button class="btn ghost block" data-close>Close</button>', function (el, close) {
+        $('#vMsg', el).addEventListener('click', function () { close(); var m = cell && cell.querySelector('[data-pkmsg]'); if (m) m.click(); });
+        $('#vSwap', el).addEventListener('click', function () { close(); var w = cell && cell.querySelector('[data-pkswap]'); if (w) w.click(); });
+      });
+    }); });
     $$('[data-pkmsg]').forEach(function (bt) { bt.addEventListener('click', function () {
       var cat = bt.dataset.pkmsg, k = bt.dataset.pk != null ? +bt.dataset.pk : Math.min(ev.pkgChosen || 0, ev.packages.length - 1), id = (ev.packages[k] || {}).items[cat], biz = id && savedFor(ev, cat).find(function (o) { return o.id === id; });
       if (biz) messageVendor(ev, cat, biz, rerender);
@@ -2633,7 +2669,7 @@
     var excluded = (ev.exclude || []).filter(function (id) { return D.CATEGORIES[id]; });
     var hasPk = AI.live && (ev.packages || []).length, mus = E.culture(ev) ? '<div class="stack" id="musicPlan">' + musicChips(ev) + '</div>' : '';
     var tuck = hasPk ? '<details class="budget-more panel" id="budgetMore"' + (OPEN_BITS['bm' + ev.id] ? ' open' : '') + '><summary><span><b>See full budget breakdown</b><span class="small muted"> · every line, with ranges and your own quotes</span></span></summary>' : '';
-    return (hasPk ? '' : mus) + (AI.live ? (function () { var mm = pkgMore(ev, b, mus), pp = packagePanel(ev, b, mm); return pp.indexOf('<!--more-->') >= 0 ? pp.replace('<!--more-->', '') : pp + mm; })() : '') + tuck + '<div class="stack"><div class="row" style="justify-content:space-between"><h3>' + (b.tier.id === 'F' ? 'Your budget plan' : esc(b.tier.name) + ' budget') + '</h3><div class="seg" id="tierseg">' + (ev.budget ? [{ id: 'F', name: 'My budget' }] : []).concat(D.TIERS).map(function (t) { return '<button data-tier="' + t.id + '" aria-pressed="' + (t.id === ev.tier) + '">' + t.name + '</button>'; }).join('') + '</div></div>' +
+    return (hasPk ? '' : mus) + (AI.live ? (function () { var mm = pkgMore(ev, b, mus), pp = packagePanel(ev, b, mm); return pp.indexOf('<!--more-->') >= 0 ? pp.replace('<!--more-->', '') : pp + mm; })() : '') + tuck + '<div class="stack"><div class="row" style="justify-content:space-between"><h3>' + (b.tier.id === 'F' ? 'Your budget plan' : esc(b.tier.name) + ' budget') + '</h3>' + (hasPk ? '' : '<div class="seg" id="tierseg">' + (ev.budget ? [{ id: 'F', name: 'My budget' }] : []).concat(D.TIERS).map(function (t) { return '<button data-tier="' + t.id + '" aria-pressed="' + (t.id === ev.tier) + '">' + t.name + '</button>'; }).join('') + '</div>') + '</div>' +
       (ev.payer === 'own' ? (function () { var rest = ev.setting === 'restaurant' || ev.setting === 'privateRoom';
         /* at a restaurant guests pay their own bill; anywhere else they chip in for food and drinks */
         var own = b.items.filter(function (i) { return rest ? (i.id === 'restaurantFood' || i.id === 'restaurantDrinks' || i.id === 'privateDining') : ['catering', 'bar', 'bartender'].indexOf(i.id) >= 0; }).reduce(function (t, i) { return t + i.mid; }, 0); return own ? '<div class="note">Everyone pays their own ' + (rest ? 'meal and drinks' : 'share of the food and drinks') + ': about <b>' + money(own / Math.max(1, ev.expected || ev.guests)) + ' a person</b>' + (rest ? ', with tax and tip' : ', with tax and service') + '. You cover the rest (cake, decor and the 10% cushion), about <b>' + money(Math.max(0, b.total - own)) + '</b>. The total below is still the full cost of the event.</div>' : ''; })() : '') +
@@ -2646,13 +2682,13 @@
           return '<div class="ln"><span>' + esc(i.name) + '</span><span class="amt">' + (i.lo === i.hi ? money(i.mid) : money(i.mid) + '<br><span class="small muted">' + money(i.lo) + ' to ' + money(i.hi) + '</span>') + '</span>' +
             '<div class="sub">' + statusBadge(ev, i.id) + '<span class="badge ' + (i.label === 'Planning estimate' ? 'est' : 'ok') + '">' + esc(i.label) + '</span><span class="small muted">' + esc([i.source].concat(i.extras.length ? [i.extras.join(', ')] : []).filter(Boolean).join('; ')) + '</span>' +
 
-            '<button class="link small" data-price="' + i.id + '">Add quote or booking</button><button class="link small" data-drop="' + i.id + '">Remove</button>' + (i.id === 'hairMakeup' ? FC_LINK : '') + '</div></div>';
+            (hasPk && !ev.pkgConfirmed ? '' : '<button class="link small" data-price="' + i.id + '">Add quote or booking</button><button class="link small" data-drop="' + i.id + '">Remove</button>') + '</div></div>';
         }).join('');
       }).join('') + '</div></div>' + more(ev, b.items.length, Math.min(3, b.items.length), 'budget lines, with quantities and sources') +
       '<div class="panel sum"><div><span>Subtotal</span><span class="num">' + money(b.mid) + '</span></div><div><span>Cushion for surprises (10%)</span><span class="num">' + money(b.contingency) + '</span></div><div class="grand"><span>Estimated total</span><span class="num">' + money(b.total) + '</span></div><div class="small muted"><span>Range</span><span class="num">' + money(b.lo * 1.1) + ' to ' + money(b.hi * 1.1) + '</span></div></div>' +
       (excluded.length ? '<div class="stack"><b>Removed from this plan</b><div class="chips">' + excluded.map(function (id) { return '<button class="chip" data-restore="' + id + '">Add back ' + esc(E.lc(D.CATEGORIES[id].name)) + '</button>'; }).join('') + '</div></div>' : '') +
-      (ev.sample ? '' : '<div><button type="button" class="btn small ghost" data-budgetadd>+ Add an item</button></div>') +
-      '<p class="muted small">Estimates are a starting point. Always confirm prices, minimums and availability with each venue and vendor before you book.</p></div>' + (hasPk ? '</details>' : '');
+      (ev.sample || hasPk ? '' : '<div><button type="button" class="btn small ghost" data-budgetadd>+ Add an item</button></div>') +
+      '<p class="muted small">Estimates are a starting point. Always confirm prices, minimums and availability with each venue and vendor before you book.</p></div>' + (hasPk ? '</details>' : '') + (FC_LINK && !ev.sample && b.items.some(function (i) { return i.id === 'hairMakeup'; }) ? '<p class="fc-end">' + FC_LINK + '</p>' : '');
   };
   TAB_BIND.budget = function (ev, save, rerender) {
     var mp = $('#musicPlan'); if (mp) bindMusic(mp, ev, function () { save(); rerender(); toast('Music updated'); });
@@ -4021,6 +4057,23 @@
         })
         .catch(function (er) { btn.disabled = false; btn.textContent = 'Send my request'; toast(er.message); });
     });
+  }
+  function ownerFreePage() {
+    var on = function () { return OWNER_FREE; };
+    var draw = function () {
+      frame('<div class="wizard stack-lg"><h2>Owner testing</h2>' + (on() ? '<div class="note"><b>Free plans are on for this device.</b> Keeping and sharing your test plans costs nothing here. Customers still pay.</div><div class="row"><a class="btn gold" href="#/new">Start a test plan</a><button class="btn ghost" id="ofOff">Turn off</button></div>'
+        : '<p class="muted">Enter your admin code to plan for free on this device, for testing. Customers still pay.</p><form id="ofLogin" class="stack" novalidate><input type="text" name="username" value="Event Couture admin" autocomplete="username" hidden><label for="ofCode">Admin code</label><input class="input" id="ofCode" name="password" type="password" autocomplete="current-password"><div><button class="btn primary" type="submit">Turn on free plans</button></div><p class="small muted" id="ofMsg" aria-live="polite"></p></form>') + '</div>');
+      var off = $('#ofOff'); if (off) off.addEventListener('click', function () { try { localStorage.removeItem('ec_owner_free'); } catch (e) {} OWNER_FREE = false; draw(); toast('Free plans turned off'); });
+      var f = $('#ofLogin'); if (f) f.addEventListener('submit', function (e) { e.preventDefault(); var code = $('#ofCode').value.trim(); if (!code) return;
+        if (!CFG.apiUrl) { $('#ofMsg').textContent = 'Not available in preview.'; return; }
+        $('#ofMsg').textContent = 'Checking\u2026';
+        fetch(CFG.apiUrl + '/api/planreq', { headers: { 'x-admin-code': code } }).then(function (r) {
+          if (!r.ok) throw new Error(r.status === 403 ? 'That code isn\u2019t right.' : 'Couldn\u2019t check right now. Try again.');
+          try { localStorage.setItem('ec_owner_free', '1'); } catch (e2) {} OWNER_FREE = true; draw(); toast('Free plans are on for this device');
+        }).catch(function (er) { $('#ofMsg').textContent = er.message; });
+      });
+    };
+    draw();
   }
   function requestsAdminPage() {
     var code = '';
