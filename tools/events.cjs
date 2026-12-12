@@ -10,7 +10,7 @@ module.exports = function events({ page, write, urls, esc, BASE }) {
     venue: 'ABAN Persian Restaurant', address: '9527 Westheimer Rd, Ste D, Houston, TX', street: '9527 Westheimer Rd, Ste D', city: 'Houston', region: 'TX',
     image: 'img/hosted/masquerade-dinner-party-2027.jpg',
     experience: ['Dinner by ABAN', 'International DJ', 'Live belly dance show', 'Interactive drum & dabke by Watan', 'Team challenges & prizes', 'Photo opportunities', 'Meet new people & network'],
-    prize: 'Best dressed woman & man win a prize',
+    prize: 'A King & Queen of the Masquerade will be crowned',
     tickets: [['Regular', '$55', 'Standard seating'], ['VIP', '$60', 'Premium seating']],
     early: 'Early bird: Regular $49 until January 8',
     dress: 'Cocktail dresses, gowns, suits or blazers. Masquerade masks encouraged.',
