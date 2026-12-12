@@ -9,20 +9,20 @@ module.exports = function events({ page, write, urls, esc, BASE }) {
     date: '2027-01-23', dateText: 'Saturday, January 23, 2027', time: 'Starts at 8 PM', start: '2027-01-23T20:00:00-06:00',
     venue: 'ABAN Persian Restaurant', address: '9527 Westheimer Rd, Ste D, Houston, TX', street: '9527 Westheimer Rd, Ste D', city: 'Houston', region: 'TX',
     image: 'img/hosted/masquerade-dinner-party-2027.jpg',
-    experience: ['Dinner by ABAN', 'International DJ', 'Live belly dance show', 'Team challenges & prizes', 'Photo opportunities', 'Meet new people & network'],
-    prize: 'Best dressed man & woman win a prize',
-    tickets: [['Regular', '$50', 'Standard seating'], ['VIP', '$60', 'Premium seating']],
-    early: 'Early bird: Regular $45 until January 8',
+    experience: ['Dinner by ABAN', 'International DJ', 'Live belly dance show', 'Interactive drum & dabke by Watan', 'Team challenges & prizes', 'Photo opportunities', 'Meet new people & network'],
+    prize: 'A King & Queen of the Masquerade will be crowned',
+    tickets: [['Regular', '$55', 'Standard seating'], ['VIP', '$60', 'Premium seating']],
+    early: 'Early bird: Regular $49 until January 8',
     dress: 'Cocktail dresses, gowns, suits or blazers. Masquerade masks encouraged.',
     reserve: `Text ${PHONE} to reserve. Pay by Zelle.`,
-    sponsorPerks: ['Featured at the event', 'A spotlight on our Instagram', 'Featured on https://eventcouture.app'],
+    sponsorPerks: ['Featured at the event', 'Select sponsors join our Best Dressed judging panel', 'A spotlight on our social media', 'Featured on our website: https://eventcouture.app'],
     sponsors: []
   }];
   const today = new Date().toISOString().slice(0, 10);
   const upcoming = EVENTS.filter(e => e.date >= today);
   const check = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9a35b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>';
   const card = e => `<section class="hev" id="${e.id}">
-<div class="hev-grid"><a class="hev-img" href="../${e.image}" target="_blank" rel="noopener"><img src="../${e.image}" alt="${esc(e.name)} flyer: ${esc(e.dateText)} at ${esc(e.venue)}" width="1000" height="1094" loading="lazy"></a>
+<div class="hev-grid"><a class="hev-img" href="../${e.image}" target="_blank" rel="noopener"><img src="../${e.image}" alt="${esc(e.name)} flyer: ${esc(e.dateText)} at ${esc(e.venue)}" width="1024" height="1536" loading="lazy"></a>
 <div class="stack">
 <div><p class="hev-kicker">${esc(e.tagline)}</p><h2 class="hev-name">${esc(e.name)}</h2></div>
 <ul class="hev-facts"><li><b>${esc(e.dateText)}</b> · ${esc(e.time)}</li><li><b>${esc(e.venue)}</b><br>${esc(e.address)}</li></ul>
@@ -48,7 +48,7 @@ ${upcoming.length ? upcoming.map(card).join('') : `<div class="panel"><p>New eve
     location: { '@type': 'Place', name: e.venue, address: { '@type': 'PostalAddress', streetAddress: e.street, addressLocality: e.city, addressRegion: e.region, addressCountry: 'US' } },
     organizer: { '@type': 'Organization', name: 'Event Couture by Always Luxe', url: BASE },
     offers: e.tickets.map(([t, p]) => ({ '@type': 'Offer', name: t, price: p.replace('$', ''), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: canonical + '#' + e.id })) }));
-  const desc = upcoming.length ? `${upcoming[0].name} in Houston on ${upcoming[0].dateText}: dinner, international DJ, belly dance show and prizes. Tickets from $45. Sponsor spots open.` : 'Elegant evenings hosted by Event Couture in Houston.';
+  const desc = upcoming.length ? `${upcoming[0].name} in Houston on ${upcoming[0].dateText}: dinner, international DJ, belly dance show, interactive drum and dabke by Watan, and prizes. Early bird tickets $49. Sponsor spots open.` : 'Elegant evenings hosted by Event Couture in Houston.';
   const html = page({ rel: 1, title: 'Events in Houston: Masquerade Dinner Party | Event Couture', desc, h1: 'Events by Event Couture', body, canonical, ld, crumb: 'Events', image: upcoming.length ? BASE + upcoming[0].image : undefined })
     .replace(/<p class="small muted">All prices are [^<]*<\/p>/, '');
   write('events/index.html', html);
