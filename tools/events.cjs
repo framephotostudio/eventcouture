@@ -1,0 +1,57 @@
+// Events page (/events/): evenings Event Couture hosts itself (tickets, dress code, how to reserve), plus each event's
+// sponsors. Called from tools/seo.cjs. To add a sponsor, put { name, logo, url } in that event's sponsors list
+// (logo is a path under img/, url is their website or Instagram). Past events drop off after their date.
+'use strict';
+module.exports = function events({ page, write, urls, esc, BASE }) {
+  const PHONE = '713-534-3603', SMS = 'sms:+17135343603', IG = 'https://instagram.com/always_luxe';
+  const EVENTS = [{
+    id: 'masquerade-dinner-party', name: 'Masquerade Dinner Party', tagline: 'An interactive evening of mystery',
+    date: '2027-01-23', dateText: 'Saturday, January 23, 2027', time: 'Starts at 8 PM', start: '2027-01-23T20:00:00-06:00',
+    venue: 'ABAN Persian Restaurant', address: '9527 Westheimer Rd, Ste D, Houston, TX', street: '9527 Westheimer Rd, Ste D', city: 'Houston', region: 'TX',
+    image: 'img/hosted/masquerade-dinner-party-2027.jpg',
+    experience: ['Dinner by ABAN', 'International DJ', 'Live belly dance show', 'Team challenges & prizes', 'Photo opportunities', 'Meet new people & network'],
+    prize: 'Best dressed man & woman win a prize',
+    tickets: [['Regular', '$50', 'Standard seating'], ['VIP', '$60', 'Premium seating']],
+    early: 'Early bird: Regular $45 until January 8',
+    dress: 'Cocktail dresses, gowns, suits or blazers. Masquerade masks encouraged.',
+    reserve: `Text ${PHONE} to reserve. Pay by Zelle.`,
+    sponsorPerks: ['Featured at the event', 'A spotlight on our Instagram', 'Featured on https://eventcouture.app'],
+    sponsors: []
+  }];
+  const today = new Date().toISOString().slice(0, 10);
+  const upcoming = EVENTS.filter(e => e.date >= today);
+  const check = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9a35b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+  const card = e => `<section class="hev" id="${e.id}">
+<div class="hev-grid"><a class="hev-img" href="../${e.image}" target="_blank" rel="noopener"><img src="../${e.image}" alt="${esc(e.name)} flyer: ${esc(e.dateText)} at ${esc(e.venue)}" width="1000" height="1094" loading="lazy"></a>
+<div class="stack">
+<div><p class="hev-kicker">${esc(e.tagline)}</p><h2 class="hev-name">${esc(e.name)}</h2></div>
+<ul class="hev-facts"><li><b>${esc(e.dateText)}</b> · ${esc(e.time)}</li><li><b>${esc(e.venue)}</b><br>${esc(e.address)}</li></ul>
+<h3>The experience</h3><ul class="hev-list">${e.experience.map(x => `<li>${check}<span>${esc(x)}</span></li>`).join('')}</ul>
+<p class="hev-prize">${esc(e.prize)}</p>
+<div class="hev-tix">${e.tickets.map(([t, p, s]) => `<div class="panel hev-tick"><span class="small">${esc(t)}</span><b>${esc(p)}</b><span class="small muted">${esc(s)}</span></div>`).join('')}</div>
+<p class="hev-early">${esc(e.early)}</p>
+<p><b>Dress code:</b> ${esc(e.dress)}</p>
+<div class="cta"><a class="btn gold" href="${SMS}">Text ${PHONE} to reserve</a><a class="btn ghost" href="${IG}" target="_blank" rel="noopener">Message @always_luxe</a></div>
+<p class="small muted">${esc(e.reserve)}</p>
+</div></div>
+<div class="panel stack hev-sp"><h3 style="margin:0">Sponsors</h3>
+${e.sponsors.length ? `<div class="hev-logos">${e.sponsors.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.name)}"><img src="../${esc(s.logo)}" alt="${esc(s.name)}" loading="lazy"></a>`).join('')}</div><p class="small muted">Thank you to our sponsors for making this evening possible.</p>` : `<p>Sponsor spots are open for this evening. Partner with cash, products, services or prizes for our giveaways.</p>`}
+<p class="small"><b>Sponsors receive:</b></p><ul class="hev-list">${e.sponsorPerks.map(x => `<li>${check}<span>${esc(x)}</span></li>`).join('')}</ul>
+<div class="cta"><a class="btn small gold" href="${SMS}">Become a sponsor</a><a class="btn small ghost" href="${IG}" target="_blank" rel="noopener">DM @always_luxe</a></div></div>
+</section>`;
+  const css = `<style>.hev{margin-top:8px}.hev-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start}.hev-img img{width:100%;height:auto;border-radius:14px;border:1.5px solid rgba(201,163,91,.55);display:block}.hev-kicker{margin:0;font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:#a8823c}.hev-name{margin:4px 0 0;font-family:'Bodoni Moda',serif;font-size:2rem}.hev-facts{list-style:none;padding:0;margin:0;display:grid;gap:8px}.hev-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}.hev-list li{display:flex;gap:10px;align-items:flex-start}.hev-list svg{flex:none;margin-top:3px}.hev-prize{margin:0;font-family:'Bodoni Moda',serif;font-style:italic;font-size:1.1rem;color:#7a1640}.hev-tix{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hev-tick{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}.hev-tick b{font-size:1.7rem;font-family:'Bodoni Moda',serif}.hev-early{margin:0;padding:10px 16px;border-radius:999px;background:linear-gradient(180deg,#f3d58c,#c99a45);color:#3a0622;font-weight:600;text-align:center}.hev-sp{margin-top:24px}.hev-logos{display:flex;flex-wrap:wrap;gap:18px;align-items:center}.hev-logos img{height:56px;width:auto;max-width:180px;object-fit:contain}.hev h3{margin:6px 0 0}@media(max-width:760px){.hev-grid{grid-template-columns:1fr;gap:18px}.hev-name{font-size:1.7rem}}</style>`;
+  const body = `<p class="lead">Elegant evenings hosted by Event Couture in Houston. Reserve your seat, or partner with us as a sponsor.</p>${css}
+${upcoming.length ? upcoming.map(card).join('') : `<div class="panel"><p>New events are coming soon. Follow <a href="${IG}" target="_blank" rel="noopener">@always_luxe</a> on Instagram to hear first.</p></div>`}`;
+  const canonical = `${BASE}events/`;
+  const ld = upcoming.map(e => ({ '@context': 'https://schema.org', '@type': 'Event', name: e.name, description: `${e.tagline}: ${e.experience.join(', ')}.`, startDate: e.start,
+    eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', image: [BASE + e.image],
+    location: { '@type': 'Place', name: e.venue, address: { '@type': 'PostalAddress', streetAddress: e.street, addressLocality: e.city, addressRegion: e.region, addressCountry: 'US' } },
+    organizer: { '@type': 'Organization', name: 'Event Couture by Always Luxe', url: BASE },
+    offers: e.tickets.map(([t, p]) => ({ '@type': 'Offer', name: t, price: p.replace('$', ''), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: canonical + '#' + e.id })) }));
+  const desc = upcoming.length ? `${upcoming[0].name} in Houston on ${upcoming[0].dateText}: dinner, international DJ, belly dance show and prizes. Tickets from $45. Sponsor spots open.` : 'Elegant evenings hosted by Event Couture in Houston.';
+  const html = page({ rel: 1, title: 'Events in Houston: Masquerade Dinner Party | Event Couture', desc, h1: 'Events by Event Couture', body, canonical, ld, crumb: 'Events', image: upcoming.length ? BASE + upcoming[0].image : undefined })
+    .replace(/<p class="small muted">All prices are [^<]*<\/p>/, '');
+  write('events/index.html', html);
+  urls.push(canonical);
+  return upcoming.length;
+};
