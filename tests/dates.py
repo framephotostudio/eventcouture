@@ -1,4 +1,4 @@
-"""Date range when she has no exact date, and the venue-area step. Phone and desktop."""
+"""Date range when she has no exact date, and no separate venue-area step. Phone and desktop."""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import _open
 from playwright.sync_api import sync_playwright
@@ -13,13 +13,8 @@ with sync_playwright() as p:
         pg.goto(U + '#/new/1'); pg.fill('#text', 'garden bridal shower'); pg.click('#next'); pg.select_option('#type', 'bridal-shower'); pg.select_option('#city', 'Houston, TX'); pg.click('#setting [data-v=indoor]')
         pg.check('#dateFlex'); pg.fill('#dateFrom', '2099-05-01'); pg.fill('#dateTo', '2099-06-30'); pg.click('#next'); pg.wait_for_selector('.concept', timeout=20000); pg.click('.concept button >> nth=0'); pg.wait_for_selector('.plan-head')
         head = pg.inner_text('.plan-head'); check('Between May 1, 2099 and Jun 30, 2099' in head, f'{vp}: range in plan head: {head[:200]}')
-        t = pg.inner_text('#tab'); check('Choose the area for your venue' in t, f'{vp}: area step on the summary')
-        pg.evaluate("document.querySelector('[data-step=when]') && 0")
-        pg.goto(pg.url); pg.wait_for_timeout(200)
-        if pg.query_selector('[data-step=area]'):
-            pg.click('[data-step=area]'); pg.wait_for_selector('.sheet #sArea'); pg.select_option('.sheet #sArea', 'River Oaks'); pg.click('.sheet #ok'); pg.wait_for_timeout(300)
-            check('River Oaks' in pg.inner_text('#tab'), f'{vp}: area step saves the area')
-        else: check(False, f'{vp}: area is not the next step')
+        # The separate venue-area step was removed from the plan steps (Dec 2026); the venue step covers the area.
+        t = pg.inner_text('#tab'); check('Choose the area for your venue' not in t and not pg.query_selector('[data-step=area]'), f'{vp}: no separate area step')
         # exact date via the sheet, then back to a range
         pg.click('#when'); pg.wait_for_selector('.sheet #wmode'); check(pg.get_attribute('#wmode [data-m=range]', 'aria-pressed') == 'true', f'{vp}: sheet opens on range')
         pg.click('#wmode [data-m=one]'); pg.fill('.sheet #wd', '2099-05-20'); pg.click('.sheet #ok'); pg.wait_for_timeout(300)

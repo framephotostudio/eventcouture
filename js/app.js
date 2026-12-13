@@ -1541,11 +1541,12 @@
   };
   /* Keeping and deleting the plan, at the end of the finished plan (no separate page while keeping is free). */
   function planSettings(ev) {
-    if (ev.sample || !(CFG.app || CFG.launchFree)) return '';
+    if (ev.sample) return '';
+    var full = CFG.app || CFG.launchFree;   /* on the paid website, keeping and deleting live on the Event Pass tab; moving and backups are here for everyone */
     return '<details class="plan-settings"><summary>Plan settings</summary><div class="stack" style="padding-top:10px">' +
-      (isKept(ev) ? '<p class="small muted">Your plan is kept. Every edit is saved' + (ev.paid && ev.paid.at && !CFG.app ? ', available until ' + esc(accessUntil(ev, ev.paid.at)) : '') + '.</p>' : '<div class="row" style="justify-content:space-between"><span class="small">Keep your plan to save every edit and share it with guests. Free' + (CFG.app ? ' in the app' : ' for a limited time') + '.</span><button class="btn small" data-keep>Keep my plan</button></div>') +
+      (!full ? '' : isKept(ev) ? '<p class="small muted">Your plan is kept. Every edit is saved' + (ev.paid && ev.paid.at && !CFG.app ? ', available until ' + esc(accessUntil(ev, ev.paid.at)) : '') + '.</p>' : '<div class="row" style="justify-content:space-between"><span class="small">Keep your plan to save every edit and share it with guests. Free' + (CFG.app ? ' in the app' : ' for a limited time') + '.</span><button class="btn small" data-keep>Keep my plan</button></div>') +
       '<div class="row" style="justify-content:space-between"><span class="small">Your plan saves on this device. Keep working on your phone or another computer, or keep a backup file.</span><span class="acts"><button class="btn small ghost" data-move>Continue on another device</button><button class="btn small ghost" data-backup>Download a backup</button></span></div>' +
-      '<div class="row" style="justify-content:space-between"><span class="small muted">Delete removes the plan, guest list and photos from this device.</span><button class="btn small ghost" id="del" style="color:var(--bad)">Delete event</button></div></div></details>';
+      (!full ? '' : '<div class="row" style="justify-content:space-between"><span class="small muted">Delete removes the plan, guest list and photos from this device.</span><button class="btn small ghost" id="del" style="color:var(--bad)">Delete event</button></div>') + '</div></details>';
   }
   /* The finished plan as plain data, for the PDF, email and share. */
   function planData(ev) {

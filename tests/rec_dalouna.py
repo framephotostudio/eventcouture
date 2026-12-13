@@ -22,7 +22,10 @@ def zaffe_picks(pg, city):
     pg.wait_for_selector('.concept', timeout=20000); pg.click('.concept button >> nth=0'); pg.wait_for_selector('.plan-head'); base='#/'+'/'.join(pg.url.split('#/')[1].split('/')[:2])
     pg.goto(U+base+'/overview'); pg.wait_for_selector('#pkgStart'); pg.click('#pkgStart'); pg.wait_for_selector('.pkg-cmp', timeout=40000); pg.wait_for_timeout(600)
     for _ in range(2): (pg.query_selector('#pkgMore') and pg.click('#pkgMore')); pg.wait_for_timeout(1500)
-    return pk(pg, "zaffe"), pg.inner_html('tr[data-pkrow="zaffe"] td[data-pki="0"]')
+    # The cell shows the name, a "Pick" badge and one View button (Dec 12, 2026); the Instagram link is in the View sheet.
+    cell = pg.inner_html('tr[data-pkrow="zaffe"] td[data-pki="0"]'); pg.click('tr[data-pkrow="zaffe"] td[data-pki="0"] [data-pkview]'); pg.wait_for_selector('.sheet h3')
+    sh = pg.inner_html('.sheet'); pg.click('.sheet [data-close]'); pg.wait_for_timeout(200)
+    return pk(pg, "zaffe"), cell + sh
 with sync_playwright() as p:
     b=p.chromium.launch()
     for w,h,n in [(390,844,'phone'),(1280,900,'desktop')]:
