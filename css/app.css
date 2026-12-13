@@ -1445,3 +1445,13 @@ body:has(.next-bar) main { padding-bottom: 96px; }
 .up-ev-txt b { font-family: var(--display); font-weight: 500; font-size: 1.25rem; }
 .up-ev-in .btn { flex: none; }
 @media (max-width: 560px) { .up-ev-in { flex-wrap: wrap; } .up-ev-in .btn { width: 100%; } }
+
+/* "Text us" button (Dec 12, 2026), added by js/textus.js; sits above the phone's sticky "Plan my event" button and the plan page's next-step bar */
+.ec-text { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 45; display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px 11px 14px; border-radius: 999px; background: linear-gradient(180deg, #6e1236, #4a0a24); color: #fff; font: 600 15px/1 Inter, system-ui, sans-serif; text-decoration: none; border: 1.5px solid #c9a35b; box-shadow: 0 8px 24px rgba(58, 6, 34, .35); transition: bottom .25s ease; }
+.ec-text:hover { color: #fff; filter: brightness(1.08); }
+.ec-text[hidden] { display: none; }
+.ec-text svg { flex: none; }
+body:has(.sticky-plan.on) .ec-text { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+body:has(.next-bar) .ec-text { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+body:has(.sheet-back) .ec-text, body:has(.loader:not(.done)) .ec-text { display: none; }
+@media print { .ec-text { display: none !important; } }
