@@ -1436,3 +1436,12 @@ body:has(.next-bar) main { padding-bottom: 96px; }
   .pkg-cmp thead { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 4; background: var(--surface); box-shadow: 0 8px 10px -9px rgba(75, 18, 53, .3); }
   .pkg-cmp thead th { position: static; background: var(--surface); }
 }
+/* Upcoming event band on the home page */
+.up-ev { margin: 8px 0 4px; }
+.up-ev-in { display: flex; align-items: center; gap: 16px; padding: 14px 18px; border: 1.5px solid var(--champagne); border-radius: 16px; background: var(--surface); color: var(--ink); text-decoration: none; }
+.up-ev-in img { width: 72px; height: 108px; object-fit: cover; border-radius: 8px; flex: none; }
+.up-ev-txt { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.up-ev-k { font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-text); }
+.up-ev-txt b { font-family: var(--display); font-weight: 500; font-size: 1.25rem; }
+.up-ev-in .btn { flex: none; }
+@media (max-width: 560px) { .up-ev-in { flex-wrap: wrap; } .up-ev-in .btn { width: 100%; } }
