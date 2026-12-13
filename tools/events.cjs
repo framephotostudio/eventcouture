@@ -5,7 +5,7 @@
 module.exports = function events({ page, write, urls, esc, BASE }) {
   const PHONE = '713-534-3603', SMS = 'sms:+17135343603', IG = 'https://instagram.com/always_luxe';
   const EVENTS = [{
-    id: 'masquerade-dinner-party', sell: 'masquerade-2027', name: 'Masquerade Dinner Party', tagline: 'An interactive evening of mystery',
+    id: 'masquerade-dinner-party', sell: 'masquerade-2027', eventbrite: 'https://www.eventbrite.com/e/masquerade-dinner-party-by-event-couture-tickets-2006633737526', name: 'Masquerade Dinner Party', tagline: 'An interactive evening of mystery',
     date: '2027-01-23', dateText: 'Saturday, January 23, 2027', time: '8 PM – 2 AM', start: '2027-01-23T20:00:00-06:00', end: '2027-01-24T02:00:00-06:00',
     venue: 'ABAN Restaurant', address: '9527 Westheimer Rd, Ste D, Houston, TX', street: '9527 Westheimer Rd, Ste D', city: 'Houston', region: 'TX',
     image: 'img/hosted/masquerade-dinner-party-2027.jpg', wide: 'img/hosted/masquerade-dinner-party-2027-wide.jpg', earlyPrice: '49', earlyUntil: '2027-01-08T23:59:59-06:00',
@@ -33,7 +33,7 @@ module.exports = function events({ page, write, urls, esc, BASE }) {
 <p class="small muted hev-err" role="alert" hidden></p>
 <p class="hev-early">${esc(e.early)}</p>
 <p><b>Dress code:</b> ${esc(e.dress)}</p>
-<div class="cta"><a class="btn ghost" href="${SMS}">Or text ${PHONE} to reserve</a><a class="btn ghost" href="${IG}" target="_blank" rel="noopener">Message @always_luxe</a></div>
+<div class="cta"><a class="btn ghost" href="${SMS}">Or text ${PHONE} to reserve</a><a class="btn ghost" href="${IG}" target="_blank" rel="noopener">Message @always_luxe</a>${e.eventbrite ? `<a class="btn ghost" href="${esc(e.eventbrite)}" target="_blank" rel="noopener">Also on Eventbrite</a>` : ''}</div>
 <p class="small muted">${esc(e.reserve)}</p>
 </div></div>
 <div class="panel stack hev-sp"><h3 style="margin:0">Sponsors</h3>
