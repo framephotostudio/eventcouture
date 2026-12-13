@@ -23,6 +23,7 @@ def cfg(links):
         r=route.fetch(); t=r.text().replace("apiUrl: ''","apiUrl: 'http://api.test'")
         t=t.replace("founding: true, stripe: false", "founding: true, stripe: 'test'")
         if False: t=t.replace("concierge: { links: { essentials: '', signature: '', full: '', allin: '' }, call: '', founding: true, stripe: false }", LINKS)
+        t=t.replace('tiers: false', 'tiers: true')   # the fixed-price packages are hidden on the site (custom quotes since Dec 2); these tests keep that code working
         route.fulfill(response=r, body=t)
     return f
 def stripe(route): PAID.append(route.request.url); route.fulfill(status=200, content_type='text/html', body='<h1>Stripe test checkout</h1>')

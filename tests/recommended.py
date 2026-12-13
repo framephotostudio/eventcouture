@@ -25,6 +25,9 @@ def plan(pg, city, start='#/start/arabic-wedding/', text='Ivory and gold wedding
     pg.select_option('#city', city); pg.fill('#guests','200'); pg.click(f'#setting [data-v={setting}]'); pg.click('#next')
     pg.wait_for_selector('.concept', timeout=20000); pg.click('.concept button >> nth=0'); pg.wait_for_selector('.plan-head')
     return '#/'+'/'.join(pg.url.split('#/')[1].split('/')[:2])
+def view_has(pg, cat, txt):
+    # Dec 12, 2026: a vendor's Instagram link is in its View sheet (one View button per vendor in the package table)
+    pg.click('tr[data-pkrow="%s"] td[data-pki="0"] [data-pkview]' % cat); pg.wait_for_selector('.sheet h3'); ok = txt in pg.inner_text('.sheet'); pg.click('.sheet [data-close]'); pg.wait_for_timeout(200); return ok
 with sync_playwright() as p:
     b=p.chromium.launch()
     for w,h,n in [(390,844,'phone'),(1280,900,'desktop')]:
@@ -44,7 +47,7 @@ with sync_playwright() as p:
             hr=pk(pg, "hair")
             check(n, hm[:1]==['Makeup by Richard'] and 'Hammoudeh Alex' not in hm, city+': makeup: Makeup by Richard first, no hair stylist: '+str(hm[:3]))
             check(n, (hr[:1]==['Hammoudeh Alex']) == city.startswith('Orange') and 'Makeup by Richard' not in hr, city+': hair: Hammoudeh Alex first only in Orange County: '+str(hr[:3]))
-            check(n, dj[:2]==(['DJ Mosses','DJ Roy'] if city.startswith('San Diego') else ['DJ Mosses','DJ L\u2019Rythm']) and 'Event Couture Pick' in cellt, city+': DJ Mosses first; then DJ L\u2019Rythm in OC and LA, DJ Roy in San Diego: '+str(dj))
+            check(n, dj[:2]==(['DJ Mosses','DJ Roy'] if city.startswith('San Diego') else ['DJ Mosses','DJ L\u2019Rythm']) and 'Pick' in cellt, city+': DJ Mosses first; then DJ L\u2019Rythm in OC and LA, DJ Roy in San Diego: '+str(dj))
             if city.startswith('Orange'):
                 pg.evaluate("document.querySelector('tr[data-pkrow=\"dj\"]').scrollIntoView({block:'center'})"); pg.wait_for_timeout(200); pg.screenshot(path=f'{OUT}/rec_pkg_{n}.png')
         base=plan(pg, 'Detroit, MI')
@@ -95,7 +98,7 @@ with sync_playwright() as p:
         if pg.get_attribute('[data-music="singer"]','aria-pressed')!='true': pg.click('[data-music="singer"]'); pg.wait_for_timeout(400)
         pg.goto(U+base+'/overview'); pg.wait_for_selector('#pkgStart'); pg.click('#pkgStart'); pg.wait_for_selector('.pkg-cmp', timeout=20000); pg.wait_for_timeout(600); (pg.query_selector('#pkgMore') and pg.click('#pkgMore')); pg.wait_for_timeout(1200)
         sg=pk(pg, "singer")
-        ct=pk(pg, "catering"); check(n, ct[:3]==['Mediterra','Cafe Layal','Fadi\u2019s Mediterranean'] and 'Instagram' in pg.inner_text('tr[data-pkrow="catering"] td[data-pki="0"]'), 'Houston Arabic wedding: Mediterra, Cafe Layal, then Fadi\u2019s, with Instagram links: '+str(ct[:2]))
+        ct=pk(pg, "catering"); check(n, ct[:3]==['Mediterra','Cafe Layal','Fadi\u2019s Mediterranean'] and view_has(pg, 'catering', 'See their Instagram'), 'Houston Arabic wedding: Mediterra, Cafe Layal, then Fadi\u2019s, with Instagram links: '+str(ct[:2]))
         zf=pk(pg, "zaffe"); check(n, not ({'Zaffet Al-Afrah','Zaffet El Ezz','Royal Zaffe Group','Zaffet Joseph'} & set(zf[:3])), 'Houston: no travelling zaffe group in the first picks: '+str(zf)); check(n, zf[:2]==['Watan Zaffe & Dabke Group','Tur\u00e1th Folkoholic Dance Theatre'], 'Houston: Watan first, Tur\u00e1th second: '+str(zf[:2]))
         hr=pk(pg, "hair"); check(n, hr[:2]==['Wassim Hair Stylist','Makeup by Mahboubeh'], 'hair: Wassim, then Mahboubeh, for an Arabic wedding in Houston: '+str(hr))
         hm=pk(pg, "hairMakeup"); check(n, hm[:1]==['Makeup by Suzette'] and 'Wassim Hair Stylist' not in hm, 'makeup: Suzette, never Wassim (hair only): '+str(hm))

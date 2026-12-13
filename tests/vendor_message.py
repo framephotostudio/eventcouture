@@ -22,7 +22,8 @@ with sync_playwright() as p:
         clip = pg.evaluate('navigator.clipboard.readText()'); check(n, clip.endswith('Thanks!'), 'Copy copies her edited message')
         pg.click('.sheet [data-close]'); pg.wait_for_timeout(200)
         check(n, pg.query_selector('.pkg-cmp a[href^="#/vendors/claim/"]') is None, 'no "Your business?" links inside the packages')
-        check(n, pg.query_selector('#pkg a[href="#/vendors"]') is not None, 'one "Claim it free" link under the packages')
+        # Dec 12, 2026: the "Claim it free" link left the packages page to keep it simple; businesses use the claim page below.
+        check(n, pg.query_selector('#pkg a[href="#/vendors"]') is None, 'no "Claim it free" link crowding the packages')
         igl = next((a for a in pg.query_selector_all('.pkg-cmp a') if 'instagram.com' in (a.get_attribute('href') or '')), None)
         if igl:
             rb = pg.evaluate("(a) => a.closest('tr').getAttribute('data-pkrow')", igl)

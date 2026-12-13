@@ -86,3 +86,19 @@ def _goto_looks(self, url, *a, **k):
         except Exception: pass
     return _goto1(self, url, *a, **k)
 Page.goto = _goto_looks
+# Dec 12, 2026: each vendor in the package table has one "View" button; Message and Swap moved into its sheet
+# ("Message them", "Swap for another ..."). Old tests that tap the hidden [data-pkmsg]/[data-pkswap] links go through View.
+_click3 = Page.click
+def _click_view(self, sel, *a, **k):
+    if isinstance(sel, str) and ('[data-pkmsg' in sel or '[data-pkswap' in sel):
+        try: _ws(self, sel, state='attached', timeout=k.get('timeout', 30000))
+        except Exception: pass
+        el = self.query_selector(sel)
+        if el and not el.is_visible():
+            cell = el.evaluate_handle("e => e.closest('td')").as_element()
+            vb = cell and cell.query_selector('[data-pkview]')
+            if vb and vb.is_visible():
+                vb.click(); _ws(self, '.sheet #vMsg')
+                return _click3(self, '.sheet #vMsg' if '[data-pkmsg' in sel else '.sheet #vSwap')
+    return _click3(self, sel, *a, **k)
+Page.click = _click_view
