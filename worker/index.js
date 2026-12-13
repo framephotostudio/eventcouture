@@ -59,6 +59,7 @@ export default {
       if (req.method === 'GET' && url.pathname === '/api/reviews') { if (!env.EC_KV) return json({ reviews: [] }); return json({ reviews: (await env.EC_KV.get('revs:approved', 'json')) || [] }); }
       if (req.method === 'GET' && url.pathname === '/api/reports') { if (!adminOk(req, env)) return json({ error: 'Wrong code' }, 403); return json({ reports: await kvGet(env, 'reports', []) }); }
       if (req.method === 'GET' && url.pathname === '/api/vendors/pending') { if (!adminOk(req, env)) return json({ error: 'Wrong code' }, 403); return await vendorsPending(env, json); }
+      if (req.method === 'GET' && url.pathname === '/api/tickets') { if (!adminOk(req, env)) return json({ error: 'Wrong code' }, 403); return json({ tickets: (await env.EC_KV.get('tickets:' + String(url.searchParams.get('event') || '').slice(0, 40), 'json')) || [] }); }
       if (req.method === 'GET' && url.pathname === '/api/planreq') { if (!adminOk(req, env)) return json({ error: 'Wrong code' }, 403); return await planReqList(env, json); }
       if (req.method === 'GET' && url.pathname === '/api/reviews/all') { if (!adminOk(req, env)) return json({ error: 'Wrong code' }, 403); return await reviewsAll(env, json); }
       if (req.method !== 'POST') return json({ error: 'Not found' }, 404);
@@ -79,6 +80,7 @@ export default {
       if (url.pathname === '/api/reports/clear') { if (!adminOk(req, env)) return json({ error: 'Wrong code' }, 403); await env.EC_KV.put('reports', '[]'); return json({ ok: true }); }
       if (url.pathname === '/api/vendors/set') { if (!adminOk(req, env)) return json({ error: 'Wrong code' }, 403); return await vendorSet(env, body, json); }
       if (url.pathname === '/api/reviews/set') { if (!adminOk(req, env)) return json({ error: 'Wrong code' }, 403); return await reviewSet(env, body, json); }
+      if (url.pathname === '/api/ticket/checkout') { if (!env.EC_KV || !env.STRIPE_SECRET_KEY) return json({ error: 'Card payments are not switched on yet.' }, 503); return await ticketCheckout(env, body, url, json); }
       if (url.pathname === '/api/pass/checkout') { if (!env.EC_KV || !env.STRIPE_SECRET_KEY) return json({ error: 'Card payments are not switched on yet.' }, 503); return await passCheckout(env, body, url, json); }
       if (url.pathname === '/api/checkout') { if (!env.EC_KV || !env.STRIPE_SECRET_KEY) return json({ error: 'Card payments are not switched on yet.' }, 503); return await checkout(env, body, url, json); }
       if (url.pathname === '/api/planreq/new') { if (!env.EC_KV) return json({ error: 'Requests are not connected yet.' }, 503); const pr = await planReqNew(env, body); return pr.error ? json(pr, 400) : json(pr); }
@@ -897,6 +899,39 @@ async function passCheckout(env, b, url, json) {
   rec.session = j.id; await env.EC_KV.put('pass:' + ref, JSON.stringify(rec), { expirationTtl: 60 * 60 * 24 * 800 });
   return json({ url: j.url, ref, max: tier.max, price: tier.cents / 100 });
 }
+/* Tickets for evenings Event Couture hosts (Dec 12, 2026). Prices live here, never in the page, so nobody can change them.
+   Early bird is the Regular ticket at $49 through the end of its date (Central time). Guests pay exactly the flyer price. */
+const HOSTED = {
+  'masquerade-2027': { name: 'Masquerade Dinner Party', when: 'Saturday, January 23, 2027 · 8 PM · ABAN Persian Restaurant, Houston', last: '2027-01-23',
+    tiers: { regular: { name: 'Regular', cents: 5500, early: { cents: 4900, until: '2027-01-08' } }, vip: { name: 'VIP', cents: 6000 } } }
+};
+function centralDate() { return new Date(Date.now() - 6 * 3600 * 1000).toISOString().slice(0, 10); }
+async function ticketCheckout(env, b, url, json) {
+  const e = HOSTED[String(b.event || '')]; if (!e) return json({ error: 'That event wasn’t found.' }, 404);
+  const today = centralDate(); if (today > e.last) return json({ error: 'Tickets for this event are closed.' }, 410);
+  const t = e.tiers[String(b.tier || '')]; if (!t) return json({ error: 'Choose a ticket.' }, 400);
+  const qty = Math.round(+b.qty || 1); if (!(qty >= 1 && qty <= 10)) return json({ error: 'Choose 1 to 10 tickets.' }, 400);
+  const early = t.early && today <= t.early.until, cents = early ? t.early.cents : t.cents;
+  if (!(await ensureWebhook(env, url.origin))) return json({ error: 'Card payments couldn’t be set up. Please try again in a minute.' }, 502);
+  const ref = [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(16).padStart(2, '0')).join('');
+  const f = new URLSearchParams();
+  f.set('mode', 'payment'); f.set('client_reference_id', ref);
+  f.set('line_items[0][quantity]', String(qty)); f.set('line_items[0][price_data][currency]', 'usd'); f.set('line_items[0][price_data][unit_amount]', String(cents));
+  f.set('line_items[0][price_data][product_data][name]', e.name + ': ' + t.name + (early ? ' (Early bird)' : '') + ' ticket');
+  f.set('line_items[0][price_data][product_data][description]', e.when);
+  f.set('phone_number_collection[enabled]', 'true');
+  f.set('custom_fields[0][key]', 'guestnames'); f.set('custom_fields[0][type]', 'text'); f.set('custom_fields[0][optional]', 'true');
+  f.set('custom_fields[0][label][type]', 'custom'); f.set('custom_fields[0][label][custom]', 'Names of everyone attending');
+  f.set('metadata[kind]', 'ticket'); f.set('metadata[ref]', ref); f.set('metadata[event]', String(b.event)); f.set('metadata[tier]', t.name + (early ? ' early bird' : '')); f.set('metadata[qty]', String(qty));
+  f.set('payment_intent_data[metadata][kind]', 'ticket'); f.set('payment_intent_data[metadata][ref]', ref);
+  f.set('payment_intent_data[description]', (e.name + ' · ' + qty + ' × ' + t.name + (early ? ' early bird' : '')).slice(0, 900));
+  f.set('success_url', SITE + 'events/?paid=' + ref); f.set('cancel_url', SITE + 'events/');
+  f.set('expires_at', String(Math.floor(Date.now() / 1000) + 3600));
+  const r = await fetch('https://api.stripe.com/v1/checkout/sessions', { method: 'POST', headers: { authorization: 'Bearer ' + env.STRIPE_SECRET_KEY, 'content-type': 'application/x-www-form-urlencoded', 'idempotency-key': 'tix-' + ref }, body: f.toString() });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.url) return json({ error: 'Card payment couldn’t start. Please try again in a minute.' }, 502);
+  return json({ url: j.url });
+}
 async function passStatus(env, ref, json) {
   if (!env.EC_KV) return json({ error: 'Not found' }, 404);
   const r = await env.EC_KV.get('pass:' + ref, 'json');
@@ -926,6 +961,14 @@ async function stripeWebhook(req, env, json) {
   const o = (ev.data && ev.data.object) || {};
   if ((ev.type === 'checkout.session.completed' || ev.type === 'checkout.session.async_payment_succeeded') && o.payment_status === 'paid') {
     const ref = String(o.client_reference_id || (o.metadata && o.metadata.ref) || '');
+    if (o.metadata && o.metadata.kind === 'ticket') {   // keep a simple guest list per event (Stripe also has every payment)
+      const key = 'tickets:' + String(o.metadata.event || '').slice(0, 40), list = (await env.EC_KV.get(key, 'json')) || [];
+      const cf = (o.custom_fields || []).find(x => x.key === 'guestnames');
+      list.push({ at: new Date().toISOString(), tier: o.metadata.tier, qty: +o.metadata.qty || 1, paid: o.amount_total, name: (o.customer_details || {}).name || '', email: (o.customer_details || {}).email || '', phone: (o.customer_details || {}).phone || '', guests: cf && cf.text ? cf.text.value : '' });
+      await env.EC_KV.put(key, JSON.stringify(list.slice(-2000)));
+      await env.EC_KV.put('sevt:' + ev.id, '1', { expirationTtl: 60 * 60 * 24 * 30 });
+      return json({ received: true });
+    }
     if (o.metadata && o.metadata.kind === 'pass' && /^[a-f0-9]{24}$/.test(ref)) {
       const pr = await env.EC_KV.get('pass:' + ref, 'json');
       if (pr && !pr.paid) {

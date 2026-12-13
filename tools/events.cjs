@@ -5,16 +5,16 @@
 module.exports = function events({ page, write, urls, esc, BASE }) {
   const PHONE = '713-534-3603', SMS = 'sms:+17135343603', IG = 'https://instagram.com/always_luxe';
   const EVENTS = [{
-    id: 'masquerade-dinner-party', name: 'Masquerade Dinner Party', tagline: 'An interactive evening of mystery',
+    id: 'masquerade-dinner-party', sell: 'masquerade-2027', name: 'Masquerade Dinner Party', tagline: 'An interactive evening of mystery',
     date: '2027-01-23', dateText: 'Saturday, January 23, 2027', time: 'Starts at 8 PM', start: '2027-01-23T20:00:00-06:00',
     venue: 'ABAN Persian Restaurant', address: '9527 Westheimer Rd, Ste D, Houston, TX', street: '9527 Westheimer Rd, Ste D', city: 'Houston', region: 'TX',
     image: 'img/hosted/masquerade-dinner-party-2027.jpg',
     experience: ['Dinner by ABAN', 'International DJ', 'Live belly dance show', 'Interactive drum & dabke by Watan', 'Team challenges & prizes', 'Photo opportunities', 'Meet new people & network'],
     prize: 'A King & Queen of the Masquerade will be crowned',
-    tickets: [['Regular', '$55', 'Standard seating'], ['VIP', '$60', 'Premium seating']],
+    tickets: [['Regular', '$55', 'Standard seating', 'regular'], ['VIP', '$60', 'Premium seating', 'vip']],
     early: 'Early bird: Regular $49 until January 8',
     dress: 'Cocktail dresses, gowns, suits or blazers. Masquerade masks encouraged.',
-    reserve: `Text ${PHONE} to reserve. Pay by Zelle.`,
+    reserve: `Pay by card here, or text ${PHONE} to reserve and pay by Zelle.`,
     sponsorPerks: ['Featured at the event', 'Select sponsors join our Best Dressed judging panel', 'A spotlight on our social media', 'Featured on our website: https://eventcouture.app'],
     sponsors: []
   }];
@@ -28,10 +28,12 @@ module.exports = function events({ page, write, urls, esc, BASE }) {
 <ul class="hev-facts"><li><b>${esc(e.dateText)}</b> · ${esc(e.time)}</li><li><b>${esc(e.venue)}</b><br>${esc(e.address)}</li></ul>
 <h3>The experience</h3><ul class="hev-list">${e.experience.map(x => `<li>${check}<span>${esc(x)}</span></li>`).join('')}</ul>
 <p class="hev-prize">${esc(e.prize)}</p>
-<div class="hev-tix">${e.tickets.map(([t, p, s]) => `<div class="panel hev-tick"><span class="small">${esc(t)}</span><b>${esc(p)}</b><span class="small muted">${esc(s)}</span></div>`).join('')}</div>
+<p class="hev-paid" hidden>Thank you! Your tickets are paid. Your receipt is in your email, and we look forward to seeing you.</p>
+<div class="hev-tix">${e.tickets.map(([t, p, s, id]) => `<div class="panel hev-tick"><span class="small">${esc(t)}</span><b${id === 'regular' ? ' data-early-price' : ''}>${esc(p)}</b><span class="small muted">${esc(s)}</span>${e.sell ? `<div class="hev-buy"><label class="sr-only" for="q-${id}">How many ${esc(t)} tickets</label><select id="q-${id}" class="hev-qty" aria-label="How many ${esc(t)} tickets">${[1,2,3,4,5,6,7,8,9,10].map(n => `<option>${n}</option>`).join('')}</select><button type="button" class="btn small gold" data-buy="${id}" data-event="${e.sell}">Buy</button></div>` : ''}</div>`).join('')}</div>
+<p class="small muted hev-err" role="alert" hidden></p>
 <p class="hev-early">${esc(e.early)}</p>
 <p><b>Dress code:</b> ${esc(e.dress)}</p>
-<div class="cta"><a class="btn gold" href="${SMS}">Text ${PHONE} to reserve</a><a class="btn ghost" href="${IG}" target="_blank" rel="noopener">Message @always_luxe</a></div>
+<div class="cta"><a class="btn ghost" href="${SMS}">Or text ${PHONE} to reserve</a><a class="btn ghost" href="${IG}" target="_blank" rel="noopener">Message @always_luxe</a></div>
 <p class="small muted">${esc(e.reserve)}</p>
 </div></div>
 <div class="panel stack hev-sp"><h3 style="margin:0">Sponsors</h3>
@@ -39,8 +41,16 @@ ${e.sponsors.length ? `<div class="hev-logos">${e.sponsors.map(s => `<a href="${
 <p class="small"><b>Sponsors receive:</b></p><ul class="hev-list">${e.sponsorPerks.map(x => `<li>${check}<span>${esc(x)}</span></li>`).join('')}</ul>
 <div class="cta"><a class="btn small gold" href="${SMS}">Become a sponsor</a><a class="btn small ghost" href="${IG}" target="_blank" rel="noopener">DM @always_luxe</a></div></div>
 </section>`;
-  const css = `<style>.hev{margin-top:8px}.hev-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start}.hev-img img{width:100%;height:auto;border-radius:14px;border:1.5px solid rgba(201,163,91,.55);display:block}.hev-kicker{margin:0;font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:#a8823c}.hev-name{margin:4px 0 0;font-family:'Bodoni Moda',serif;font-size:2rem}.hev-facts{list-style:none;padding:0;margin:0;display:grid;gap:8px}.hev-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}.hev-list li{display:flex;gap:10px;align-items:flex-start}.hev-list svg{flex:none;margin-top:3px}.hev-prize{margin:0;font-family:'Bodoni Moda',serif;font-style:italic;font-size:1.1rem;color:#7a1640}.hev-tix{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hev-tick{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}.hev-tick b{font-size:1.7rem;font-family:'Bodoni Moda',serif}.hev-early{margin:0;padding:10px 16px;border-radius:999px;background:linear-gradient(180deg,#f3d58c,#c99a45);color:#3a0622;font-weight:600;text-align:center}.hev-sp{margin-top:24px}.hev-logos{display:flex;flex-wrap:wrap;gap:18px;align-items:center}.hev-logos img{height:56px;width:auto;max-width:180px;object-fit:contain}.hev h3{margin:6px 0 0}@media(max-width:760px){.hev-grid{grid-template-columns:1fr;gap:18px}.hev-name{font-size:1.7rem}}</style>`;
+  const css = `<style>.hev-buy{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:10px}.hev-qty{border:1px solid rgba(201,163,91,.6);border-radius:999px;padding:6px 10px;background:#fff;color:inherit;font:inherit}.hev-paid{background:#f3ead7;border:1.5px solid #c9a35b;border-radius:12px;padding:12px 16px;font-weight:600}.hev-tick b s{font-weight:400;font-size:.8em;opacity:.6;margin-left:4px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style><style>.hev{margin-top:8px}.hev-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start}.hev-img img{width:100%;height:auto;border-radius:14px;border:1.5px solid rgba(201,163,91,.55);display:block}.hev-kicker{margin:0;font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:#a8823c}.hev-name{margin:4px 0 0;font-family:'Bodoni Moda',serif;font-size:2rem}.hev-facts{list-style:none;padding:0;margin:0;display:grid;gap:8px}.hev-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}.hev-list li{display:flex;gap:10px;align-items:flex-start}.hev-list svg{flex:none;margin-top:3px}.hev-prize{margin:0;font-family:'Bodoni Moda',serif;font-style:italic;font-size:1.1rem;color:#7a1640}.hev-tix{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hev-tick{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}.hev-tick b{font-size:1.7rem;font-family:'Bodoni Moda',serif}.hev-early{margin:0;padding:10px 16px;border-radius:999px;background:linear-gradient(180deg,#f3d58c,#c99a45);color:#3a0622;font-weight:600;text-align:center}.hev-sp{margin-top:24px}.hev-logos{display:flex;flex-wrap:wrap;gap:18px;align-items:center}.hev-logos img{height:56px;width:auto;max-width:180px;object-fit:contain}.hev h3{margin:6px 0 0}@media(max-width:760px){.hev-grid{grid-template-columns:1fr;gap:18px}.hev-name{font-size:1.7rem}}</style>`;
   const body = `<p class="lead">Elegant evenings hosted by Event Couture in Houston. Reserve your seat, or partner with us as a sponsor.</p>${css}
+<script src="../js/config.js"></script><script>(function(){var api=(window.EC_CONFIG||{}).apiUrl,d=new Date(Date.now()-216e5).toISOString().slice(0,10);
+document.addEventListener('DOMContentLoaded',function(){
+if(d<='2027-01-08')document.querySelectorAll('[data-early-price]').forEach(function(p){p.innerHTML='$49 <s>$55</s>';});
+if(/[?&]paid=/.test(location.search)){var m=document.querySelector('.hev-paid');if(m){m.hidden=false;m.scrollIntoView({block:'center'});}}
+document.querySelectorAll('[data-buy]').forEach(function(b){b.addEventListener('click',function(){var err=document.querySelector('.hev-err');err.hidden=true;
+if(!api){err.hidden=false;err.textContent='Card payment isn\u2019t available right now. Text 713-534-3603 to reserve.';return;}
+var q=+document.getElementById('q-'+b.dataset.buy).value;b.disabled=true;b.textContent='One moment\u2026';
+fetch(api+'/api/ticket/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({event:b.dataset.event,tier:b.dataset.buy,qty:q})}).then(function(r){return r.json();}).then(function(j){if(j.url)location.href=j.url;else throw new Error(j.error||'Please try again.');}).catch(function(e){b.disabled=false;b.textContent='Buy';err.hidden=false;err.textContent=(e.message||'Please try again.')+' Or text 713-534-3603 to reserve.';});});});});})();</script>
 ${upcoming.length ? upcoming.map(card).join('') : `<div class="panel"><p>New events are coming soon. Follow <a href="${IG}" target="_blank" rel="noopener">@always_luxe</a> on Instagram to hear first.</p></div>`}`;
   const canonical = `${BASE}events/`;
   const ld = upcoming.map(e => ({ '@context': 'https://schema.org', '@type': 'Event', name: e.name, description: `${e.tagline}: ${e.experience.join(', ')}.`, startDate: e.start,
