@@ -79,7 +79,7 @@ ${trad}
 <h2>What ${k.key === 'event' ? 'events' : k.key === 'party' ? 'parties' : (/^[aeiou]/i.test(what) ? 'an ' : 'a ') + esc(what)} cost${k.key === 'event' || k.key === 'party' ? '' : 's'} in ${esc(c)}</h2><p class="small muted">Typical ${YEAR} budgets for the event itself (venue, food, vendors), separate from planning.</p>${costTable}
 <h2>Planning notes for ${esc(c)}</h2><p>${esc(noteFor(cityObj))}</p>
 ${picks.length ? `<h2>Event Couture picks in ${esc(c)}</h2><p class="small muted">Vendors we recommend in ${esc(c)}; not paid placement.</p><ul class="plain">${picks.map(r => `<li><b>${esc(r.name)}</b> \u00b7 ${esc(r.cats.map(catLabel).join(', '))}</li>`).join('')}</ul>` : ''}
-${how}${cta(o, city)}${more}${P.nearCities.length ? `<h2>${esc(k.key === 'event' ? 'Event' : k.key === 'party' ? 'Party' : cu ? cu.name.replace(/ wedding$/, '') + ' wedding' : k.what.charAt(0).toUpperCase() + k.what.slice(1))} planners nearby</h2><div class="cols">${P.nearCities.map(n => { const q = PLACES[n]; if (!q) return ''; const has = KINDS(q.short, q).some(x => x.key === k.key); return `<a href="../${q.slug}-${has ? k.key : 'event'}-planner/">${esc(q.short)}</a>`; }).join('')}</div>` : ''}`;
+${how}${cta(o, city)}${more}${city === 'Houston, TX' ? `<h2>More Houston planners</h2><div class="cols">${['baby-shower','sweet-16','graduation-party','birthday-party','milestone-birthday','engagement-party','bridal-shower','gender-reveal','corporate-event'].map(x => `<a href="../houston-${x}-planner/">${x.replace('sweet-16','Sweet 16').replace(/-/g,' ').replace(/^./, m => m.toUpperCase())} planner</a>`).join('')}${(P.near || []).filter(n => !Object.keys(PLACES).some(k => PLACES[k].short === n)).map(n => `<a href="../${slugOf(n)}-event-planner/">Event planner in ${esc(n)}</a>`).join('')}</div>` : ''}${P.nearCities.length ? `<h2>${esc(k.key === 'event' ? 'Event' : k.key === 'party' ? 'Party' : cu ? cu.name.replace(/ wedding$/, '') + ' wedding' : k.what.charAt(0).toUpperCase() + k.what.slice(1))} planners nearby</h2><div class="cols">${P.nearCities.map(n => { const q = PLACES[n]; if (!q) return ''; const has = KINDS(q.short, q).some(x => x.key === k.key); return `<a href="../${q.slug}-${has ? k.key : 'event'}-planner/">${esc(q.short)}</a>`; }).join('')}</div>` : ''}`;
       const faqs = [
         [`How much does ${k.key === 'party' ? 'a party planner' : k.key === 'event' ? 'an event planner' : (/^[aeiou]/i.test(what) ? 'an ' : 'a ') + what + ' planner'} cost in ${c}?`, 'Every event is quoted on its own, based on your vision, city and the services you need. The consultation is free; a $50 deposit, applied to your package, starts vendor sourcing. Your vendor costs are paid directly to your vendors.'],
         [`Do you plan in person?`, `Planning is by phone and online: we research, compare, negotiate and book your vendors and build a timeline every vendor follows. Your venue and vendors run the day itself.`],
@@ -88,6 +88,57 @@ ${how}${cta(o, city)}${more}${P.nearCities.length ? `<h2>${esc(k.key === 'event'
         [`How far ahead should I book?`, k.pk === 'small' ? 'For most parties, 4 to 8 weeks ahead gives the best choice of venues and vendors. Shorter notice is often possible too.' : 'Ideally 9 to 12 months ahead for a wedding or quinceañera, since popular venues and vendors book early. Shorter timelines are possible; send a request and we will tell you what is available.'],
         [`Can I plan it myself instead?`, `Yes. Event Couture’s free planner builds the look, a budget for ${c} prices, local vendors and a checklist, and you can switch to our planning service anytime.`]];
       add(slug, title, `${h1}: we find, negotiate and book your vendors in ${c}. Free consultation and a custom quote for your budget.`, h1, body, faqs, { '@type': 'City', name: city });
+    }
+  }
+
+  /* Houston, the home city: a page for each kind of party people search a planner for, and one per suburb */
+  const HOU = 'Houston, TX';
+  const HOU_EXTRA = [['baby-shower', 'baby-shower', 'Baby Shower Planner', 'baby shower', 'small'], ['sweet16', 'sweet-16', 'Sweet 16 Planner', 'sweet 16', 'big'],
+    ['graduation', 'graduation-party', 'Graduation Party Planner', 'graduation party', 'small'], ['birthday', 'birthday-party', 'Birthday Party Planner', 'birthday party', 'small'],
+    ['milestone', 'milestone-birthday', 'Milestone Birthday Planner (30th, 40th, 50th)', 'milestone birthday', 'small'], ['engagement', 'engagement-party', 'Engagement Party Planner', 'engagement party', 'small'],
+    ['bridal-shower', 'bridal-shower', 'Bridal Shower Planner', 'bridal shower', 'small'], ['gender-reveal', 'gender-reveal', 'Gender Reveal Party Planner', 'gender reveal', 'small'],
+    ['corporate', 'corporate-event', 'Corporate Event Planner', 'corporate event', 'big']];
+  const houExtraLinks = (P, skip) => HOU_EXTRA.filter(x => `${P.slug}-${x[1]}-planner` !== skip).map(x => `<a href="../${P.slug}-${x[1]}-planner/">${esc(x[2].replace(/ \(.*\)$/, ''))}</a>`).join('');
+  if (PLACES[HOU]) {
+    const P = PLACES[HOU], c = P.short, cityObj = CITIES.find(x => x.name === HOU), picks = (recsIn(HOU) || []).slice(0, 8);
+    const pickHtml = picks.length ? `<h2>Event Couture picks in Houston</h2><p class="small muted">Vendors we recommend in Houston; not paid placement.</p><ul class="plain">${picks.map(r => `<li><b>${esc(r.name)}</b> · ${esc(r.cats.map(catLabel).join(', '))}</li>`).join('')}</ul>` : '';
+    const area = `Houston and nearby, including ${P.near.slice(0, -1).join(', ')} and ${P.near[P.near.length - 1]}`;
+    for (const [okey, skey, ttl, what, pk] of HOU_EXTRA) {
+      const o = occ(okey); if (!o) continue;
+      const slug = `${P.slug}-${skey}-planner`, h1 = `${ttl.replace(/ \(.*\)$/, '').toLowerCase().replace(/^./, m => m.toUpperCase())} in Houston`.replace('Sweet 16 planner', 'Sweet 16 planner'), title = `${ttl} in Houston`;
+      const t = totals(o, HOU);
+      const lead = `Event Couture plans your ${what} in ${area}. We find and book the venue, decor, balloons, catering, cake, DJ and photographer, negotiate prices for you and build the timeline, so you can enjoy the celebration instead of chasing quotes.`;
+      const body = `<p class="lead">${esc(lead)}</p>${cta(o, HOU)}
+<h2>How we plan</h2>${cards(pk, '')}
+<h2>What ${/^[aeiou]/i.test(what) ? 'an' : 'a'} ${esc(what)} costs in Houston</h2><p>For about ${o.guests} guests, ${/^[aeiou]/i.test(what) ? 'an' : 'a'} ${esc(what)} in Houston typically costs <b>${money(t[0], HOU)}</b> done simply, <b>${money(t[1], HOU)}</b> with the key pieces handled by pros, and <b>${money(t[2], HOU)}</b> or more for a full luxury setup in ${YEAR}, before planning. <a href="../plan/${P.guide}/${o.slug}/">See the full ${esc(what)} budget for Houston</a>.</p>
+<h2>Planning notes for Houston</h2><p>${esc(noteFor(cityObj))}</p>
+${pickHtml}
+${how}${cta(o, HOU)}
+<h2>Other planners in Houston</h2><div class="cols"><a href="../${P.slug}-event-planner/">Event planner</a><a href="../${P.slug}-wedding-planner/">Wedding planner</a><a href="../${P.slug}-quinceanera-planner/">Quinceañera planner</a>${houExtraLinks(P, slug)}</div>`;
+      const faqs = [
+        [`How much does a ${what} planner cost in Houston?`, 'Every event is quoted on its own, based on your vision, guest count and the services you need. The consultation is free; a $50 deposit, applied to your package, starts vendor sourcing. Vendor costs are paid directly to your vendors.'],
+        ['Which areas do you serve?', `${area}. We can also plan events anywhere in the US remotely.`],
+        ['How far ahead should I book?', pk === 'small' ? 'For most parties, 4 to 8 weeks ahead gives the best choice of venues and vendors. Shorter notice is often possible too.' : 'Ideally 3 to 6 months ahead, since popular Houston venues book early. Shorter timelines are possible; send a request and we will tell you what is available.'],
+        ['Can I plan it myself instead?', `Yes. Event Couture’s free planner builds the look, a budget for Houston prices, local vendors and a checklist, and you can switch to our planning service anytime.`]];
+      add(slug, title, `${title}: we find, negotiate and book your vendors for your ${what}. Free consultation and a custom quote for your budget.`, h1, body, faqs, { '@type': 'City', name: HOU });
+    }
+    const wed = occ('wedding');
+    for (const sub of P.near.filter(n => !Object.keys(PLACES).some(k => PLACES[k].short === n))) {
+      const slug = `${slugOf(sub)}-event-planner`, h1 = `Event planner in ${sub}, TX`;
+      const lead = `Event Couture plans weddings, quinceañeras, birthdays, baby and bridal showers, graduations and corporate events in ${sub} and across the Houston area. We find and book your venue and vendors, negotiate prices for you and build the timeline, by phone and online.`;
+      const costs = ['wedding', 'quince', 'birthday', 'baby-shower', 'graduation', 'corporate'].map(occ).filter(Boolean);
+      const costTable = `<div class="table-wrap panel"><table class="qty"><thead><tr><th>Event</th><th class="n">Guests</th><th class="n">Typical budget, Houston area</th></tr></thead><tbody>${costs.map(x => { const tt = totals(x, HOU); return `<tr><td><a href="../plan/${P.guide}/${x.slug}/">${esc(x.name)}</a></td><td class="n">${x.guests}</td><td class="n">${money(tt[0], HOU)} to ${money(tt[2], HOU)}</td></tr>`; }).join('')}</tbody></table></div>`;
+      const body = `<p class="lead">${esc(lead)}</p>${cta(wed, HOU)}
+<h2>How we plan</h2>${cards('all', '')}
+<h2>What events cost around ${esc(sub)}</h2><p class="small muted">Typical ${YEAR} Houston-area budgets for the event itself (venue, food, vendors), separate from planning.</p>${costTable}
+${pickHtml}
+${how}${cta(wed, HOU)}
+<h2>Planners in the Houston area</h2><div class="cols"><a href="../${P.slug}-event-planner/">Event planner in Houston</a><a href="../${P.slug}-wedding-planner/">Wedding planner in Houston</a><a href="../${P.slug}-quinceanera-planner/">Quinceañera planner in Houston</a>${P.near.filter(n => n !== sub).map(n => { const k = Object.keys(PLACES).find(x => PLACES[x].short === n); return `<a href="../${k ? PLACES[k].slug : slugOf(n)}-event-planner/">Event planner in ${esc(n)}</a>`; }).join('')}</div>`;
+      const faqs = [
+        [`Do you plan events in ${sub}?`, `Yes. We plan events in ${sub} and across the Houston area, and remotely anywhere in the US.`],
+        [`How much does an event planner cost in ${sub}?`, 'Every event is quoted on its own. The consultation is free; a $50 deposit, applied to your package, starts vendor sourcing. Vendor costs are paid directly to your vendors.'],
+        ['What events do you plan?', 'Weddings, engagement parties, quinceañeras, sweet 16s, birthdays, baby and bridal showers, graduations, holiday parties and corporate events, including cultural celebrations.']];
+      add(slug, `Event Planner in ${sub}, TX`, `Event planner in ${sub}, TX: weddings, quinceañeras, birthdays and showers. Free consultation and a custom quote for your budget.`, h1, body, faqs, { '@type': 'City', name: `${sub}, TX` });
     }
   }
 
