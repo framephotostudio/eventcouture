@@ -6,7 +6,7 @@ module.exports = function events({ page, write, urls, esc, BASE }) {
   const PHONE = '713-534-3603', SMS = 'sms:+17135343603', IG = 'https://instagram.com/always_luxe';
   const EVENTS = [{
     id: 'masquerade-dinner-party', sell: 'masquerade-2027', name: 'Masquerade Dinner Party', tagline: 'An interactive evening of mystery',
-    date: '2027-01-23', dateText: 'Saturday, January 23, 2027', time: 'Starts at 8 PM', start: '2027-01-23T20:00:00-06:00',
+    date: '2027-01-23', dateText: 'Saturday, January 23, 2027', time: '8 PM – 2 AM', start: '2027-01-23T20:00:00-06:00', end: '2027-01-24T02:00:00-06:00',
     venue: 'ABAN Restaurant', address: '9527 Westheimer Rd, Ste D, Houston, TX', street: '9527 Westheimer Rd, Ste D', city: 'Houston', region: 'TX',
     image: 'img/hosted/masquerade-dinner-party-2027.jpg',
     experience: ['Dinner by ABAN', 'International DJ', 'Live belly dance show', 'Interactive drum & dabke by Watan', 'Team challenges & prizes', 'Photo opportunities', 'Meet new people & network'],
@@ -53,7 +53,7 @@ var q=+document.getElementById('q-'+b.dataset.buy).value;b.disabled=true;b.textC
 fetch(api+'/api/ticket/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({event:b.dataset.event,tier:b.dataset.buy,qty:q})}).then(function(r){return r.json();}).then(function(j){if(j.url)location.href=j.url;else throw new Error(j.error||'Please try again.');}).catch(function(e){b.disabled=false;b.textContent='Buy';err.hidden=false;err.textContent=(e.message||'Please try again.')+' Or text 713-534-3603 to reserve.';});});});});})();</script>
 ${upcoming.length ? upcoming.map(card).join('') : `<div class="panel"><p>New events are coming soon. Follow <a href="${IG}" target="_blank" rel="noopener">@always_luxe</a> on Instagram to hear first.</p></div>`}`;
   const canonical = `${BASE}events/`;
-  const ld = upcoming.map(e => ({ '@context': 'https://schema.org', '@type': 'Event', name: e.name, description: `${e.tagline}: ${e.experience.join(', ')}.`, startDate: e.start,
+  const ld = upcoming.map(e => ({ '@context': 'https://schema.org', '@type': 'Event', name: e.name, description: `${e.tagline}: ${e.experience.join(', ')}.`, startDate: e.start, ...(e.end ? { endDate: e.end } : {}),
     eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', image: [BASE + e.image],
     location: { '@type': 'Place', name: e.venue, address: { '@type': 'PostalAddress', streetAddress: e.street, addressLocality: e.city, addressRegion: e.region, addressCountry: 'US' } },
     organizer: { '@type': 'Organization', name: 'Event Couture by Always Luxe', url: BASE },
