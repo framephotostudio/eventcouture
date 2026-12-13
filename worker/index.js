@@ -902,7 +902,7 @@ async function passCheckout(env, b, url, json) {
 /* Tickets for evenings Event Couture hosts (Dec 12, 2026). Prices live here, never in the page, so nobody can change them.
    Early bird is the Regular ticket at $49 through the end of its date (Central time). Guests pay exactly the flyer price. */
 const HOSTED = {
-  'masquerade-2027': { name: 'Masquerade Dinner Party', when: 'Saturday, January 23, 2027 · 8 PM · ABAN Persian Restaurant, Houston', last: '2027-01-23',
+  'masquerade-2027': { name: 'Masquerade Dinner Party', when: 'Saturday, January 23, 2027 · 8 PM · ABAN Restaurant, Houston', last: '2027-01-23',
     tiers: { regular: { name: 'Regular', cents: 5500, early: { cents: 4900, until: '2027-01-08' } }, vip: { name: 'VIP', cents: 6000 } } }
 };
 function centralDate() { return new Date(Date.now() - 6 * 3600 * 1000).toISOString().slice(0, 10); }
