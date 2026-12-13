@@ -7,7 +7,7 @@ module.exports = function events({ page, write, urls, esc, BASE }) {
   const EVENTS = [{
     id: 'masquerade-dinner-party', sell: 'masquerade-2027', name: 'Masquerade Dinner Party', tagline: 'An interactive evening of mystery',
     date: '2027-01-23', dateText: 'Saturday, January 23, 2027', time: 'Starts at 8 PM', start: '2027-01-23T20:00:00-06:00',
-    venue: 'ABAN Persian Restaurant', address: '9527 Westheimer Rd, Ste D, Houston, TX', street: '9527 Westheimer Rd, Ste D', city: 'Houston', region: 'TX',
+    venue: 'ABAN Restaurant', address: '9527 Westheimer Rd, Ste D, Houston, TX', street: '9527 Westheimer Rd, Ste D', city: 'Houston', region: 'TX',
     image: 'img/hosted/masquerade-dinner-party-2027.jpg',
     experience: ['Dinner by ABAN', 'International DJ', 'Live belly dance show', 'Interactive drum & dabke by Watan', 'Team challenges & prizes', 'Photo opportunities', 'Meet new people & network'],
     prize: 'A King & Queen of the Masquerade will be crowned',
