@@ -8,7 +8,7 @@ module.exports = function events({ page, write, urls, esc, BASE }) {
     id: 'masquerade-dinner-party', sell: 'masquerade-2027', eventbrite: 'https://www.eventbrite.com/e/masquerade-dinner-party-by-event-couture-tickets-2006633737526', name: 'Masquerade Dinner Party', tagline: 'An interactive evening of mystery',
     date: '2027-01-23', dateText: 'Saturday, January 23, 2027', time: '8 PM – 2 AM', start: '2027-01-23T20:00:00-06:00', end: '2027-01-24T02:00:00-06:00',
     venue: 'ABAN Restaurant', address: '9527 Westheimer Rd, Ste D, Houston, TX', street: '9527 Westheimer Rd, Ste D', city: 'Houston', region: 'TX',
-    image: 'img/hosted/masquerade-dinner-party-2027.jpg', wide: 'img/hosted/masquerade-dinner-party-2027-wide.jpg', earlyPrice: '49', earlyUntil: '2027-01-08T23:59:59-06:00',
+    image: 'img/hosted/masquerade-dinner-party-2027.jpg?v=2', wide: 'img/hosted/masquerade-dinner-party-2027-wide.jpg', earlyPrice: '49', earlyUntil: '2027-01-08T23:59:59-06:00',
     experience: ['Dinner by ABAN', 'International DJ', 'Live belly dance show', 'Interactive drum & dabke by Watan', 'Team challenges & prizes', 'Photo opportunities', 'Meet new people & network'],
     prize: 'A King & Queen of the Masquerade will be crowned',
     tickets: [['Regular', '$55', 'Standard seating', 'regular'], ['VIP', '$60', 'Premium seating', 'vip']],
