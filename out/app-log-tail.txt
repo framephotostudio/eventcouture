@@ -1,0 +1,273 @@
+lize: Finalized VMC 0x10488c200 on behalf of client pid 11768
+2026-12-14 20:56:37.374 Df App[11768:9d0a] [com.apple.WebKit:ViewState] 0x10581a400 (pageProxyID=10) -[WKWebView _updateVisibleContentRects:] - have not received a commit 6.81s after visible content rect update; lastTransactionID 0
+2026-12-14 20:56:37.375 Df App[11768:9d0a] [com.apple.WebKit:ViewState] 0x10581a400 (pageProxyID=10) -[WKWebView _updateVisibleContentRects:] - scroll view state is non-stable, bailing (shouldDeferGeometryUpdates 0, dynamicViewportUpdateMode 0, needsResetViewStateAfterCommitLoadForMainFrame 1, sizeChangedSinceLastVisibleContentRectUpdate 0, [_scrollView isZoomBouncing] 0, currentlyAdjustingScrollViewInsetsForKeyboard 0)
+2026-12-14 20:56:37.376 Df App[11768:9dce] [com.apple.coremedia:player] <<<< FigFilePlayer >>>> playerfig_setClientVideoLayerArray: [0x103c3a010] P/CJ: clientLayerArray [] associated with videoLayerArray []
+2026-12-14 20:56:37.537 Df App[11768:9d0a] [com.apple.coremedia:] <<<< AVPlayer >>>> avplayer_fpNotificationCallback_block_invoke_2: P/CJ setting timeControlStatus=2, reasonForWaitingToPlay=(null)
+2026-12-14 20:56:37.539 Df App[11768:9d0a] [com.apple.coremedia:player] <<<< FigFilePlayer >>>> itemfig_DeferredFirstVideoFrameEnqueued: [0x103c3a010|P/CJ] <0x105876400|I/GQB.02> Received first video frame enqueued notification
+2026-12-14 20:56:37.539 Df App[11768:9d0a] [com.apple.coremedia:player] <<<< FigFilePlayer >>>> itemfig_DeferredFirstVideoFrameEnqueued: [0x103c3a010|P/CJ] <0x105876400|I/GQB.02> First video frame enqueued, but the item doesn't know fig image queue 0x105894800.
+2026-12-14 20:56:37.539 Df App[11768:9d0a] [com.apple.coremedia:player] <<<< FigFilePlayer >>>> playerfig_doingGapless: P/CJ YES
+2026-12-14 20:56:37.540 Df App[11768:9d0a] [com.apple.coremedia:player] <<<< FigFilePlayer >>>> playerfig_scheduleVideoSlotAndVideoTargetConfigurationSwitchAndPossiblyStartBossForNextItem: No next item
+2026-12-14 20:56:37.540 Df App[11768:9d0a] [com.apple.coremedia:] <<<< IQ-CA >>>> piqca_gmstats_dump: FIQCA(0x105894800) client pid 11768 (App), timebase rate: 0.00, layer time: 0.000 s, host: 718.368 s, diff: 718.368 s; iq unconsumed: 12, min: 0.000, max: 0.183; preventsDisplaySleep: NO
+2026-12-14 20:56:37.540 Df App[11768:9d0a] [com.apple.coremedia:] <<<< IQ-CA >>>> piqca_gmstats_dump: FIQCA(0x105894800) recent frames: enqueued: 12, displayed: 0, dropped: 0, flushed: 0, evicted: 0, >16ms late: 0
+2026-12-14 20:56:37.540 Df App[11768:9d0a] [com.apple.coremedia:] <<<< IQ-CA >>>> piqca_gmstats_dump: FIQCA(0x105894800) most recently enqueued:
+Enqueued Pixel Buffer:420v, 350 x 206 [
+{PTS: 0.133 s, enqueued at: host 718.072 s (media 0.000 s)},
+{PTS: 0.150 s, enqueued at: host 718.076 s (media 0.000 s)},
+{PTS: 0.167 s, enqueued at: host 718.079 s (media 0.000 s)},
+{PTS: 0.183 s, enqueued at: host 718.083 s (media 0.000 s)},
+]
+2026-12-14 20:56:37.541 Df App[11768:9d0a] [com.apple.coremedia:] <<<< IQ-CA >>>> piqca_gmstats_dump: FIQCA(0x105894800) most recently displayed:
+(null)
+2026-12-14 20:56:37.547 Df App[11768:9d0a] (CoreVideo) pool 0x0 being deallocated [0 in use, 0 free] _targetBufferCountsBitfield 0x0
+2026-12-14 20:56:37.549 Df App[11768:9d0a] [com.apple.coremedia:] <<<< IQ-CA >>>> piqca_finalize: Finalized IQ 0x105894800 on behalf of client pid 11768 (App)
+2026-12-14 20:56:37.555 Df App[11768:9d0a] [com.apple.coremedia:] <<<< FigDeferredTransaction >>>> fdt_commitTransactionOnMainQueue: Warning: deferred transaction <FigDeferredTransaction 0x6000017766c0, wants CATransaction, is committed
+Changes:
+<FigDeferredTransactionChange 0x600000c85c80
+unknown caller requesting to
+
+0x7ff813cfe03a>
+
+Post commit changes:
+> was delayed by 0.300s before it began running
+2026-12-14 20:56:37.557 E  App[11768:9de4] [com.apple.TextInputUI:CandidateGeneration] Result accumulator timeout: 0.250000, exceeded.
+2026-12-14 20:56:37.624 E  App[11768:9d0a] [com.apple.WebKit:ResourceLoadStatistics] Failed to request allowed query parameters from WebPrivacy.
+2026-12-14 20:56:37.625 Df App[11768:9d0a] [com.apple.coremedia:] <<<< AVPlayer >>>> avplayer_fpNotificationCallback_block_invoke_2: P/CJ setting timeControlStatus=1, reasonForWaitingToPlay=AVPlayerWaitingWithNoItemToPlayReason
+2026-12-14 20:56:37.626 Df App[11768:9d0a] [com.apple.coremedia:] <<<< AVPlayer >>>> -[AVPlayer _removeItem:]: currentItem KVO: P/CJ called with I/GQB.02
+2026-12-14 20:56:37.628 Df App[11768:9d0a] [com.apple.coremedia:] <<<< AVPlayer >>>> -[AVPlayer _removeItem:]: currentItem KVO: P/CJ called with I/GQB.03
+2026-12-14 20:56:37.628 Df App[11768:9d0a] [com.apple.coremedia:] <<<< AVPlayer >>>> -[AVPlayer _removeItem:]: currentItem KVO: P/CJ called with I/GQB.04
+2026-12-14 20:56:37.629 Df App[11768:9d0a] [com.apple.coremedia:] <<<< FigDeferredTransaction >>>> fdt_commitTransactionOnMainQueue: Warning: deferred transaction <FigDeferredTransaction 0x60000174e840, wants CATransaction, is committed
+Changes:
+<FigDeferredTransactionChange 0x600000c34180
+unknown caller requesting to
+
+0x7ff813cfe03a>
+<FigDeferredTransactionChange 0x600000c38990
+unknown caller requesting to
+
+0x7ff813cfefe0>
+<FigDeferredTransactionChange 0x600000c38090
+unknown caller requesting to
+
+0x7ff813cfefe0>
+
+Post commit changes:
+> was delayed by 0.253s before it began running
+2026-12-14 20:56:37.632 Df App[11768:9dce] [com.apple.coremedia:player] <<<< FigFilePlayer >>>> playerfig_setClientVideoLayerArray: [0x103c3a010] P/CJ: clientLayerArray [] associated with videoLayerArray []
+2026-12-14 20:56:37.633 Df App[11768:9dce] [com.apple.coremedia:player] <<<< FigPlayerSurrogate >>>> surrogatePlaybackItem_Invalidate: [0x6000039062f0] I/GQB.04 called
+2026-12-14 20:56:37.633 Df App[11768:9d0a] [com.apple.coremedia:] <<<< AVPlayer >>>> -[AVPlayer dealloc]: AVPlayer [0x6000002222a0] P/CJ releasing figPlayer 0x60000370e340
+2026-12-14 20:56:37.634 Df App[11768:9dce] [com.apple.coremedia:player] <<<< FigFilePlayer >>>> itemfig_Invalidate: <0x1048a5000|I/GQB.04> called
+2026-12-14 20:56:37.634 Df App[11768:9dce] [com.apple.coremedia:player] <<<< FigPlayerSurrogate >>>> surrogatePlaybackItem_Invalidate: [0x6000039b0b60] I/GQB.02 called
+2026-12-14 20:56:37.635 Df App[11768:9dce] [com.apple.coremedia:player] <<<< FigFilePlayer >>>> itemfig_Invalidate: <0x105876400|I/GQB.02> called
+2026-12-14 20:56:37.636 Df App[11768:9dce] [com.apple.coremedia:player] <<<< FigPlayerSurrogate >>>> surrogatePlaybackItem_Invalidate: [0x6000039ad450] I/GQB.03 called
+2026-12-14 20:56:37.636 Df App[11768:9dce] [com.apple.coremedia:player] <<<< FigFilePlayer >>>> itemfig_Invalidate: <0x105056e00|I/GQB.03> called
+2026-12-14 20:56:37.637 Df App[11768:9dce] [com.apple.coremedia:player] <<<< FigPlayerSurrogate >>>> surrogatePlayer_Invalidate: [0x600003500160] P/CJ called
+2026-12-14 20:56:37.637 Df App[11768:9dce] [com.apple.coremedia:player] <<<< FigFilePlayer >>>> playerfig_Invalidate: [0x103c3a010] P/CJ
+2026-12-14 20:56:37.637 Df App[11768:9dce] [com.apple.coremedia:player] <<<< FigFilePlayer >>>> playerfig_RemoveFromPlayQueue: [0x103c3a010] P/CJ item 0x0
+2026-12-14 20:56:37.638 Df App[11768:9dce] [com.apple.coremedia:player] <<<< FigPlayerSurrogate >>>> surrogatePlayer_Finalize: [0x600003500160] P/CJ called
+2026-12-14 20:56:37.654 Df App[11768:9d0a] [com.apple.WebKit:ViewState] 0x10581a400 (pageProxyID=10) -[WKWebView _didCommitLayerTree:] - received a commit (1) while deferring visible content rect updates (dynamicViewportUpdateMode 0, needsResetViewStateAfterCommitLoadForMainFrame 1 (wants commit 2), sizeChangedSinceLastVisibleContentRectUpdate 0, [_scrollView isZoomBouncing] 0, currentlyAdjustingScrollViewInsetsForKeyboard 0)
+2026-12-14 20:56:37.655 Df App[11768:9d0a] [com.apple.WebKit:ViewState] 0x10581a400 (pageProxyID=10) -[WKWebView _didCommitLayerTree:] - finally received commit 7.09s after visible content rect update request; transactionID 1
+2026-12-14 20:56:37.657 Df App[11768:9d0a] [com.apple.WebKit:Fullscreen] PlaybackSessionManagerProxy::requestHideAndExitFullscreen(E388FBA4)
+2026-12-14 20:56:37.657 Df App[11768:9d0a] [com.apple.WebKit:Process] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::makeViewBlankIfUnpaintedSinceLastLoadCommit: Making the view blank because of a JS prompt before the first paint for its page
+2026-12-14 20:56:37.657 Df App[11768:9d0a] [com.apple.WebKit:ViewState] 0x10581a400 (pageProxyID=10) -[WKWebView _updateVisibleContentRects:] - scroll view state is non-stable, bailing (shouldDeferGeometryUpdates 0, dynamicViewportUpdateMode 0, needsResetViewStateAfterCommitLoadForMainFrame 1, sizeChangedSinceLastVisibleContentRectUpdate 0, [_scrollView isZoomBouncing] 0, currentlyAdjustingScrollViewInsetsForKeyboard 0)
+2026-12-14 20:56:37.661 Df App[11768:9d0a] [com.apple.coremedia:] <<<< AVPlayerItem >>>> -[AVPlayerItem dealloc]: currentItem KVO: called
+2026-12-14 20:56:37.661 Df App[11768:9d0a] [com.apple.coremedia:] <<<< AVPlayerItem >>>> -[AVPlayerItem dealloc]: currentItem KVO: I/GQB.02
+2026-12-14 20:56:37.662 Df App[11768:9d0a] [com.apple.coremedia:player] <<<< FigPlayerSurrogate >>>> surrogatePlaybackItem_Invalidate: [0x6000039b0b60] I/GQB.02 called
+2026-12-14 20:56:37.663 Df App[11768:9d0a] [com.apple.coremedia:] <<<< FigDeferredTransaction >>>> fdt_commitTransactionOnMainQueue: Warning: deferred transaction <FigDeferredTransaction 0x600001776340, wants CATransaction, is committed
+Changes:
+<FigDeferredTransactionChange 0x600000c82c10
+unknown caller requesting to
+
+0x7ff813cfefe0>
+<FigDeferredTransactionChange 0x600000c827f0
+unknown caller requesting to
+
+0x7ff813cfefe0>
+
+Post commit changes:
+> was delayed by 0.030s before it began running
+2026-12-14 20:56:37.663 Df App[11768:9d0a] [com.apple.coremedia:] <<<< FigDeferredTransaction >>>> fdt_commitTransactionOnMainQueue: Warning: deferred transaction <FigDeferredTransaction 0x600001776b80, wants CATransaction, is committed
+Changes:
+<FigDeferredTransactionChange 0x600000c86010
+unknown caller requesting to
+
+0x7ff813cfefe0>
+<FigDeferredTransactionChange 0x600000c85ec0
+unknown caller requesting to
+
+0x7ff813cfefe0>
+
+Post commit changes:
+> was delayed by 0.026s before it began running
+2026-12-14 20:56:37.668 Df App[11768:9d0a] [com.apple.coremedia:] <<<< AVPlayerItem >>>> -[AVPlayerItem dealloc]: currentItem KVO: called
+2026-12-14 20:56:37.668 Df App[11768:9d0a] [com.apple.coremedia:] <<<< AVPlayerItem >>>> -[AVPlayerItem dealloc]: currentItem KVO: I/GQB.04
+2026-12-14 20:56:37.669 Df App[11768:9d0a] [com.apple.coremedia:player] <<<< FigPlayerSurrogate >>>> surrogatePlaybackItem_Invalidate: [0x6000039062f0] I/GQB.04 called
+2026-12-14 20:56:37.670 Df App[11768:9d0a] [com.apple.coremedia:] <<<< AVPlayerItem >>>> -[AVPlayerItem dealloc]: currentItem KVO: called
+2026-12-14 20:56:37.670 Df App[11768:9d0a] [com.apple.coremedia:] <<<< AVPlayerItem >>>> -[AVPlayerItem dealloc]: currentItem KVO: I/GQB.03
+2026-12-14 20:56:37.671 Df App[11768:9d0a] [com.apple.coremedia:player] <<<< FigPlayerSurrogate >>>> surrogatePlaybackItem_Invalidate: [0x6000039ad450] I/GQB.03 called
+2026-12-14 20:56:37.671 Df App[11768:9d0a] [com.apple.coremedia:player] <<<< FigFilePlayer >>>> playerfig_Invalidate: [0x103c3a010] P/CJ
+2026-12-14 20:56:37.672 Df App[11768:9d0a] [com.apple.coremedia:] <<< URLAsset >>> URLAssetFinalize: Called for asset 0x60000175f240
+2026-12-14 20:56:37.672 Df App[11768:9dd5] [com.apple.coremedia:] <<<< FigCustomURLHandling >>>> curll_invalidate: 0x600002926920 called
+2026-12-14 20:56:37.674 Df App[11768:9d0a] (Security) SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=11768
+2026-12-14 20:56:37.675 Df App[11768:9d0a] (Security) SecTaskCopyDebugDescription: App[11768]/0#-1 LF=22
+2026-12-14 20:56:37.729 Df App[11768:9d0a] [com.apple.RemoteTextInput:InputSessionChange] -[RTIInputSystemClient beginRemoteTextInputSessionWithID:options:documentTraits:initialDocumentState:]_block_invoke  Connection to service with mach name com.apple.rti-screencontinuity was invalidated. Attempting to create a new connection.
+2026-12-14 20:56:37.730 Df App[11768:9d0a] [com.apple.xpc:connection] [0x10392a080] activating connection: mach=true listener=false peer=false name=com.apple.rti-screencontinuity
+2026-12-14 20:56:37.730 Df App[11768:9d0a] [com.apple.xpc:connection] [0x10392a080] failed to do a bootstrap look-up: xpc_error=[3: No such process]
+2026-12-14 20:56:37.731 Df App[11768:9d0a] [com.apple.xpc:connection] [0x10392a080] invalidated after a failed init
+2026-12-14 20:56:37.731 Df App[11768:9de4] [com.apple.RemoteTextInput:InputSessionChange] -[RTIInputSystemClient _configureConnection:withMachName:]_block_invoke  Client connection to service was invalidated: <NSXPCConnection: 0x60000330d2c0> connection to service named com.apple.rti-screencontinuity
+2026-12-14 20:56:37.731 Df App[11768:9d0a] [com.apple.RemoteTextInput:InputSessionChange] -[RTIInputSystemClient _beginSessionWithID:forServices:force:]  Begin text input session. sessionID = 9DB0009D-D7B2-40C3-BB2E-D9CC57867D3A, options = <RTISessionOptions: 0x600000294920; shouldResign = NO; animated = YES; offscreenDirection = 0; enhancedWindowingModeEnabled = NO
+2026-12-14 20:56:37.758 Df App[11768:9d0a] [com.apple.WebKit:ProcessSuspension] 0x10b000e30 - [PID=11782, throttler=0x10b0018b0] ProcessThrottler::Activity::Activity: Starting foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-14 20:56:37.759 Df App[11768:9d0a] [com.apple.WebKit:ProcessSuspension] 0x10b000e90 - [PID=11782, throttler=0x10b0018b0] ProcessThrottler::Activity::Activity: Starting foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-14 20:56:37.893 E  App[11768:9d3f] [com.apple.TextInputUI:CandidateGeneration] Result accumulator timeout: 0.250000, exceeded.
+2026-12-14 20:56:37.894 Df App[11768:9d0a] [com.apple.WebKit:ProcessSuspension] 0x10b000e30 - [PID=11782, throttler=0x10b0018b0] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-14 20:56:37.894 Df App[11768:9d0a] [com.apple.WebKit:ProcessSuspension] 0x10b000e90 - [PID=11782, throttler=0x10b0018b0] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-14 20:56:38.085 Df App[11768:9d0a] [com.apple.WebKit:ProcessSuspension] 0x10b000e30 - [PID=11782, throttler=0x10b0018b0] ProcessThrottler::Activity::Activity: Starting foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-14 20:56:38.177 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::didFinishDocumentLoadForFrame: frameID=14, isMainFrame=1
+2026-12-14 20:56:38.185 Df App[11768:9d0a] [com.apple.WebKit:ProcessSuspension] 0x10b000e30 - [PID=11782, throttler=0x10b0018b0] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-14 20:56:38.419 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::didFinishLoadForFrame: frameID=14, isMainFrame=1
+2026-12-14 20:56:38.420 Df App[11768:9d0a] [com.apple.WebKit:ProcessSuspension] 0x10b002ab0 - NavigationState will release its process network assertion soon because the page load completed
+2026-12-14 20:56:38.422 Df App[11768:9d0a] [com.apple.WebKit:ProcessSuspension] 0x10b007f00 - [PID=11782, throttler=0x10b0018b0] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'Client navigation'
+2026-12-14 20:56:38.424 E  App[11768:9d0a] [com.apple.WebKit:ResourceLoadStatistics] Failed to request restricted opener domains from WebPrivacy
+2026-12-14 20:56:38.437 Df App[11768:9d0a] [com.apple.WebKit:ProcessSuspension] 0x10b000e60 - [PID=11782, throttler=0x10b0018b0] ProcessThrottler::Activity::Activity: Starting foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-14 20:56:38.511 Df App[11768:9d0a] [com.apple.WebKit:ProcessSuspension] 0x10b000e60 - [PID=11782, throttler=0x10b0018b0] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-14 20:56:39.333 Df App[11768:9d29] [com.apple.xpc:connection] [0x103c363d0] activating connection: mach=true listener=false peer=false name=com.apple.iMessageAppsViewService.warmup-connection
+2026-12-14 20:56:39.423 Df App[11768:9d29] [com.apple.xpc:connection] [0x103c0a360] activating connection: mach=true listener=false peer=false name=com.apple.iMessageAppsViewService.warmup-connection
+2026-12-14 20:56:39.443 Df App[11768:9d29] [com.apple.xpc:connection] [0x103939f80] activating connection: mach=true listener=false peer=false name=com.apple.iMessageAppsViewService.warmup-connection
+2026-12-14 20:56:40.378 Df App[11768:9d0a] [com.apple.WebKit:Process] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::stopMakingViewBlankDueToLackOfRenderingUpdateIfNecessary:
+2026-12-14 20:56:40.378 Df App[11768:9d0a] [com.apple.WebKit:ViewState] 0x10581a400 (pageProxyID=10) -[WKWebView _didCommitLayerTree:] - received a commit (2) while deferring visible content rect updates (dynamicViewportUpdateMode 0, needsResetViewStateAfterCommitLoadForMainFrame 1 (wants commit 2), sizeChangedSinceLastVisibleContentRectUpdate 0, [_scrollView isZoomBouncing] 0, currentlyAdjustingScrollViewInsetsForKeyboard 0)
+2026-12-14 20:56:40.381 Df App[11768:9d0a] [com.apple.WebKit:ViewState] 0x10581a400 (pageProxyID=10) -[WKWebView _updateVisibleContentRects:] - performing first visible content rect update after deferring updates
+2026-12-14 20:56:41.422 Df App[11768:9d0a] [com.apple.WebKit:ProcessSuspension] 0x10b002ab0 NavigationState is releasing background process assertion because a page load completed
+2026-12-14 20:56:41.422 Df App[11768:9d0a] [com.apple.WebKit:ProcessSuspension] 0x10b007f30 - [PID=11782, throttler=0x10b0018b0] ProcessThrottler::Activity::invalidate: Ending background activity / 'Page Load'
+2026-12-14 20:56:41.932 E  App[11768:9df9] [com.apple.coreaudio:AMCP]  75527          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-14 20:56:52.875 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::decidePolicyForNavigationAction: frameID=14, isMainFrame=1, navigationID=33
+2026-12-14 20:56:52.876 Df App[11768:9d0a] [com.apple.WebKit:AppSSO] 0x10b000c50 - SOAuthorizationCoordinator::tryAuthorize
+2026-12-14 20:56:52.876 A  App[11768:9d0a] (AppSSO) canPerformAuthorizationWithURL
+2026-12-14 20:56:52.877 A  App[11768:9d0a] (AppSSOCore) canPerformAuthorizationWithURL
+2026-12-14 20:56:52.878 A  App[11768:9d0a] (AppSSOCore) canPerformAuthorizationWithURL
+2026-12-14 20:56:52.879 A  App[11768:9d0a] (AppSSOCore) canPerformAuthorizationWithURL
+2026-12-14 20:56:52.881 Df App[11768:9d0a] [com.apple.authkit:siwa] Should process URL called
+2026-12-14 20:56:52.882 Df App[11768:9d0a] [com.apple.authkit:siwa] Fetching native takeover URLs
+2026-12-14 20:56:52.899 Df App[11768:9d0a] [com.apple.authkit:siwa] Native takeover URLs fetched
+2026-12-14 20:56:52.899 Df App[11768:9d0a] [com.apple.authkit:siwa] URL shouldn't be processed
+2026-12-14 20:56:52.899 Df App[11768:9d0a] [com.apple.WebKit:AppSSO] 0x10b000c50 - SOAuthorizationCoordinator::tryAuthorize: The requested URL is not registered for AppSSO handling. No further action needed.
+2026-12-14 20:56:52.900 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::didNavigateWithNavigationDataShared:
+2026-12-14 20:56:52.902 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::didSameDocumentNavigationForFrameViaJS: frameID=14, isMainFrame=1, type=3
+2026-12-14 20:56:52.904 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::decidePolicyForNavigationAction: listener called: frameID=14, isMainFrame=1, navigationID=33, policyAction=0, safeBrowsingWarning=0, isAppBoundDomain=0, wasNavigationIntercepted=0
+2026-12-14 20:56:52.906 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::receivedNavigationActionPolicyDecision: frameID=14, isMainFrame=1, navigationID=33, policyAction=0
+2026-12-14 20:56:52.907 Df App[11768:9d0a] [com.apple.WebKit:ProcessSwapping] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::decidePolicyForNavigationAction: keep using process 11782 for navigation, reason=Navigation within the same non-HTTP(s) protocol
+2026-12-14 20:56:52.909 Df App[11768:9d0a] [com.apple.WebKit:Process] 0x10b001820 - [PID=11782] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=1, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=0)
+2026-12-14 20:56:52.910 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::didSameDocumentNavigationForFrame: frameID=14, isMainFrame=1, type=0
+2026-12-14 20:56:58.739 E  App[11768:9df9] [com.apple.coreaudio:AMCP]  75527          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-14 20:56:58.739 E  App[11768:9df9] [com.apple.coreaudio:AMCP]  75527          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-14 20:57:00.275 E  App[11768:9df9] [com.apple.coreaudio:AMCP]  75527          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-14 20:57:03.838 E  App[11768:9df9] [com.apple.coreaudio:AMCP]  75527          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-14 20:57:07.888 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::decidePolicyForNavigationAction: frameID=14, isMainFrame=1, navigationID=33
+2026-12-14 20:57:07.888 Df App[11768:9d0a] [com.apple.WebKit:AppSSO] 0x10b000c50 - SOAuthorizationCoordinator::tryAuthorize
+2026-12-14 20:57:07.888 A  App[11768:9d0a] (AppSSO) canPerformAuthorizationWithURL
+2026-12-14 20:57:07.889 A  App[11768:9d0a] (AppSSOCore) canPerformAuthorizationWithURL
+2026-12-14 20:57:07.890 A  App[11768:9d0a] (AppSSOCore) canPerformAuthorizationWithURL
+2026-12-14 20:57:07.890 A  App[11768:9d0a] (AppSSOCore) canPerformAuthorizationWithURL
+2026-12-14 20:57:07.891 Df App[11768:9d0a] [com.apple.authkit:siwa] Should process URL called
+2026-12-14 20:57:07.892 Df App[11768:9d0a] [com.apple.authkit:siwa] Fetching native takeover URLs
+2026-12-14 20:57:07.898 Df App[11768:9d0a] [com.apple.authkit:siwa] Native takeover URLs fetched
+2026-12-14 20:57:07.898 Df App[11768:9d0a] [com.apple.authkit:siwa] URL shouldn't be processed
+2026-12-14 20:57:07.898 Df App[11768:9d0a] [com.apple.WebKit:AppSSO] 0x10b000c50 - SOAuthorizationCoordinator::tryAuthorize: The requested URL is not registered for AppSSO handling. No further action needed.
+2026-12-14 20:57:07.899 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::didNavigateWithNavigationDataShared:
+2026-12-14 20:57:07.899 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::didSameDocumentNavigationForFrameViaJS: frameID=14, isMainFrame=1, type=3
+2026-12-14 20:57:07.899 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::didSameDocumentNavigationForFrame: frameID=14, isMainFrame=1, type=0
+2026-12-14 20:57:07.899 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::decidePolicyForNavigationAction: frameID=14, isMainFrame=1, navigationID=33
+2026-12-14 20:57:07.899 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::decidePolicyForNavigationAction: listener called: frameID=14, isMainFrame=1, navigationID=33, policyAction=2, safeBrowsingWarning=0, isAppBoundDomain=0, wasNavigationIntercepted=0
+2026-12-14 20:57:07.900 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::receivedNavigationActionPolicyDecision: frameID=14, isMainFrame=1, navigationID=33, policyAction=2
+2026-12-14 20:57:07.901 Df App[11768:9d0a] [com.apple.WebKit:AppSSO] 0x10b000c50 - SOAuthorizationCoordinator::tryAuthorize
+2026-12-14 20:57:07.901 A  App[11768:9d0a] (AppSSO) canPerformAuthorizationWithURL
+2026-12-14 20:57:07.902 A  App[11768:9d0a] (AppSSOCore) canPerformAuthorizationWithURL
+2026-12-14 20:57:07.903 A  App[11768:9d0a] (AppSSOCore) canPerformAuthorizationWithURL
+2026-12-14 20:57:07.904 A  App[11768:9d0a] (AppSSOCore) canPerformAuthorizationWithURL
+2026-12-14 20:57:07.906 Df App[11768:9d0a] [com.apple.authkit:siwa] Should process URL called
+2026-12-14 20:57:07.906 Df App[11768:9d0a] [com.apple.authkit:siwa] Fetching native takeover URLs
+2026-12-14 20:57:07.909 Df App[11768:9d0a] [com.apple.authkit:siwa] Native takeover URLs fetched
+2026-12-14 20:57:07.909 Df App[11768:9d0a] [com.apple.authkit:siwa] URL shouldn't be processed
+2026-12-14 20:57:07.910 Df App[11768:9d0a] [com.apple.WebKit:AppSSO] 0x10b000c50 - SOAuthorizationCoordinator::tryAuthorize: The requested URL is not registered for AppSSO handling. No further action needed.
+2026-12-14 20:57:07.911 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::didNavigateWithNavigationDataShared:
+2026-12-14 20:57:07.911 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::didSameDocumentNavigationForFrameViaJS: frameID=14, isMainFrame=1, type=3
+2026-12-14 20:57:07.912 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::didSameDocumentNavigationForFrame: frameID=14, isMainFrame=1, type=0
+2026-12-14 20:57:07.913 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::decidePolicyForNavigationAction: listener called: frameID=14, isMainFrame=1, navigationID=33, policyAction=0, safeBrowsingWarning=0, isAppBoundDomain=0, wasNavigationIntercepted=0
+2026-12-14 20:57:07.913 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::receivedNavigationActionPolicyDecision: frameID=14, isMainFrame=1, navigationID=33, policyAction=0
+2026-12-14 20:57:07.914 Df App[11768:9d0a] [com.apple.WebKit:ProcessSwapping] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::decidePolicyForNavigationAction: keep using process 11782 for navigation, reason=Navigation within the same non-HTTP(s) protocol
+2026-12-14 20:57:07.914 Df App[11768:9d0a] [com.apple.WebKit:Process] 0x10b001820 - [PID=11782] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=1, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=0)
+2026-12-14 20:57:09.857 E  App[11768:9df9] [com.apple.coreaudio:AMCP]  75527          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-14 20:57:16.203 E  App[11768:9df9] [com.apple.coreaudio:AMCP]  75527          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-14 20:57:17.728 E  App[11768:9df9] [com.apple.coreaudio:AMCP]  75527          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-14 20:57:22.892 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::decidePolicyForNavigationAction: frameID=14, isMainFrame=1, navigationID=33
+2026-12-14 20:57:22.893 Df App[11768:9d0a] [com.apple.WebKit:AppSSO] 0x10b000c50 - SOAuthorizationCoordinator::tryAuthorize
+2026-12-14 20:57:22.893 A  App[11768:9d0a] (AppSSO) canPerformAuthorizationWithURL
+2026-12-14 20:57:22.893 A  App[11768:9d0a] (AppSSOCore) canPerformAuthorizationWithURL
+2026-12-14 20:57:22.894 A  App[11768:9d0a] (AppSSOCore) canPerformAuthorizationWithURL
+2026-12-14 20:57:22.895 A  App[11768:9d0a] (AppSSOCore) canPerformAuthorizationWithURL
+2026-12-14 20:57:22.896 Df App[11768:9d0a] [com.apple.authkit:siwa] Should process URL called
+2026-12-14 20:57:22.896 Df App[11768:9d0a] [com.apple.authkit:siwa] Fetching native takeover URLs
+2026-12-14 20:57:22.901 Df App[11768:9d0a] [com.apple.authkit:siwa] Native takeover URLs fetched
+2026-12-14 20:57:22.902 Df App[11768:9d0a] [com.apple.authkit:siwa] URL shouldn't be processed
+2026-12-14 20:57:22.902 Df App[11768:9d0a] [com.apple.WebKit:AppSSO] 0x10b000c50 - SOAuthorizationCoordinator::tryAuthorize: The requested URL is not registered for AppSSO handling. No further action needed.
+2026-12-14 20:57:22.903 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::didNavigateWithNavigationDataShared:
+2026-12-14 20:57:22.904 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::didSameDocumentNavigationForFrameViaJS: frameID=14, isMainFrame=1, type=3
+2026-12-14 20:57:22.904 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::decidePolicyForNavigationAction: listener called: frameID=14, isMainFrame=1, navigationID=33, policyAction=0, safeBrowsingWarning=0, isAppBoundDomain=0, wasNavigationIntercepted=0
+2026-12-14 20:57:22.905 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::receivedNavigationActionPolicyDecision: frameID=14, isMainFrame=1, navigationID=33, policyAction=0
+2026-12-14 20:57:22.906 Df App[11768:9d0a] [com.apple.WebKit:ProcessSwapping] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::decidePolicyForNavigationAction: keep using process 11782 for navigation, reason=Navigation within the same non-HTTP(s) protocol
+2026-12-14 20:57:22.907 Df App[11768:9d0a] [com.apple.WebKit:Process] 0x10b001820 - [PID=11782] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=1, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=0)
+2026-12-14 20:57:22.908 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::didSameDocumentNavigationForFrame: frameID=14, isMainFrame=1, type=0
+2026-12-14 20:57:30.497 E  App[11768:9df9] [com.apple.coreaudio:AMCP]  75527          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-14 20:57:37.894 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::decidePolicyForNavigationAction: frameID=14, isMainFrame=1, navigationID=33
+2026-12-14 20:57:37.895 Df App[11768:9d0a] [com.apple.WebKit:AppSSO] 0x10b000c50 - SOAuthorizationCoordinator::tryAuthorize
+2026-12-14 20:57:37.895 A  App[11768:9d0a] (AppSSO) canPerformAuthorizationWithURL
+2026-12-14 20:57:37.895 A  App[11768:9d0a] (AppSSOCore) canPerformAuthorizationWithURL
+2026-12-14 20:57:37.896 A  App[11768:9d0a] (AppSSOCore) canPerformAuthorizationWithURL
+2026-12-14 20:57:37.897 A  App[11768:9d0a] (AppSSOCore) canPerformAuthorizationWithURL
+2026-12-14 20:57:37.897 Df App[11768:9d0a] [com.apple.authkit:siwa] Should process URL called
+2026-12-14 20:57:37.897 Df App[11768:9d0a] [com.apple.authkit:siwa] Fetching native takeover URLs
+2026-12-14 20:57:37.900 Df App[11768:9d0a] [com.apple.authkit:siwa] Native takeover URLs fetched
+2026-12-14 20:57:37.900 Df App[11768:9d0a] [com.apple.authkit:siwa] URL shouldn't be processed
+2026-12-14 20:57:37.901 Df App[11768:9d0a] [com.apple.WebKit:AppSSO] 0x10b000c50 - SOAuthorizationCoordinator::tryAuthorize: The requested URL is not registered for AppSSO handling. No further action needed.
+2026-12-14 20:57:37.901 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::didNavigateWithNavigationDataShared:
+2026-12-14 20:57:37.901 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::didSameDocumentNavigationForFrameViaJS: frameID=14, isMainFrame=1, type=3
+2026-12-14 20:57:37.901 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::decidePolicyForNavigationAction: listener called: frameID=14, isMainFrame=1, navigationID=33, policyAction=0, safeBrowsingWarning=0, isAppBoundDomain=0, wasNavigationIntercepted=0
+2026-12-14 20:57:37.901 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::receivedNavigationActionPolicyDecision: frameID=14, isMainFrame=1, navigationID=33, policyAction=0
+2026-12-14 20:57:37.901 Df App[11768:9d0a] [com.apple.WebKit:ProcessSwapping] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::decidePolicyForNavigationAction: keep using process 11782 for navigation, reason=Navigation within the same non-HTTP(s) protocol
+2026-12-14 20:57:37.902 Df App[11768:9d0a] [com.apple.WebKit:Process] 0x10b001820 - [PID=11782] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=1, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=0)
+2026-12-14 20:57:37.902 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::didSameDocumentNavigationForFrame: frameID=14, isMainFrame=1, type=0
+2026-12-14 20:57:43.596 E  App[11768:9df9] [com.apple.coreaudio:AMCP]  75527          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-14 20:57:43.680 E  App[11768:9df9] [com.apple.coreaudio:AMCP]  75527          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-14 20:57:43.712 E  App[11768:9df9] [com.apple.coreaudio:AMCP]  75527          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-14 20:57:46.396 E  App[11768:9df9] [com.apple.coreaudio:AMCP]  75527          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-14 20:57:52.900 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::decidePolicyForNavigationAction: frameID=14, isMainFrame=1, navigationID=33
+2026-12-14 20:57:52.901 Df App[11768:9d0a] [com.apple.WebKit:AppSSO] 0x10b000c50 - SOAuthorizationCoordinator::tryAuthorize
+2026-12-14 20:57:52.901 A  App[11768:9d0a] (AppSSO) canPerformAuthorizationWithURL
+2026-12-14 20:57:52.901 A  App[11768:9d0a] (AppSSOCore) canPerformAuthorizationWithURL
+2026-12-14 20:57:52.902 A  App[11768:9d0a] (AppSSOCore) canPerformAuthorizationWithURL
+2026-12-14 20:57:52.903 A  App[11768:9d0a] (AppSSOCore) canPerformAuthorizationWithURL
+2026-12-14 20:57:52.904 Df App[11768:9d0a] [com.apple.authkit:siwa] Should process URL called
+2026-12-14 20:57:52.904 Df App[11768:9d0a] [com.apple.authkit:siwa] Fetching native takeover URLs
+2026-12-14 20:57:52.906 Df App[11768:9d0a] [com.apple.authkit:siwa] Native takeover URLs fetched
+2026-12-14 20:57:52.906 Df App[11768:9d0a] [com.apple.authkit:siwa] URL shouldn't be processed
+2026-12-14 20:57:52.907 Df App[11768:9d0a] [com.apple.WebKit:AppSSO] 0x10b000c50 - SOAuthorizationCoordinator::tryAuthorize: The requested URL is not registered for AppSSO handling. No further action needed.
+2026-12-14 20:57:52.908 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::didNavigateWithNavigationDataShared:
+2026-12-14 20:57:52.908 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::didSameDocumentNavigationForFrameViaJS: frameID=14, isMainFrame=1, type=3
+2026-12-14 20:57:52.909 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::decidePolicyForNavigationAction: listener called: frameID=14, isMainFrame=1, navigationID=33, policyAction=0, safeBrowsingWarning=0, isAppBoundDomain=0, wasNavigationIntercepted=0
+2026-12-14 20:57:52.909 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::receivedNavigationActionPolicyDecision: frameID=14, isMainFrame=1, navigationID=33, policyAction=0
+2026-12-14 20:57:52.909 Df App[11768:9d0a] [com.apple.WebKit:ProcessSwapping] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::decidePolicyForNavigationAction: keep using process 11782 for navigation, reason=Navigation within the same non-HTTP(s) protocol
+2026-12-14 20:57:52.910 Df App[11768:9d0a] [com.apple.WebKit:Process] 0x10b001820 - [PID=11782] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=1, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=0)
+2026-12-14 20:57:52.910 Df App[11768:9d0a] [com.apple.WebKit:Loading] 0x10581b420 - [pageProxyID=10, webPageID=11, PID=11782] WebPageProxy::didSameDocumentNavigationForFrame: frameID=14, isMainFrame=1, type=0
+2026-12-14 20:58:01.514 E  App[11768:9df9] [com.apple.coreaudio:AMCP]  75527          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-14 20:58:04.738 A  App[11768:b592] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-14 20:58:04.742 A  App[11768:b592] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-14 20:58:04.781 A  App[11768:b592] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-14 20:58:04.910 A  App[11768:b592] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-14 20:58:04.987 A  App[11768:b592] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-14 20:58:21.684 Df App[11768:b878] [com.apple.Safari.SafeBrowsing:Database] Service did finish database update with protection type 1 and provider 1
+2026-12-14 20:58:21.684 Df App[11768:b878] [com.apple.Safari.SafeBrowsing:Database] Service did finish database update with protection type 1 and provider 1
+2026-12-14 20:58:42.182 E  App[11768:9df9] [com.apple.coreaudio:AMCP]  75527          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-14 20:58:52.531 E  App[11768:9df9] [com.apple.coreaudio:AMCP]  75527          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-14 20:58:52.987 E  App[11768:9df9] [com.apple.coreaudio:AMCP]  75527          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-14 20:59:29.164 E  App[11768:9df9] [com.apple.coreaudio:AMCP]  75527          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-14 20:59:51.970 E  App[11768:9df9] [com.apple.coreaudio:AMCP]  75527          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-14 20:59:54.901 E  App[11768:9df9] [com.apple.coreaudio:AMCP]  75527          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-14 20:59:55.533 E  App[11768:9df9] [com.apple.coreaudio:AMCP]  75527          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
