@@ -1,5 +1,5 @@
 # "Let us plan it for you" form: no package prices, the client's full intake (event, times, venue, services, budgets, vision,
-# planning stage, contact details), the $50 deposit explained and agreed to, and every field sent to the server. Phone and desktop.
+# planning stage, contact details), the $100 deposit explained and agreed to, and every field sent to the server. Phone and desktop.
 # Run: python3 tests/plan_request.py <folder>
 from playwright.sync_api import sync_playwright
 import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import _open  # noqa
@@ -23,7 +23,7 @@ with sync_playwright() as p:
         check(n, not any(x in t for x in ['$1,900','$2,500','$500','Atelier','Haute Couture','Soir','Holiday special','50% to start']), 'no package prices on the page')
         check(n, 'Budget for each service' not in t, 'no budget-per-service box')
         check(n, 'Best way to reach you' not in t and 'Email me' not in t and pg.query_selector('#prContact') is None, 'no contact-method buttons')
-        check(n, '$50 deposit' in t and 'vendor research, availability checks and quotes' in t and 'fully refunded' in t, 'the $50 deposit and what it covers are explained')
+        check(n, '$100 deposit' in t and 'vendor research, availability checks and quotes' in t, 'the $100 deposit and what it covers are explained')
         for lab in ['Type of event','Event date','Start time','End time','City','Venue, if selected','Number of guests','Maximum overall budget','Services needed','Preferred theme and colors','Inspiration photos','Any specific requirements','Where are you in planning?','Name','Phone','Email','text or call you within 24 hours']:
             check(n, lab in t, 'asks: '+lab)
         pg.screenshot(path=f'{OUT}/plan_request_{n}.png', full_page=True)
@@ -40,7 +40,7 @@ with sync_playwright() as p:
         check(n, all(s.get(k)==v for k,v in want.items()), 'every answer is sent: '+str({k:s.get(k) for k in want if s.get(k)!=want[k]}))
         pg.goto(U+'#/admin/requests'); pg.wait_for_selector('#prCode'); pg.fill('#prCode','x'); pg.click('#prLogin button'); pg.wait_for_selector('#prList .panel', timeout=8000)
         at=pg.inner_text('#prList')
-        check(n, all(x in at for x in ['7:00 PM to 11:00 PM','Venue: The Grand Hall','Ready to book','Lavender and silver','pinterest.com','Valet parking','$50 deposit','Decor and styling']), 'admin page shows the new answers')
+        check(n, all(x in at for x in ['7:00 PM to 11:00 PM','Venue: The Grand Hall','Ready to book','Lavender and silver','pinterest.com','Valet parking','$100 deposit','Decor and styling']), 'admin page shows the new answers')
         pg.screenshot(path=f'{OUT}/plan_request_admin_{n}.png', full_page=True)
         check(n, pg.evaluate('document.documentElement.scrollWidth')<=w, 'no sideways scroll')
         check(n, not e, 'no page errors '+str(e[:2])); ctx.close()

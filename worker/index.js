@@ -603,8 +603,8 @@ async function planReqNew(env, b) {
   await env.EC_KV.put('preq:' + id, JSON.stringify(rec), { expirationTtl: 60 * 60 * 24 * 366 });
   return { ok: true, id };
 }
-/* The $50 planning deposit, paid by card after the request is sent. It goes toward the package; refunds are done in Stripe. */
-const PR_DEPOSIT_CENTS = 5000;
+/* The $100 planning deposit, paid by card after the request is sent. It goes toward the package. */
+const PR_DEPOSIT_CENTS = 10000;
 async function planReqPay(env, b, url, json) {
   const id = String(b.id || ''); if (!/^[a-f0-9]{20}$/.test(id)) return json({ error: 'That request wasn’t found.' }, 404);
   const r = await env.EC_KV.get('preq:' + id, 'json'); if (!r) return json({ error: 'That request wasn’t found.' }, 404);
@@ -614,7 +614,7 @@ async function planReqPay(env, b, url, json) {
   f.set('mode', 'payment'); f.set('client_reference_id', id);
   f.set('line_items[0][quantity]', '1'); f.set('line_items[0][price_data][currency]', 'usd'); f.set('line_items[0][price_data][unit_amount]', String(PR_DEPOSIT_CENTS));
   f.set('line_items[0][price_data][product_data][name]', 'Event planning deposit');
-  f.set('line_items[0][price_data][product_data][description]', 'Starts vendor sourcing for your ' + (r.type || 'event') + '. Goes toward your package, and fully refunded if we can’t find options within your budget.');
+  f.set('line_items[0][price_data][product_data][description]', 'Starts vendor sourcing for your ' + (r.type || 'event') + '. Goes toward your package.');
   if (r.email) f.set('customer_email', r.email);
   f.set('metadata[kind]', 'deposit'); f.set('metadata[ref]', id); f.set('metadata[name]', String(r.name || '').slice(0, 80)); f.set('metadata[event]', String(r.type || '').slice(0, 60));
   f.set('payment_intent_data[metadata][kind]', 'deposit'); f.set('payment_intent_data[metadata][ref]', id);

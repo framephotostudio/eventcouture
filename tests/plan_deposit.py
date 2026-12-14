@@ -1,4 +1,4 @@
-# The $50 planning deposit: after the plan request is sent, a "Pay $50 deposit" button opens Stripe checkout (live Stripe on the website only).
+# The $100 planning deposit: after the plan request is sent, a "Pay $100 deposit" button opens Stripe checkout (live Stripe on the website only).
 import json, os
 from playwright.sync_api import sync_playwright
 U='http://localhost:8765/'; OUT=os.environ.get('OUT','/tmp'); F=[]; PAY=[]
@@ -18,9 +18,9 @@ with sync_playwright() as p:
         PAY.clear(); ctx=b.new_context(viewport={'width':w,'height':h}); pg=ctx.new_page(); e=[]; pg.on('pageerror',lambda x:e.append(str(x)))
         pg.route('**/js/config.js*', cfg_on); pg.route('http://api.test/**', api)
         pg.goto(U+'#/plan-for-me'); pg.wait_for_selector('#prForm'); pg.wait_for_timeout(300)
-        check(n, 'pay the $50 deposit by card right after' in pg.inner_text('main') and 'No payment now' not in pg.inner_text('main'), 'intro says the deposit can be paid by card after sending')
+        check(n, 'pay the $100 deposit by card right after' in pg.inner_text('main') and 'No payment now' not in pg.inner_text('main'), 'intro says the deposit can be paid by card after sending')
         fill(pg); t=pg.inner_text('.pr-done')
-        check(n, pg.is_visible('#prPay') and 'fully refunded' in t and 'Stripe' in t, 'thank-you shows the Pay $50 deposit button')
+        check(n, pg.is_visible('#prPay') and 'Stripe' in t, 'thank-you shows the Pay $100 deposit button')
         pg.screenshot(path=f'{OUT}/deposit_thanks_{n}.png', full_page=True)
         pg.click('#prPay'); pg.wait_for_selector('text=Deposit received', timeout=8000)
         check(n, PAY and PAY[0].get('id')=='b'*20, 'checkout asked for this request')
