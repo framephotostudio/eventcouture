@@ -537,7 +537,7 @@
       '<li><h3>Share your inspiration</h3><p class="muted">Several photos, Pinterest or TikTok links, a few words, or just say it out loud.</p></li>' +
       '<li><h3>Pick a look</h3><p class="muted">Three creative directions. Then see the one you choose at three spending levels, or one made for your budget.</p></li>' +
       '<li><h3>See every cost</h3><p class="muted">Venue, food, decor, music, photos and the fees people forget, sized to your city and guest count.</p></li>' +
-      '<li><h3>Plan it together</h3><p class="muted">Co-hosts, voting, RSVPs, a registry and cost splitting, without anyone downloading an app.</p></li></ol></section>';
+      '<li><h3>Plan it together</h3><p class="muted">Co-hosts, voting, RSVPs, a registry and cost splitting, ' + (CFG.app ? 'without your guests downloading anything.' : 'without anyone downloading an app.') + '</p></li></ol></section>';
   function home() {
     var demoEv = { type: 'wedding', guests: 150, city: 'Houston, TX' };
     var demo = E.budget(demoEv, 'S');
