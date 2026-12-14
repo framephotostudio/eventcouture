@@ -16,7 +16,7 @@ module.exports = function compare(ctx) {
     invites: [2, 'Formal invitations, RSVPs, guest list and seating chart'],
     registry: [1, 'Gift wish list and cash gifts through your own Venmo, Cash App or PayPal; no store-linked registry'],
     privacy: [2, 'Vendors only hear from you when you choose to message them'],
-    app: [1, 'Website now; iPhone and Android app coming soon'],
+    app: [1, 'Works in any phone or computer browser; add it to your home screen'],
     price: [2, 'Free to plan; a one-time Event Pass to keep and share a plan (free for a limited time)']
   };
   const ROWS = [['photo', 'Plan from an inspiration photo'], ['budget', 'Budget for your city'], ['events', 'Kinds of events'], ['culture', 'Cultural weddings'], ['vendors', 'Vendors'], ['invites', 'Invitations and RSVPs'], ['registry', 'Registry and gifts'], ['privacy', 'Your contact details'], ['app', 'Phone app'], ['price', 'Price']];

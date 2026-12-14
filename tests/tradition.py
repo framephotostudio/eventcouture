@@ -10,7 +10,7 @@ with sync_playwright() as p:
         ctx=b.new_context(viewport={'width':w,'height':h}, is_mobile=m, has_touch=m); pg=ctx.new_page(); e=[]; pg.on('pageerror',lambda x:e.append(str(x)))
         pg.goto(U+'#/'); pg.wait_for_selector('.hero')
         bar=pg.query_selector('.app-soon-bar'); hero=pg.query_selector('.hero')
-        check(n, bar is not None and bar.bounding_box()['y'] > hero.bounding_box()['y'], 'app coming soon bar is at the bottom, below the hero')
+        check(n, bar is not None and bar.bounding_box()['y'] > hero.bounding_box()['y'], 'home screen bar is at the bottom, below the hero')
         pg.screenshot(path=f'{OUT}/top_{n}.png')
         pg.goto(U+'#/new/1'); pg.fill('#text','Ivory and gold wedding with white roses'); pg.click('#next'); pg.wait_for_selector('#type')
         pg.select_option('#type','wedding'); pg.select_option('#city','Houston, TX'); pg.fill('#guests','150'); pg.click('#setting [data-v=indoor]'); pg.click('#next')
