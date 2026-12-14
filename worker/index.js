@@ -945,7 +945,7 @@ async function ticketCheckout(env, b, url, json) {
   f.set('line_items[0][price_data][product_data][description]', e.when);
   f.set('phone_number_collection[enabled]', 'true');
   f.set('custom_fields[0][key]', 'guestnames'); f.set('custom_fields[0][type]', 'text'); f.set('custom_fields[0][optional]', 'true');
-  f.set('custom_fields[0][label][type]', 'custom'); f.set('custom_fields[0][label][custom]', 'Names of everyone attending');
+  f.set('custom_fields[0][label][type]', 'custom'); f.set('custom_fields[0][label][custom]', 'Guest names for check-in (only the host sees)');
   f.set('metadata[kind]', 'ticket'); f.set('metadata[ref]', ref); f.set('metadata[event]', String(b.event)); f.set('metadata[tier]', t.name + (early ? ' early bird' : '')); f.set('metadata[qty]', String(qty));
   f.set('payment_intent_data[metadata][kind]', 'ticket'); f.set('payment_intent_data[metadata][ref]', ref);
   f.set('payment_intent_data[description]', (e.name + ' · ' + qty + ' × ' + t.name + (early ? ' early bird' : '')).slice(0, 900));
