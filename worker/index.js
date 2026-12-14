@@ -614,7 +614,7 @@ async function planReqPay(env, b, url, json) {
   f.set('mode', 'payment'); f.set('client_reference_id', id);
   f.set('line_items[0][quantity]', '1'); f.set('line_items[0][price_data][currency]', 'usd'); f.set('line_items[0][price_data][unit_amount]', String(PR_DEPOSIT_CENTS));
   f.set('line_items[0][price_data][product_data][name]', 'Event planning deposit');
-  f.set('line_items[0][price_data][product_data][description]', 'Starts vendor sourcing for your ' + (r.type || 'event') + '. Goes toward your package.');
+  f.set('line_items[0][price_data][product_data][description]', 'Starts vendor sourcing for your ' + (r.type || 'event') + '. Goes toward your package. Non-refundable.');
   if (r.email) f.set('customer_email', r.email);
   f.set('metadata[kind]', 'deposit'); f.set('metadata[ref]', id); f.set('metadata[name]', String(r.name || '').slice(0, 80)); f.set('metadata[event]', String(r.type || '').slice(0, 60));
   f.set('payment_intent_data[metadata][kind]', 'deposit'); f.set('payment_intent_data[metadata][ref]', id);

@@ -4041,8 +4041,8 @@
       '<label class="field"><span>Phone</span><input class="input" id="prPhone" type="tel" maxlength="30" autocomplete="tel" inputmode="tel"></label>' +
       '<label class="field"><span>Email <span class="muted small">(optional)</span></span><input class="input" id="prEmail" type="email" maxlength="120" autocomplete="email" inputmode="email"></label>' +
       '</div><p class="small muted" style="margin:0">We\u2019ll text or call you within 24 hours.</p></div>' +
-      '<div class="panel stack pr-deposit"><h3>How it works</h3><ol class="pr-steps"><li><b>Free consultation.</b> We review your request and tell you what’s realistic for your budget.</li><li><b>$100 deposit to start.</b> It covers the vendor research, availability checks and quotes we gather for your event. It goes toward your package when you book.</li><li><b>Your custom package.</b> One clear price that includes our services, with no extra planning fees. Vendor costs are paid directly to your vendors.</li></ol></div>' +
-      '<label class="check small"><input type="checkbox" id="prOk"><span>I understand a $100 deposit, applied to my package, is needed before vendor sourcing begins</span></label>' +
+      '<div class="panel stack pr-deposit"><h3>How it works</h3><ol class="pr-steps"><li><b>Free consultation.</b> We review your request and tell you what’s realistic for your budget.</li><li><b>$100 non-refundable deposit to start.</b> It covers the vendor research, availability checks and quotes we gather for your event. It goes toward your package when you book.</li><li><b>Your custom package.</b> One clear price that includes our services, with no extra planning fees. Vendor costs are paid directly to your vendors.</li></ol></div>' +
+      '<label class="check small"><input type="checkbox" id="prOk"><span>I understand a $100 non-refundable deposit, applied to my package, is needed before vendor sourcing begins</span></label>' +
       '<div><button class="btn gold block-phone" type="submit" id="prSend">Send my request</button></div>' +
       '<p class="small muted">We use your details only to contact you about planning your event (<a href="#/privacy">Privacy</a>). Prefer to talk now? Text <a href="sms:+17135343603">713-534-3603</a> or message <a href="https://instagram.com/always_luxe" target="_blank" rel="noopener">@always_luxe</a> on Instagram.</p>' +
       '</form></div>', { noRibbon: true });
@@ -4057,7 +4057,7 @@
       if (!phone) { $('#prPhone').focus(); return toast('Add your phone number so we can text or call you'); }
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $('#prEmail').focus(); return toast('Check your email address'); }
       if (phone.replace(/\D/g, '').length < 7) { $('#prPhone').focus(); return toast('Check your phone number'); }
-      if (!$('#prOk').checked) { $('#prOk').focus(); return toast('Tick the box about the $100 deposit to send your request'); }
+      if (!$('#prOk').checked) { $('#prOk').focus(); return toast('Tick the box about the $100 non-refundable deposit to send your request'); }
       var help = $$('#prServices [aria-pressed="true"]').map(function (b) { return b.dataset.svc; }), stage = ($('#prStage [aria-pressed="true"]') || {}).dataset;
       if (!CFG.apiUrl) return toast('Requests aren’t connected yet. Text 713-534-3603 and we’ll get back to you.');
       btn.disabled = true; btn.textContent = 'Sending…';
@@ -4067,7 +4067,7 @@
           T('planner_request', { event_type: v('prType') || 'none', services: help.length });
           var dep = depCard() && j && /^[a-f0-9]{20}$/.test(j.id || '');
           $('main').innerHTML = '<div class="wizard stack-lg"><div class="panel stack pr-done"><h2>Thank you, ' + esc(name.split(' ')[0]) + '!</h2><p>We got your request and will text or call you within 24 hours about planning your event.</p>' +
-            (dep ? '<div class="panel stack pr-pay"><h3>Ready to start? Pay your $100 deposit</h3><p class="small">It starts vendor sourcing right away. It goes toward your package.</p><div class="row"><button class="btn gold" id="prPay">Pay $100 deposit</button></div><p class="muted small">Secure card checkout by Stripe. Apple Pay and Google Pay work where your device has them. You can also wait until we’ve talked.</p></div>'
+            (dep ? '<div class="panel stack pr-pay"><h3>Ready to start? Pay your $100 deposit</h3><p class="small">It starts vendor sourcing right away and goes toward your package. The deposit is non-refundable.</p><div class="row"><button class="btn gold" id="prPay">Pay $100 deposit</button></div><p class="muted small">Secure card checkout by Stripe. Apple Pay and Google Pay work where your device has them. You can also wait until we’ve talked.</p></div>'
               : '<p class="muted small">In the meantime, you can start your free plan to see looks, prices and vendors for your city.</p><div><a class="btn primary" href="#/new">See my free plan</a></div>') + '</div></div>'; window.scrollTo(0, 0);
           var pb = $('#prPay'); if (pb) pb.addEventListener('click', function () {
             pb.disabled = true; pb.textContent = 'Opening checkout…'; T('deposit_checkout', { value: 100, currency: 'USD' });

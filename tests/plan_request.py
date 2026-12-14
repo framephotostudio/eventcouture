@@ -23,7 +23,7 @@ with sync_playwright() as p:
         check(n, not any(x in t for x in ['$1,900','$2,500','$500','Atelier','Haute Couture','Soir','Holiday special','50% to start']), 'no package prices on the page')
         check(n, 'Budget for each service' not in t, 'no budget-per-service box')
         check(n, 'Best way to reach you' not in t and 'Email me' not in t and pg.query_selector('#prContact') is None, 'no contact-method buttons')
-        check(n, '$100 deposit' in t and 'vendor research, availability checks and quotes' in t, 'the $100 deposit and what it covers are explained')
+        check(n, '$100 non-refundable deposit' in t and 'vendor research, availability checks and quotes' in t, 'the $100 deposit and what it covers are explained')
         for lab in ['Type of event','Event date','Start time','End time','City','Venue, if selected','Number of guests','Maximum overall budget','Services needed','Preferred theme and colors','Inspiration photos','Any specific requirements','Where are you in planning?','Name','Phone','Email','text or call you within 24 hours']:
             check(n, lab in t, 'asks: '+lab)
         pg.screenshot(path=f'{OUT}/plan_request_{n}.png', full_page=True)
