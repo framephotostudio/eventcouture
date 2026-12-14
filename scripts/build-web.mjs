@@ -14,16 +14,25 @@ cfg += "\nwindow.EC_CONFIG.siteUrl = 'https://eventcouture.app/';\nwindow.EC_CON
   "window.EC_CONFIG.preview = true;\nwindow.EC_CONFIG.launchFree = true;\nwindow.EC_CONFIG.turnstile = '';\nwindow.EC_CONFIG.concierge = { links: {}, call: '', founding: false, stripe: false };\n";
 fs.writeFileSync(path.join(OUT, 'js/config.js'), cfg);
 let html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
-// fonts are bundled into the app so it looks right offline
-const fontCss = 'https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=Jost:wght@400;500&display=swap';
-try {
-  const css = await (await fetch(fontCss, { headers: { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1' } })).text();
-  let local = css, n = 0; fs.mkdirSync(path.join(OUT, 'fonts'), { recursive: true });
-  for (const u of [...new Set(css.match(/https:\/\/fonts\.gstatic\.com[^)]+/g) || [])]) { const f = 'f' + (n++) + '.woff2'; fs.writeFileSync(path.join(OUT, 'fonts', f), Buffer.from(await (await fetch(u)).arrayBuffer())); local = local.split(u).join('./' + f); }
-  fs.writeFileSync(path.join(OUT, 'fonts/fonts.css'), local);
-  html = html.replace(/<link rel="preconnect"[^>]*>\s*/g, '').replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^"]*">/g, (m, i, all) => all.search(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com/) === i ? '<link rel="stylesheet" href="fonts/fonts.css">' : '');
-  console.log('fonts bundled:', n);
-} catch (e) { console.warn('fonts not bundled (system fonts used):', e.message); }
+// fonts are bundled into the app so it looks right offline: every Google Fonts stylesheet the site links to
+{
+  const links = [...new Set((html.match(/https:\/\/fonts\.googleapis\.com\/css2\?[^"']+/g) || []).map(u => u.replace(/&amp;/g, '&')))];
+  const ua = { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1' };
+  try {
+    fs.mkdirSync(path.join(OUT, 'fonts'), { recursive: true }); let all = '', n = 0;
+    for (const link of links) {
+      let css = await (await fetch(link.replace(/display=optional/, 'display=swap'), { headers: ua })).text();
+      if (!/@font-face/.test(css)) throw new Error('no fonts in ' + link);
+      for (const u of [...new Set(css.match(/https:\/\/fonts\.gstatic\.com[^)]+/g) || [])]) { const f = 'f' + (n++) + '.woff2'; fs.writeFileSync(path.join(OUT, 'fonts', f), Buffer.from(await (await fetch(u)).arrayBuffer())); css = css.split(u).join('./' + f); }
+      all += css + '\n';
+    }
+    fs.writeFileSync(path.join(OUT, 'fonts/fonts.css'), all);
+    let first = true;
+    html = html.replace(/<link rel="preconnect"[^>]*>\s*/g, '').replace(/<link rel="preload"[^>]*fonts\.googleapis[^>]*>\s*/g, '')
+      .replace(/<link[^>]*href="https:\/\/fonts\.googleapis\.com[^"]*"[^>]*>\s*/g, () => { if (first) { first = false; return '<link rel="stylesheet" href="fonts/fonts.css">'; } return ''; });
+    console.log('fonts bundled:', n, 'from', links.length, 'stylesheets');
+  } catch (e) { if (process.env.CI) throw e; console.warn('fonts not bundled (system fonts used):', e.message); }
+}
 // app layer: native share, links, haptics and the tab bar
 { const h = html.indexOf('<head>') + 6; html = html.slice(0, h) + '<script>window.__EC_APP=true</script><script src="app-early.js"></script>' + html.slice(h); }
 { const i = html.indexOf('</head>'); html = html.slice(0, i) + '<link rel="stylesheet" href="app.css">' + html.slice(i); }

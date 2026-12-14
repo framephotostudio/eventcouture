@@ -41,7 +41,7 @@ Plan any celebration from an inspiration photo: concepts, budget, venues, shoppi
 ## App Review notes (paste into App Store Connect > App Review Information > Notes)
 Event Couture plans a whole celebration from a description or inspiration photos: three looks, a budget sized to the city with local tax and service charges, three side-by-side packages of top-rated venues and vendors, cultural wedding traditions (Arabic, Indian, Pakistani, Persian, Mexican and more), invitations with guest RSVPs, a seating chart, checklist and day-of timeline.
 
-No sign-in is needed and there is nothing to buy.
+No sign-in is needed and there is nothing to buy in the app. "Let us plan it for you" (Help and Home) is only a request form for our real-world, person-to-person event planning service: we contact the host by text or phone, and any deposit for that human service is arranged outside the app (guideline 3.1.3(e), services consumed outside the app). No digital content or features are sold.
 
 To try it:
 1. Tap Plan. Type "black and gold 30th birthday for 40 guests in Houston" and tap Continue. Choose the type of event, the city, the guest count and where it is (for example Event venue or banquet hall), then tap Create my looks.
