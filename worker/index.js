@@ -84,6 +84,7 @@ export default {
       if (url.pathname === '/api/pass/checkout') { if (!env.EC_KV || !env.STRIPE_SECRET_KEY) return json({ error: 'Card payments are not switched on yet.' }, 503); return await passCheckout(env, body, url, json); }
       if (url.pathname === '/api/checkout') { if (!env.EC_KV || !env.STRIPE_SECRET_KEY) return json({ error: 'Card payments are not switched on yet.' }, 503); return await checkout(env, body, url, json); }
       if (url.pathname === '/api/planreq/new') { if (!env.EC_KV) return json({ error: 'Requests are not connected yet.' }, 503); const pr = await planReqNew(env, body); return pr.error ? json(pr, 400) : json(pr); }
+      if (url.pathname === '/api/planreq/pay') { if (!env.EC_KV || !env.STRIPE_SECRET_KEY) return json({ error: 'Card payments are not switched on yet.' }, 503); return await planReqPay(env, body, url, json); }
       if (url.pathname === '/api/planreq/set') { if (!adminOk(req, env)) return json({ error: 'Wrong code' }, 403); return await planReqSet(env, body, json); }
       if (url.pathname === '/api/concierge/new') { if (!env.EC_KV) return json({ error: 'Booking requests are not connected yet.' }, 503); const cr = await conciergeNew(env, body); return cr.error ? json(cr, 400) : json(cr); }
       const mk = url.pathname.match(/^\/api\/(vendor\/save|vendor\/report|req\/new|req\/list|req\/reply|req\/inbox|req\/delete)$/);
@@ -600,7 +601,30 @@ async function planReqNew(env, b) {
   if (rec.email && !EMAIL_RE.test(rec.email)) return { error: 'Check your email address.' };
   if (rec.phone && rec.phone.replace(/\D/g, '').length < 7) return { error: 'Check your phone number.' };
   await env.EC_KV.put('preq:' + id, JSON.stringify(rec), { expirationTtl: 60 * 60 * 24 * 366 });
-  return { ok: true };
+  return { ok: true, id };
+}
+/* The $50 planning deposit, paid by card after the request is sent. It goes toward the package; refunds are done in Stripe. */
+const PR_DEPOSIT_CENTS = 5000;
+async function planReqPay(env, b, url, json) {
+  const id = String(b.id || ''); if (!/^[a-f0-9]{20}$/.test(id)) return json({ error: 'That request wasn’t found.' }, 404);
+  const r = await env.EC_KV.get('preq:' + id, 'json'); if (!r) return json({ error: 'That request wasn’t found.' }, 404);
+  if (r.paid) return json({ error: 'Your deposit is already paid. Thank you!' }, 409);
+  if (!(await ensureWebhook(env, url.origin))) return json({ error: 'Card payments couldn’t be set up. Please try again in a minute.' }, 502);
+  const f = new URLSearchParams();
+  f.set('mode', 'payment'); f.set('client_reference_id', id);
+  f.set('line_items[0][quantity]', '1'); f.set('line_items[0][price_data][currency]', 'usd'); f.set('line_items[0][price_data][unit_amount]', String(PR_DEPOSIT_CENTS));
+  f.set('line_items[0][price_data][product_data][name]', 'Event planning deposit');
+  f.set('line_items[0][price_data][product_data][description]', 'Starts vendor sourcing for your ' + (r.type || 'event') + '. Goes toward your package, and fully refunded if we can’t find options within your budget.');
+  if (r.email) f.set('customer_email', r.email);
+  f.set('metadata[kind]', 'deposit'); f.set('metadata[ref]', id); f.set('metadata[name]', String(r.name || '').slice(0, 80)); f.set('metadata[event]', String(r.type || '').slice(0, 60));
+  f.set('payment_intent_data[metadata][kind]', 'deposit'); f.set('payment_intent_data[metadata][ref]', id);
+  f.set('payment_intent_data[description]', ('Planning deposit · ' + (r.name || '') + ' · ' + (r.type || 'event') + (r.date ? ' · ' + r.date : '')).slice(0, 900));
+  f.set('success_url', SITE + '#/deposit-paid'); f.set('cancel_url', SITE + '#/plan-for-me');
+  f.set('expires_at', String(Math.floor(Date.now() / 1000) + 3600));
+  const s = await fetch('https://api.stripe.com/v1/checkout/sessions', { method: 'POST', headers: { authorization: 'Bearer ' + env.STRIPE_SECRET_KEY, 'content-type': 'application/x-www-form-urlencoded', 'idempotency-key': 'dep-' + id + '-' + Math.floor(Date.now() / 3600000) }, body: f.toString() });
+  const j = await s.json().catch(() => ({}));
+  if (!s.ok || !j.url) return json({ error: 'Card payment couldn’t start. Please try again in a minute.' }, 502);
+  return json({ url: j.url });
 }
 async function planReqList(env, json) {
   const out = []; let cursor;
@@ -969,6 +993,12 @@ async function stripeWebhook(req, env, json) {
       await env.EC_KV.put('sevt:' + ev.id, '1', { expirationTtl: 60 * 60 * 24 * 30 });
       return json({ received: true });
     }
+    if (o.metadata && o.metadata.kind === 'deposit' && /^[a-f0-9]{20}$/.test(ref)) {
+      const pr = await env.EC_KV.get('preq:' + ref, 'json');
+      if (pr && !pr.paid) { pr.paid = o.amount_total === PR_DEPOSIT_CENTS; pr.paidAt = new Date().toISOString(); pr.amountPaid = o.amount_total; pr.paymentIntent = o.payment_intent || ''; if (!pr.paid) pr.paymentProblem = 'Amount ' + o.amount_total + ' did not match the deposit'; await env.EC_KV.put('preq:' + ref, JSON.stringify(pr), { expirationTtl: 60 * 60 * 24 * 366 }); }
+      await env.EC_KV.put('sevt:' + ev.id, '1', { expirationTtl: 60 * 60 * 24 * 30 });
+      return json({ received: true });
+    }
     if (o.metadata && o.metadata.kind === 'pass' && /^[a-f0-9]{24}$/.test(ref)) {
       const pr = await env.EC_KV.get('pass:' + ref, 'json');
       if (pr && !pr.paid) {
@@ -988,7 +1018,10 @@ async function stripeWebhook(req, env, json) {
       await env.EC_KV.put('cq:' + ref, JSON.stringify(rec), { expirationTtl: 60 * 60 * 24 * 366 });
     }
   }
-  if (ev.type === 'charge.refunded' && o.metadata && o.metadata.kind === 'pass' && /^[a-f0-9]{24}$/.test(o.metadata.ref || '')) {
+  if (ev.type === 'charge.refunded' && o.metadata && o.metadata.kind === 'deposit' && /^[a-f0-9]{20}$/.test(o.metadata.ref || '')) {
+    const pr = await env.EC_KV.get('preq:' + o.metadata.ref, 'json');
+    if (pr) { pr.refunded = true; pr.refundedAt = new Date().toISOString(); await env.EC_KV.put('preq:' + o.metadata.ref, JSON.stringify(pr), { expirationTtl: 60 * 60 * 24 * 366 }); }
+  } else if (ev.type === 'charge.refunded' && o.metadata && o.metadata.kind === 'pass' && /^[a-f0-9]{24}$/.test(o.metadata.ref || '')) {
     const pr = await env.EC_KV.get('pass:' + o.metadata.ref, 'json');
     if (pr) { pr.refunded = true; pr.refundedAt = new Date().toISOString(); await env.EC_KV.put('pass:' + o.metadata.ref, JSON.stringify(pr), { expirationTtl: 60 * 60 * 24 * 800 }); }
   } else if (ev.type === 'charge.refunded' && o.metadata && /^[a-f0-9]{24}$/.test(o.metadata.ref || '')) {

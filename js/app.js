@@ -339,6 +339,7 @@
       if (p[0] === 'admin' && p[1] === 'requests') return requestsAdminPage();
       if (p[0] === 'admin' && p[1] === 'free') return ownerFreePage();
       if (p[0] === 'plan-for-me') return planForMePage();
+      if (p[0] === 'deposit-paid' && !CFG.app) return depositPaidPage();
       if (p[0] === 'cq' && p[1]) return cqRequest(p[1]);
       if (p[0] === 'vendors' && p[1] === 'requests') { if (CFG.app) { location.replace('#/'); return; } return vendorRequests(); }
       if (p[0] === 'r' && /^[a-f0-9]{20}$/.test(p[1] || '')) return vendorReply(p[1]);
@@ -4006,10 +4007,16 @@
   /* "Let us plan it for you": a request for the founder's planning service; she's alerted by email (GitHub) and reads it at #/admin/requests */
   /* No package prices: every event is different, so she quotes each one. A $50 deposit, applied to the package, starts vendor sourcing. */
   var PR_SERVICES = ['Full planning', 'Venue', 'Decor and styling', 'Balloons and backdrop', 'Florals', 'Catering', 'Cake and desserts', 'DJ or music', 'Live band', 'Entertainment', 'Photography', 'Videography', 'Hair and makeup', 'Rentals', 'Invitations', 'Day-of coordination', 'Other'];
+  function depCard() { return !CFG.app && !!CFG.apiUrl && cqCfg().stripe === true; }   /* the $50 planning deposit by card: website only, live Stripe only */
+  function depositPaidPage() {
+    var once = true; try { once = !sessionStorage.getItem('ec_dep_t'); sessionStorage.setItem('ec_dep_t', '1'); } catch (e) {}
+    if (once) T('purchase', { value: 50, currency: 'USD', items: [{ item_name: 'Planning deposit' }] });
+    frame('<div class="wizard stack-lg"><div class="panel stack pr-done"><h2>Deposit received, thank you!</h2><p>Your $50 deposit is paid and we’re starting on your vendor options. Stripe emailed you a receipt, and we’ll text or call you within 24 hours.</p><p class="muted small">Questions? Text 713-534-3603.</p><div><a class="btn primary" href="#/">Back to home</a></div></div></div>');
+  }
   function planForMePage() {
     var last = Object.values(events()).filter(function (e) { return e && !e.sample; }).sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); })[0] || {};
     var fld = function (id, label, attrs, opt) { return '<label class="field"><span>' + label + (opt ? ' <span class="muted small">(optional)</span>' : '') + '</span><input class="input" id="' + id + '" ' + attrs + '></label>'; };
-    frame('<div class="wizard stack-lg pr-page"><div class="stack"><h2>Let us plan it for you</h2><p class="muted">Tell us about your event and we’ll get back to you within 24 hours with our recommendations and a custom quote. Every event is different, so every package is built around your vision, city and budget. No payment now.</p></div>' +
+    frame('<div class="wizard stack-lg pr-page"><div class="stack"><h2>Let us plan it for you</h2><p class="muted">Tell us about your event and we’ll get back to you within 24 hours with our recommendations and a custom quote. Every event is different, so every package is built around your vision, city and budget. ' + (depCard() ? 'Sending it is free. If you’re ready to start, you can pay the $50 deposit by card right after.' : 'No payment now.') + '</p></div>' +
       '<form id="prForm" class="stack-lg" novalidate>' +
       '<div class="panel stack"><h3>Your event</h3><div class="grid2">' +
       '<label class="field"><span>Type of event</span><select class="input" id="prType"><option value="">Choose one</option>' + D.EVENT_TYPES.map(function (t) { return '<option' + (last.type === t.id && !last.culture ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '<optgroup label="Cultural weddings">' + Object.keys(D.CULTURES).map(function (k) { return '<option' + (last.type === 'wedding' && last.culture === k ? ' selected' : '') + '>' + esc(D.CULTURES[k].name) + '</option>'; }).join('') + '</optgroup></select></label>' +
@@ -4056,9 +4063,18 @@
       btn.disabled = true; btn.textContent = 'Sending…';
       tsToken().then(function (ts) { return fetch(CFG.apiUrl + '/api/planreq/new', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ts: ts, depositOk: true, help: help, type: v('prType'), date: v('prDate'), start: v('prStart'), end: v('prEnd'), city: v('prCity'), venue: v('prVenue'), guests: +v('prGuests') || 0, budget: v('prBudget'), other: $('#prOtherBox').hidden ? '' : v('prOther'), theme: v('prTheme'), photos: v('prPhotos'), stage: stage ? stage.stage : '', name: name, phone: phone, email: email, notes: v('prNotes') }) }); })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Couldn’t send that. Try again, or text 713-534-3603.'); return j; }); })
-        .then(function () {
+        .then(function (j) {
           T('planner_request', { event_type: v('prType') || 'none', services: help.length });
-          $('main').innerHTML = '<div class="wizard stack-lg"><div class="panel stack pr-done"><h2>Thank you, ' + esc(name.split(' ')[0]) + '!</h2><p>We got your request and will text or call you within 24 hours about planning your event.</p><p class="muted small">In the meantime, you can start your free plan to see looks, prices and vendors for your city.</p><div><a class="btn primary" href="#/new">See my free plan</a></div></div></div>'; window.scrollTo(0, 0);
+          var dep = depCard() && j && /^[a-f0-9]{20}$/.test(j.id || '');
+          $('main').innerHTML = '<div class="wizard stack-lg"><div class="panel stack pr-done"><h2>Thank you, ' + esc(name.split(' ')[0]) + '!</h2><p>We got your request and will text or call you within 24 hours about planning your event.</p>' +
+            (dep ? '<div class="panel stack pr-pay"><h3>Ready to start? Pay your $50 deposit</h3><p class="small">It starts vendor sourcing right away. It goes toward your package, and it’s fully refunded if we can’t find options within your budget.</p><div class="row"><button class="btn gold" id="prPay">Pay $50 deposit</button></div><p class="muted small">Secure card checkout by Stripe. Apple Pay and Google Pay work where your device has them. You can also wait until we’ve talked.</p></div>'
+              : '<p class="muted small">In the meantime, you can start your free plan to see looks, prices and vendors for your city.</p><div><a class="btn primary" href="#/new">See my free plan</a></div>') + '</div></div>'; window.scrollTo(0, 0);
+          var pb = $('#prPay'); if (pb) pb.addEventListener('click', function () {
+            pb.disabled = true; pb.textContent = 'Opening checkout…'; T('deposit_checkout', { value: 50, currency: 'USD' });
+            fetch(CFG.apiUrl + '/api/planreq/pay', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: j.id }) })
+              .then(function (r) { return r.json().catch(function () { return {}; }).then(function (k) { if (!r.ok || !k.url) throw new Error(k.error || 'Card payment couldn’t start. Try again, or text 713-534-3603.'); location.href = k.url; }); })
+              .catch(function (er) { pb.disabled = false; pb.textContent = 'Pay $50 deposit'; toast(er.message); });
+          });
         })
         .catch(function (er) { btn.disabled = false; btn.textContent = 'Send my request'; toast(er.message); });
     });
@@ -4093,7 +4109,7 @@
             return '<div class="panel stack"><div class="row" style="justify-content:space-between"><b>' + esc(r.name) + '</b><span class="badge' + (r.status === 'handled' ? ' ok' : '') + '">' + (r.status === 'handled' ? 'Handled' : 'New') + '</span></div>' +
               '<span class="small muted">' + esc(String(r.at || '').slice(0, 16).replace('T', ' ')) + ' UTC' + (r.contact && r.at < '2026-12-03' ? ' \u00b7 prefers ' + esc(r.contact === 'call' ? 'a call' : r.contact === 'email' ? 'email' : 'a text') : '') + '</span>' +
               '<div>' + [r.type, r.date, r.start || r.end ? [r.start, r.end].filter(Boolean).join(' to ') : '', r.city, r.venue ? 'Venue: ' + r.venue : '', r.guests ? r.guests + ' guests' : '', r.budget ? 'Budget ' + r.budget : ''].filter(Boolean).map(esc).join(' \u00b7 ') + '</div>' +
-              (r.stage ? '<div class="small"><b>' + (r.stage === 'ready' ? 'Ready to book if the package fits her budget' : 'Just exploring options') + '</b></div>' : '') + (r.budgets ? '<div class="small"><b>Budget per service:</b> ' + esc(r.budgets) + '</div>' : '') + (r.other ? '<div class="small"><b>Other needs:</b> ' + esc(r.other) + '</div>' : '') + (r.theme ? '<div class="small"><b>Theme and colors:</b> ' + esc(r.theme) + '</div>' : '') + (r.photos ? '<div class="small"><b>Inspiration:</b> ' + (/^https?:\/\//.test(r.photos) ? '<a href="' + esc(r.photos) + '" target="_blank" rel="noopener">' + esc(r.photos) + '</a>' : esc(r.photos)) + '</div>' : '') + (r.depositOk ? '<div class="small muted">Agreed to the $50 deposit before vendor sourcing</div>' : '') +
+              (r.stage ? '<div class="small"><b>' + (r.stage === 'ready' ? 'Ready to book if the package fits her budget' : 'Just exploring options') + '</b></div>' : '') + (r.budgets ? '<div class="small"><b>Budget per service:</b> ' + esc(r.budgets) + '</div>' : '') + (r.other ? '<div class="small"><b>Other needs:</b> ' + esc(r.other) + '</div>' : '') + (r.theme ? '<div class="small"><b>Theme and colors:</b> ' + esc(r.theme) + '</div>' : '') + (r.photos ? '<div class="small"><b>Inspiration:</b> ' + (/^https?:\/\//.test(r.photos) ? '<a href="' + esc(r.photos) + '" target="_blank" rel="noopener">' + esc(r.photos) + '</a>' : esc(r.photos)) + '</div>' : '') + (r.paid ? '<div class="small"><b>✓ $50 deposit paid' + (r.paidAt ? ' on ' + esc(String(r.paidAt).slice(0, 10)) : '') + (r.refunded ? ' (refunded)' : '') + '</b></div>' : r.paymentProblem ? '<div class="small"><b>Deposit problem:</b> ' + esc(r.paymentProblem) + '</div>' : r.depositOk ? '<div class="small muted">Agreed to the $50 deposit before vendor sourcing (not paid yet)</div>' : '') +
               (r.pkg ? '<div class="small"><b>Package:</b> ' + esc(r.pkg) + '</div>' : '') + (r.help && r.help.length ? '<div class="small"><b>Services:</b> ' + esc(r.help.join(', ')) + '</div>' : '') + (r.priceOk ? '<div class="small muted">Agreed planning starts at ' + esc(r.priceOk) + '</div>' : '') + (r.notes ? '<div class="small muted">\u201c' + esc(r.notes) + '\u201d</div>' : '') +
               '<div class="row">' + (dial ? '<a class="btn small gold" href="sms:' + esc(dial) + '">Text ' + esc(r.phone) + '</a><a class="btn small ghost" href="tel:' + esc(dial) + '">Call</a>' : '') + (r.email ? '<a class="btn small ghost" href="mailto:' + esc(r.email) + '">Email</a>' : '') +
               '<button class="btn small ghost" data-pr="' + (r.status === 'handled' ? 'new' : 'handled') + '" data-id="' + esc(r.id) + '">' + (r.status === 'handled' ? 'Mark as new' : 'Mark handled') + '</button><button class="link small" data-pr="delete" data-id="' + esc(r.id) + '">Delete</button></div></div>';
