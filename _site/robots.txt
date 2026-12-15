@@ -1,5 +1,0 @@
-# Event Couture: everything public may be crawled. Private plans live behind # links, which search engines don't index.
-User-agent: *
-Allow: /
-
-Sitemap: https://eventcouture.app/sitemap.xml
