@@ -602,6 +602,10 @@ async function planReqNew(env, b) {
   if (!rec.phone && !rec.email) return { error: 'Add a phone number or an email so we can reach you.' };
   if (rec.email && !EMAIL_RE.test(rec.email)) return { error: 'Check your email address.' };
   if (rec.phone && rec.phone.replace(/\D/g, '').length < 7) return { error: 'Check your phone number.' };
+  /* Vendor referral (Dec 14, 2026): a vendor's link (?ref=<vendor id>) is kept on the client's device for 90 days and sent with the request.
+     The owner pays the vendor 10% of the planning fee after the client pays in full; nothing is paid automatically. */
+  const ref = String(b.ref || '');
+  if (/^[a-z0-9]{8,16}$/.test(ref)) { const vr = await env.EC_KV.get('vend:' + ref, 'json').catch(() => null); if (vr) { rec.ref = ref; rec.refName = t(vr.l && vr.l.name, 80); rec.refEmail = t(vr.l && vr.l.email, 120); rec.refIg = t(vr.l && vr.l.ig, 80); } }
   await env.EC_KV.put('preq:' + id, JSON.stringify(rec), { expirationTtl: 60 * 60 * 24 * 366 });
   return { ok: true, id };
 }

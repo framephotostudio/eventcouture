@@ -179,6 +179,7 @@ const plannerPages = require('./planners.cjs').build({ D, OCC, page, write, urls
 const comparePages = require('./compare.cjs')({ D, CITIES, page, write, urls, esc, BASE });
 const ideaPages = require('./ideas.cjs')({ OCC, INSPO, page, write, urls, esc, money, totals, BASE, YEAR });
 require('./careers.cjs')({ page, write, urls, esc, BASE });
+require('./vendors.cjs')({ page, write, urls, esc, BASE });
 require('./events.cjs')({ page, write, urls, esc, BASE });
 const articleCount = require('./articles.cjs')({ D, E, OCC, page, write, urls, esc, money, evFor, YEAR, BASE });
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `# Event Couture: everything public may be crawled. Private plans live behind # links, which search engines don't index.\nUser-agent: *\nAllow: /\n\nSitemap: ${BASE}sitemap.xml\n`);
