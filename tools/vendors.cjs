@@ -9,7 +9,7 @@ module.exports = function vendors({ page, write, urls, esc, BASE }) {
     ['How does Event Couture know the client came from me?', 'Your referral link is unique to your listing. When a client opens it and sends a planning request within 90 days, the request is marked with your business name.'],
     ['When do I get paid?', 'After the client you referred has paid Event Couture in full. We contact you to arrange payment.'],
   ];
-  const body = `<p class="lead">Venues, decorators, photographers, DJs, caterers, bakers, entertainers and rentals in Houston: become an Event Couture preferred vendor. It’s free, and you earn a referral bonus for every client you send us who books the Event Couture planning service.</p>
+  const body = `<p class="lead">Venues, decorators, photographers, DJs, caterers, bakers, entertainers and rentals across the US: become an Event Couture preferred vendor. Event Couture is a nationwide event planning service. It’s free, and you earn a referral bonus for every client you send us who books the Event Couture planning service.</p>
 <div class="cta"><a class="btn gold" href="../#/vendors">Become a preferred vendor</a></div>
 <h2>Why become a preferred vendor</h2>
 <ul class="plain"><li>Clients planning weddings, quinceañeras, birthdays, baby showers and corporate events find you by city and service.</li><li>Clients send you quote requests through the site.</li><li>Your Instagram or website, packages and starting prices on one page.</li><li>Listing is free.</li></ul>
@@ -31,7 +31,7 @@ module.exports = function vendors({ page, write, urls, esc, BASE }) {
 ${faqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}
 <p>Questions about the program? Email <a href="mailto:hello@eventcouture.app">hello@eventcouture.app</a> or text 713-534-3603.</p>`;
   const ld = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }];
-  const html = page({ rel: 1, title: 'Become a Preferred Event Vendor in Houston: Free Listing & 10% Referrals | Event Couture', desc: 'Houston event vendors: list your business on Event Couture for free and earn 10% of the planning fee for every client you refer who books our planning service, plus $100 for every 5 clients.', h1: 'Become an Event Couture preferred vendor', body, canonical, ld, crumb: 'For vendors' })
+  const html = page({ rel: 1, title: 'Become a Preferred Event Vendor Nationwide: Free Listing & 10% Referrals | Event Couture', desc: 'Event vendors nationwide: list your business on Event Couture for free and earn 10% of the planning fee for every client you refer who books our planning service, plus $100 for every 5 clients.', h1: 'Become an Event Couture preferred vendor', body, canonical, ld, crumb: 'For vendors' })
     .replace(/<p class="small muted">All prices are [^<]*<\/p>/, '');
   write('vendors/index.html', html);
   urls.push(canonical);
