@@ -17,7 +17,7 @@ function setup({ E, CITIES, BIG }) {
   const list = CITIES.filter(c => ['US', 'CA'].includes(E.countryOf(c.name).id));
   for (const c of list) {
     const cc = E.countryOf(c.name).id, region = c.name.split(', ')[1];
-    PLACES[c.name] = { slug: slugOf(c.name.split(',')[0]), short: c.name.split(',')[0], guide: c.slug, cc, big: BIG.includes(c.name) || BIG_CA.includes(c.name) || !!SUBURBS[c.name],
+    PLACES[c.name] = { slug: slugOf(c.name.split(',')[0]), short: c.name.split(',')[0], guide: c.slug, cc, region, big: BIG.includes(c.name) || BIG_CA.includes(c.name) || !!SUBURBS[c.name],
       near: SUBURBS[c.name] || null, nearCities: list.filter(x => x !== c && x.name.split(', ')[1] === region).map(x => x.name).slice(0, 6) };
   }
 }
@@ -25,6 +25,8 @@ const KINDS = (c, P) => [
   { key: 'event', occ: 'wedding', title: `Event Planner in ${c}`, h1: `Event planner in ${c}`, what: 'event', pk: 'all' },
   { key: 'wedding', occ: 'wedding', title: `Wedding Planner in ${c}`, h1: `Wedding planner in ${c}`, what: 'wedding', pk: 'big' },
   ...(P && P.big ? CULTS.map(k => ({ key: k + '-wedding', occ: k + '-wedding', culture: k, pk: 'big' })) : []),
+  /* corporate: the big metros and every Texas city (Houston has its own corporate page below) */
+  ...(P && (P.big || P.region === 'TX') && P.slug !== 'houston' ? [{ key: 'corporate-event', occ: 'corporate', title: `Corporate Event Planner in ${c}`, h1: `Corporate event planner in ${c}`, what: 'corporate event', pk: 'big' }] : []),
   ...(!P || P.cc === 'US' ? [{ key: 'quinceanera', occ: 'quince', title: `Quinceañera Planner in ${c}`, h1: `Quinceañera planner in ${c}`, what: 'quinceañera', pk: 'big' }] : []),
   { key: 'party', occ: 'birthday', title: `Party Planner in ${c}: Birthdays, Showers and More`, h1: `Party planner in ${c}`, what: 'party', pk: 'small' }
 ];
@@ -45,7 +47,7 @@ function build(ctx) {
   const add = (slug, title, desc, h1, body, faqs, areaServed) => {
     const ld = [{ '@context': 'https://schema.org', '@type': 'Service', name: h1, serviceType: 'Event planning', description: desc, url: `${BASE}${slug}/`, areaServed,
       provider: { '@type': 'Organization', name: 'Event Couture by Always Luxe', url: BASE, logo: `${BASE}img/brand/ec-mark-256.png` },
-      offers: { '@type': 'Offer', name: 'Planning deposit', priceCurrency: 'USD', price: '50', description: 'Starts vendor sourcing; applied to your custom package and refunded if no options fit your budget' } },
+      offers: { '@type': 'Offer', name: 'Planning deposit', priceCurrency: 'USD', price: '100', description: 'Non-refundable deposit that starts vendor sourcing; applied to your custom package' } },
       { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }];
     const faqHtml = `<h2>Questions people ask</h2><div class="faq">${faqs.map(([q, a]) => `<details class="panel"><summary><b>${esc(q)}</b></summary><p>${esc(a)}</p></details>`).join('')}</div>`;
     write(`${slug}/index.html`, page({ rel: 1, title: [`${title} (${YEAR}) | Event Couture`, `${title} | Event Couture`, title].find(x => x.length <= 70) || title, desc, h1, body: body + faqHtml, canonical: `${BASE}${slug}/`, ld, crumb: h1 }));
@@ -65,27 +67,29 @@ function build(ctx) {
       const h1 = cu ? `${cu.name.replace(/ wedding$/, '')} wedding planner in ${c}` : k.h1;
       const t = totals(o, city), slug = `${P.slug}-${k.key}-planner`;
       const occLine = k.key === 'event' ? 'weddings, engagement parties, quinceañeras, birthdays, baby and bridal showers, graduations and corporate events'
-        : k.key === 'party' ? 'birthdays, kids’ parties, baby and bridal showers, gender reveals, graduations and holiday parties' : `your ${what}`;
+        : k.key === 'party' ? 'birthdays, kids’ parties, baby and bridal showers, gender reveals, graduations and holiday parties'
+        : k.key === 'corporate-event' ? 'company holiday parties, client dinners, conferences and meetings, team building days, product launches, galas and retirement parties' : `your ${what}`;
       const lead = `Event Couture plans ${occLine} in ${area}. We find and book your venue and vendors, negotiate prices for you and build the timeline, by phone and online, so you can enjoy the planning instead of chasing quotes.`;
       const costs = k.key === 'party'
         ? ['birthday', 'kids-birthday', 'baby-shower', 'bridal-shower', 'graduation'].map(occ).filter(Boolean)
-        : k.key === 'event' ? ['wedding', 'engagement', 'quince', 'birthday', 'baby-shower', 'corporate'].map(occ).filter(Boolean) : [o];
+        : k.key === 'event' ? ['wedding', 'engagement', 'quince', 'birthday', 'baby-shower', 'corporate'].map(occ).filter(Boolean)
+        : k.key === 'corporate-event' ? ['corporate', 'holiday', 'conference', 'team-building', 'gala'].map(occ).filter(Boolean) : [o];
       const costTable = `<div class="table-wrap panel"><table class="qty"><thead><tr><th>Event</th><th class="n">Guests</th><th class="n">Typical budget in ${esc(c)}</th></tr></thead><tbody>${costs.map(x => { const tt = totals(x, city); return `<tr><td><a href="../plan/${P.guide}/${x.slug}/">${esc(x.name)}</a></td><td class="n">${x.guests}</td><td class="n">${money(tt[0], city)} to ${money(tt[2], city)}</td></tr>`; }).join('')}</tbody></table></div>`;
       const trad = cu ? `<h2>${esc(cu.name.replace(/ wedding$/, ''))} traditions we plan for</h2><p>${esc(cu.blurb)} We book vendors who specialize in ${esc(what)}s and know the order of the night, from ${esc((cu.music || []).map(m => m[1].replace(/^([A-Z])([a-z])/, (x, a, b) => a.toLowerCase() + b)).join(', '))} to the menu.</p>` : '';
       const more = `<h2>Other planners in ${esc(c)}</h2><div class="cols">${siblings.filter(s => s.slug !== slug).map(s => { const kk = KINDS(c, P).find(x => x.key === s.key); const nm = kk.culture ? D.CULTURES[kk.culture].name.replace(/ wedding$/, '') + ' wedding planner' : kk.h1.replace(` in ${c}`, ''); return `<a href="../${s.slug}/">${esc(nm.charAt(0).toUpperCase() + nm.slice(1))}</a>`; }).join('')}<a href="../virtual-wedding-planner/">Virtual wedding planner</a></div>`;
       const body = `<p class="lead">${esc(lead)}</p>${cta(o, city)}
 <h2>How we plan</h2>${cards(k.pk, usd)}
 ${trad}
-<h2>What ${k.key === 'event' ? 'events' : k.key === 'party' ? 'parties' : (/^[aeiou]/i.test(what) ? 'an ' : 'a ') + esc(what)} cost${k.key === 'event' || k.key === 'party' ? '' : 's'} in ${esc(c)}</h2><p class="small muted">Typical ${YEAR} budgets for the event itself (venue, food, vendors), separate from planning.</p>${costTable}
+<h2>What ${k.key === 'event' ? 'events' : k.key === 'party' ? 'parties' : k.key === 'corporate-event' ? 'corporate events' : (/^[aeiou]/i.test(what) ? 'an ' : 'a ') + esc(what)} cost${k.key === 'event' || k.key === 'party' || k.key === 'corporate-event' ? '' : 's'} in ${esc(c)}</h2><p class="small muted">Typical ${YEAR} budgets for the event itself (venue, food, vendors), separate from planning.</p>${costTable}
 <h2>Planning notes for ${esc(c)}</h2><p>${esc(noteFor(cityObj))}</p>
-${picks.length ? `<h2>Event Couture picks in ${esc(c)}</h2><p class="small muted">Vendors we recommend in ${esc(c)}; not paid placement.</p><ul class="plain">${picks.map(r => `<li><b>${esc(r.name)}</b> \u00b7 ${esc(r.cats.map(catLabel).join(', '))}</li>`).join('')}</ul>` : ''}
-${how}${cta(o, city)}${more}${city === 'Houston, TX' || city === 'The Woodlands, TX' ? `<h2>More Houston-area planners</h2><div class="cols">${['baby-shower','sweet-16','graduation-party','birthday-party','milestone-birthday','engagement-party','bridal-shower','gender-reveal','corporate-event'].map(x => `<a href="../houston-${x}-planner/">${x.replace('sweet-16','Sweet 16').replace(/-/g,' ').replace(/^./, m => m.toUpperCase())} planner</a>`).join('')}${['Houston', ...(PLACES['Houston, TX'].near || []), 'Richmond', 'Kingwood', 'Friendswood', 'Kemah', 'Galveston'].filter(n => `${n}, TX` !== city).map(n => `<a href="../${PLACES[`${n}, TX`] ? PLACES[`${n}, TX`].slug : n === 'Richmond' ? 'richmond-tx' : slugOf(n)}-event-planner/">Event planner in ${esc(n)}</a>`).join('')}</div>` : ''}${P.nearCities.length ? `<h2>${esc(k.key === 'event' ? 'Event' : k.key === 'party' ? 'Party' : cu ? cu.name.replace(/ wedding$/, '') + ' wedding' : k.what.charAt(0).toUpperCase() + k.what.slice(1))} planners nearby</h2><div class="cols">${P.nearCities.map(n => { const q = PLACES[n]; if (!q) return ''; const has = KINDS(q.short, q).some(x => x.key === k.key); return `<a href="../${q.slug}-${has ? k.key : 'event'}-planner/">${esc(q.short)}</a>`; }).join('')}</div>` : ''}`;
+${picks.length && k.key !== 'corporate-event' ? `<h2>Event Couture picks in ${esc(c)}</h2><p class="small muted">Vendors we recommend in ${esc(c)}; not paid placement.</p><ul class="plain">${picks.map(r => `<li><b>${esc(r.name)}</b> \u00b7 ${esc(r.cats.map(catLabel).join(', '))}</li>`).join('')}</ul>` : ''}
+${how}${cta(o, city)}${more}${city === 'Houston, TX' || city === 'The Woodlands, TX' ? `<h2>More Houston-area planners</h2><div class="cols">${['baby-shower','sweet-16','graduation-party','birthday-party','milestone-birthday','engagement-party','bridal-shower','gender-reveal','corporate-event','holiday-party','conference'].map(x => `<a href="../houston-${x}-planner/">${x.replace('sweet-16','Sweet 16').replace(/-/g,' ').replace(/^./, m => m.toUpperCase())} planner</a>`).join('')}${['Houston', ...(PLACES['Houston, TX'].near || []), 'Richmond', 'Kingwood', 'Friendswood', 'Kemah', 'Galveston'].filter(n => `${n}, TX` !== city).map(n => `<a href="../${PLACES[`${n}, TX`] ? PLACES[`${n}, TX`].slug : n === 'Richmond' ? 'richmond-tx' : slugOf(n)}-event-planner/">Event planner in ${esc(n)}</a>`).join('')}</div>` : ''}${P.nearCities.length ? `<h2>${esc(k.key === 'event' ? 'Event' : k.key === 'party' ? 'Party' : cu ? cu.name.replace(/ wedding$/, '') + ' wedding' : k.what.charAt(0).toUpperCase() + k.what.slice(1))} planners nearby</h2><div class="cols">${P.nearCities.map(n => { const q = PLACES[n]; if (!q) return ''; const has = KINDS(q.short, q).some(x => x.key === k.key); return `<a href="../${q.slug}-${has ? k.key : 'event'}-planner/">${esc(q.short)}</a>`; }).join('')}</div>` : ''}`;
       const faqs = [
         [`How much does ${k.key === 'party' ? 'a party planner' : k.key === 'event' ? 'an event planner' : (/^[aeiou]/i.test(what) ? 'an ' : 'a ') + what + ' planner'} cost in ${c}?`, 'Every event is quoted on its own, based on your vision, city and the services you need. The consultation is free; a $100 deposit, applied to your package, starts vendor sourcing. Your vendor costs are paid directly to your vendors.'],
         [`Do you plan in person?`, `Planning is by phone and online: we research, compare, negotiate and book your vendors and build a timeline every vendor follows. Your venue and vendors run the day itself.`],
         [`Which areas do you serve?`, `${area}. We can also plan events anywhere in the US remotely.`],
         ...(cu ? [[`Can you plan a traditional ${what}?`, `Yes. ${cu.blurb} We book vendors who specialize in ${what}s.`]] : []),
-        [`How far ahead should I book?`, k.pk === 'small' ? 'For most parties, 4 to 8 weeks ahead gives the best choice of venues and vendors. Shorter notice is often possible too.' : 'Ideally 9 to 12 months ahead for a wedding or quinceañera, since popular venues and vendors book early. Shorter timelines are possible; send a request and we will tell you what is available.'],
+        [`How far ahead should I book?`, k.key === 'corporate-event' ? 'Ideally 3 to 6 months ahead for conferences and company holiday parties, since December dates and hotel ballrooms book early. Smaller dinners and team events can often be planned in 4 to 8 weeks.' : k.pk === 'small' ? 'For most parties, 4 to 8 weeks ahead gives the best choice of venues and vendors. Shorter notice is often possible too.' : 'Ideally 9 to 12 months ahead for a wedding or quinceañera, since popular venues and vendors book early. Shorter timelines are possible; send a request and we will tell you what is available.'],
         [`Can I plan it myself instead?`, `Yes. Event Couture’s free planner builds the look, a budget for ${c} prices, local vendors and a checklist, and you can switch to our planning service anytime.`]];
       add(slug, title, `${h1}: we find, negotiate and book your vendors in ${c}. Free consultation and a custom quote for your budget.`, h1, body, faqs, { '@type': 'City', name: city });
     }
@@ -98,7 +102,8 @@ ${how}${cta(o, city)}${more}${city === 'Houston, TX' || city === 'The Woodlands,
     ['graduation', 'graduation-party', 'Graduation Party Planner', 'graduation party', 'small'], ['birthday', 'birthday-party', 'Birthday Party Planner', 'birthday party', 'small'],
     ['milestone', 'milestone-birthday', 'Milestone Birthday Planner (30th, 40th, 50th)', 'milestone birthday', 'small'], ['engagement', 'engagement-party', 'Engagement Party Planner', 'engagement party', 'small'],
     ['bridal-shower', 'bridal-shower', 'Bridal Shower Planner', 'bridal shower', 'small'], ['gender-reveal', 'gender-reveal', 'Gender Reveal Party Planner', 'gender reveal', 'small'],
-    ['corporate', 'corporate-event', 'Corporate Event Planner', 'corporate event', 'big']];
+    ['corporate', 'corporate-event', 'Corporate Event Planner', 'corporate event', 'big'],
+    ['holiday', 'holiday-party', 'Holiday Party Planner (Company and Office Parties)', 'holiday party', 'big'], ['conference', 'conference', 'Conference and Meeting Planner', 'business conference', 'big']];
   const houExtraLinks = (P, skip) => HOU_EXTRA.filter(x => `${P.slug}-${x[1]}-planner` !== skip).map(x => `<a href="../${P.slug}-${x[1]}-planner/">${esc(x[2].replace(/ \(.*\)$/, ''))}</a>`).join('');
   if (PLACES[HOU]) {
     const P = PLACES[HOU], c = P.short, cityObj = CITIES.find(x => x.name === HOU), picks = (recsIn(HOU) || []).slice(0, 8);
@@ -107,13 +112,13 @@ ${how}${cta(o, city)}${more}${city === 'Houston, TX' || city === 'The Woodlands,
     for (const [okey, skey, ttl, what, pk] of HOU_EXTRA) {
       const o = occ(okey); if (!o) continue;
       const slug = `${P.slug}-${skey}-planner`, h1 = `${ttl.replace(/ \(.*\)$/, '').toLowerCase().replace(/^./, m => m.toUpperCase())} in Houston`.replace('Sweet 16 planner', 'Sweet 16 planner'), title = `${ttl} in Houston`;
-      const t = totals(o, HOU);
-      const lead = `Event Couture plans your ${what} in ${area}. We find and book the venue, decor, balloons, catering, cake, DJ and photographer, negotiate prices for you and build the timeline, so you can enjoy the celebration instead of chasing quotes.`;
+      const t = totals(o, HOU), biz = ['corporate', 'holiday', 'conference'].includes(okey);
+      const lead = `Event Couture plans your ${what} in ${area}. We find and book the ${['corporate', 'holiday', 'conference'].includes(okey) ? 'venue, catering, audio-visual, decor, entertainment and photographer' : 'venue, decor, balloons, catering, cake, DJ and photographer'}, negotiate prices for you and build the timeline, so you can ${biz ? 'focus on your guests' : 'enjoy the celebration'} instead of chasing quotes.`;
       const body = `<p class="lead">${esc(lead)}</p>${cta(o, HOU)}
 <h2>How we plan</h2>${cards(pk, '')}
 <h2>What ${/^[aeiou]/i.test(what) ? 'an' : 'a'} ${esc(what)} costs in Houston</h2><p>For about ${o.guests} guests, ${/^[aeiou]/i.test(what) ? 'an' : 'a'} ${esc(what)} in Houston typically costs <b>${money(t[0], HOU)}</b> done simply, <b>${money(t[1], HOU)}</b> with the key pieces handled by pros, and <b>${money(t[2], HOU)}</b> or more for a full luxury setup in ${YEAR}, before planning. <a href="../plan/${P.guide}/${o.slug}/">See the full ${esc(what)} budget for Houston</a>.</p>
 <h2>Planning notes for Houston</h2><p>${esc(noteFor(cityObj))}</p>
-${pickHtml}
+${biz ? '' : pickHtml}
 ${how}${cta(o, HOU)}
 <h2>Other planners in Houston</h2><div class="cols"><a href="../${P.slug}-event-planner/">Event planner</a><a href="../${P.slug}-wedding-planner/">Wedding planner</a><a href="../${P.slug}-quinceanera-planner/">Quinceañera planner</a>${houExtraLinks(P, slug)}</div>`;
       const faqs = [
