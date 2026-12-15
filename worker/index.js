@@ -467,7 +467,7 @@ function cleanListing(l) {
     cancel: clip(l.cancel, 400), deposit: Math.max(0, Math.min(100, +l.deposit || 0)), minGuests: parseInt(l.minGuests, 10) || 0, maxGuests: parseInt(l.maxGuests, 10) || 0
   };
 }
-const isLive = (l, agree) => !!(l.name && l.cats.length && l.cities.length && (l.site || l.ig) && agree);
+const isLive = (l, agree) => !!(l.name && l.cats.length && l.cities.length && String(l.phone || '').replace(/\D/g, '').length >= 7 && agree);   // phone required; Instagram, website and email optional (owner, Dec 14, 2026)
 /* Featured (paid placement) is off until payments are connected: nothing sets rec.featuredUntil yet. */
 const isFeatured = rec => !!(rec.featuredUntil && rec.featuredUntil > Date.now());
 const publicCard = (id, rec) => Object.assign({ id, founding: !!rec.founding, featured: isFeatured(rec), verified: !!rec.verified }, rec.l);
@@ -508,7 +508,7 @@ async function market(env, action, body, ip, json) {
     }
     if (rec.founding === undefined && rec.live) rec.founding = false;
     await env.EC_KV.put('vend:' + id, JSON.stringify(rec));
-    return json({ ok: true, id, live: rec.live, pending: rec.approved === false, founding: !!rec.founding, verified: !!rec.verified, vcode: rec.verified ? undefined : rec.vcode, missing: rec.live ? [] : ['name', 'cats', 'cities'].filter(k => !l[k].length).concat(l.site || l.ig ? [] : ['ig']).concat(body.listing && body.listing.agree ? [] : ['agree']) });
+    return json({ ok: true, id, live: rec.live, pending: rec.approved === false, founding: !!rec.founding, verified: !!rec.verified, vcode: rec.verified ? undefined : rec.vcode, missing: rec.live ? [] : ['name', 'cats', 'cities'].filter(k => !l[k].length).concat(String(l.phone || '').replace(/\D/g, '').length >= 7 ? [] : ['phone']).concat(body.listing && body.listing.agree ? [] : ['agree']) });
   }
   if (action === 'vendor/report') {
     const id = String(body.id || ''); const rec = /^[a-z0-9]{8,16}$/.test(id) && await kvGet(env, 'vend:' + id, null);
