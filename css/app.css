@@ -1455,3 +1455,13 @@ body:has(.sticky-plan.on) .ec-text { bottom: calc(84px + env(safe-area-inset-bot
 body:has(.next-bar) .ec-text { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
 body:has(.sheet-back) .ec-text, body:has(.loader:not(.done)) .ec-text { display: none; }
 @media print { .ec-text { display: none !important; } }
+
+/* Door check-in list (owner only) */
+.door-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.door-stats>div{background:var(--card,#fff);border:1px solid rgba(201,163,91,.45);border-radius:12px;padding:10px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.door-stats b{font-size:1.5em;line-height:1.1}.door-stats span{font-size:.78em;opacity:.75}
+.door-row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.door-who{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.door-act{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.door-row.is-in{opacity:.6}.door-row.is-ref{border-color:#b3261e}.door-ref{color:#b3261e}
+.door details summary{cursor:pointer}

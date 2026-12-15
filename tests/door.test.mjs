@@ -1,0 +1,23 @@
+// Door check-in list server: website tickets + Eventbrite import + Zelle adds, check-in, refunds, admin code required.
+import W from '../worker/index.js';
+const store = new Map();
+const KV = { async get(k, t) { const v = store.get(k); return v == null ? null : t === 'json' ? JSON.parse(v) : v; }, async put(k, v) { store.set(k, v); }, async delete(k) { store.delete(k); } };
+const env = { EC_KV: KV, ADMIN_CODE: 'code123' };
+let fails = 0; const ok = (c, m) => { console.log(c ? 'OK  ' : 'FAIL', m); if (!c) fails++; };
+const call = async (path, body, code = 'code123', method) => { const r = await W.fetch(new Request('https://api.test' + path, { method: method || (body ? 'POST' : 'GET'), headers: { 'content-type': 'application/json', 'x-admin-code': code, origin: 'https://eventcouture.app' }, body: body ? JSON.stringify(body) : undefined }), env, {}); return { s: r.status, j: await r.json().catch(() => ({})) }; };
+store.set('tickets:masquerade-2027', JSON.stringify([{ ref: 'a'.repeat(24), at: '2026-12-15T01:00:00Z', tier: 'Regular early bird', qty: 2, paid: 9800, name: 'Sara Web', email: 's@x.com', phone: '+17135550100', guests: 'Sara, Mo' }]));
+let r = await call('/api/door?event=masquerade-2027', null, 'wrong'); ok(r.s === 403, 'wrong admin code is refused');
+r = await call('/api/door?event=masquerade-2027'); ok(r.s === 200 && r.j.rows.length === 1 && r.j.rows[0].source === 'website' && r.j.rows[0].paid === 98, 'website ticket shows with $98');
+r = await call('/api/door/set', { event: 'masquerade-2027', action: 'add', guest: { name: 'Lina Zelle', qty: 3, source: 'zelle', paid: 165 } }); ok(r.s === 200, 'Zelle guest added');
+r = await call('/api/door/set', { event: 'masquerade-2027', action: 'import', rows: [{ eb: '111', name: 'Eve Brite', tier: 'VIP', qty: 1, paid: 60 }, { eb: '112', name: 'Ed Brite', qty: 1 }] }); ok(r.j.added === 2, 'two Eventbrite buyers imported');
+r = await call('/api/door/set', { event: 'masquerade-2027', action: 'import', rows: [{ eb: '111', name: 'Eve Brite', tier: 'VIP', qty: 1, paid: 60 }] }); ok(r.j.added === 0 && r.j.updated === 1, 'importing again does not double anyone');
+r = await call('/api/door?event=masquerade-2027'); ok(r.j.rows.length === 4, 'four parties on the list');
+const web = r.j.rows.find(x => x.source === 'website');
+r = await call('/api/door/set', { event: 'masquerade-2027', action: 'checkin', id: web.id }); r = await call('/api/door?event=masquerade-2027');
+ok(!!r.j.rows.find(x => x.id === web.id).in, 'check-in is saved');
+r = await call('/api/door/set', { event: 'masquerade-2027', action: 'remove', id: web.id }); ok(r.s === 400, 'website tickets cannot be removed by hand');
+const z = (await call('/api/door?event=masquerade-2027')).j.rows.find(x => x.source === 'zelle');
+r = await call('/api/door/set', { event: 'masquerade-2027', action: 'remove', id: z.id }); r = await call('/api/door?event=masquerade-2027'); ok(r.j.rows.length === 3, 'Zelle guest removed');
+r = await call('/api/door/set', { event: 'nope', action: 'add', guest: { name: 'x' } }); ok(r.s === 404, 'unknown event refused');
+r = await call('/api/door/set', { event: 'masquerade-2027', action: 'add', guest: { name: '' } }); ok(r.s === 400, 'a guest needs a name');
+console.log('FAILURES:', fails || 'none'); process.exit(fails ? 1 : 0);

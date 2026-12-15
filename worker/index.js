@@ -59,6 +59,7 @@ export default {
       if (req.method === 'GET' && url.pathname === '/api/reviews') { if (!env.EC_KV) return json({ reviews: [] }); return json({ reviews: (await env.EC_KV.get('revs:approved', 'json')) || [] }); }
       if (req.method === 'GET' && url.pathname === '/api/reports') { if (!adminOk(req, env)) return json({ error: 'Wrong code' }, 403); return json({ reports: await kvGet(env, 'reports', []) }); }
       if (req.method === 'GET' && url.pathname === '/api/vendors/pending') { if (!adminOk(req, env)) return json({ error: 'Wrong code' }, 403); return await vendorsPending(env, json); }
+      if (req.method === 'GET' && url.pathname === '/api/door') { if (!adminOk(req, env)) return json({ error: 'Wrong code' }, 403); return await doorList(env, String(url.searchParams.get('event') || ''), json); }
       if (req.method === 'GET' && url.pathname === '/api/tickets') { if (!adminOk(req, env)) return json({ error: 'Wrong code' }, 403); return json({ tickets: (await env.EC_KV.get('tickets:' + String(url.searchParams.get('event') || '').slice(0, 40), 'json')) || [] }); }
       if (req.method === 'GET' && url.pathname === '/api/planreq') { if (!adminOk(req, env)) return json({ error: 'Wrong code' }, 403); return await planReqList(env, json); }
       if (req.method === 'GET' && url.pathname === '/api/reviews/all') { if (!adminOk(req, env)) return json({ error: 'Wrong code' }, 403); return await reviewsAll(env, json); }
@@ -85,6 +86,7 @@ export default {
       if (url.pathname === '/api/checkout') { if (!env.EC_KV || !env.STRIPE_SECRET_KEY) return json({ error: 'Card payments are not switched on yet.' }, 503); return await checkout(env, body, url, json); }
       if (url.pathname === '/api/planreq/new') { if (!env.EC_KV) return json({ error: 'Requests are not connected yet.' }, 503); const pr = await planReqNew(env, body); return pr.error ? json(pr, 400) : json(pr); }
       if (url.pathname === '/api/planreq/pay') { if (!env.EC_KV || !env.STRIPE_SECRET_KEY) return json({ error: 'Card payments are not switched on yet.' }, 503); return await planReqPay(env, body, url, json); }
+      if (url.pathname === '/api/door/set') { if (!adminOk(req, env)) return json({ error: 'Wrong code' }, 403); return await doorSet(env, body, json); }
       if (url.pathname === '/api/planreq/set') { if (!adminOk(req, env)) return json({ error: 'Wrong code' }, 403); return await planReqSet(env, body, json); }
       if (url.pathname === '/api/concierge/new') { if (!env.EC_KV) return json({ error: 'Booking requests are not connected yet.' }, 503); const cr = await conciergeNew(env, body); return cr.error ? json(cr, 400) : json(cr); }
       const mk = url.pathname.match(/^\/api\/(vendor\/save|vendor\/report|req\/new|req\/list|req\/reply|req\/inbox|req\/delete)$/);
@@ -929,6 +931,44 @@ const HOSTED = {
   'masquerade-2027': { name: 'Masquerade Dinner Party', when: 'Saturday, January 23, 2027 · 8 PM · ABAN Restaurant, Houston', last: '2027-01-23',
     tiers: { regular: { name: 'Regular', cents: 5500, early: { cents: 4900, until: '2027-01-08' } }, vip: { name: 'VIP', cents: 6000 } } }
 };
+/* Door check-in list (Dec 14, 2026): website tickets come in by themselves; Eventbrite (CSV import) and Zelle, cash or comp guests are added by the owner. */
+const dclip = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
+async function doorList(env, ev, json) {
+  if (!HOSTED[ev]) return json({ error: 'That event wasn’t found.' }, 404);
+  const web = (await env.EC_KV.get('tickets:' + ev, 'json')) || [], d = (await env.EC_KV.get('door:' + ev, 'json')) || { manual: [], checkin: {} };
+  const rows = web.map((t, i) => ({ id: 'w' + (t.ref || i), source: 'website', name: t.name, email: t.email, phone: t.phone, tier: t.tier, qty: t.qty, paid: (t.paid || 0) / 100, guests: t.guests || '', at: t.at, refunded: !!t.refunded }))
+    .concat((d.manual || []).map(m => Object.assign({}, m)));
+  rows.forEach(r => { r.in = (d.checkin || {})[r.id] || null; });
+  return json({ event: HOSTED[ev].name, when: HOSTED[ev].when, rows });
+}
+async function doorSet(env, b, json) {
+  const ev = String(b.event || ''); if (!HOSTED[ev]) return json({ error: 'That event wasn’t found.' }, 404);
+  const key = 'door:' + ev, d = (await env.EC_KV.get(key, 'json')) || { manual: [], checkin: {} };
+  d.manual = d.manual || []; d.checkin = d.checkin || {};
+  const a = String(b.action || ''), id = dclip(b.id, 80);
+  const one = x => ({ name: dclip(x.name, 80), phone: dclip(x.phone, 30), email: dclip(x.email, 120), tier: dclip(x.tier, 60), qty: Math.max(1, Math.min(50, Math.round(+x.qty || 1))), paid: Math.max(0, Math.min(100000, +x.paid || 0)), guests: dclip(x.guests, 300), note: dclip(x.note, 200) });
+  if (a === 'checkin') { if (!id) return json({ error: 'Missing guest' }, 400); d.checkin[id] = new Date().toISOString(); }
+  else if (a === 'uncheck') { delete d.checkin[id]; }
+  else if (a === 'add') {
+    const g = one(b.guest || {}), src = ['zelle', 'cash', 'comp', 'eventbrite', 'other'].includes(b.guest && b.guest.source) ? b.guest.source : 'zelle';
+    if (!g.name) return json({ error: 'Add a name.' }, 400);
+    if (d.manual.length >= 1500) return json({ error: 'The list is full.' }, 400);
+    d.manual.push(Object.assign(g, { id: 'm' + [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join(''), source: src, at: new Date().toISOString() }));
+  }
+  else if (a === 'remove') { if (!/^m[a-f0-9]{16}$|^e/.test(id)) return json({ error: 'Website tickets are removed by refunding them in Stripe.' }, 400); d.manual = d.manual.filter(m => m.id !== id); delete d.checkin[id]; }
+  else if (a === 'import') {   // Eventbrite attendees, matched on Eventbrite's attendee or order number so importing again never doubles anyone
+    const list = Array.isArray(b.rows) ? b.rows.slice(0, 1000) : []; let added = 0, updated = 0;
+    for (const x of list) {
+      const eb = dclip(x.eb, 40).replace(/[^\w-]/g, ''); if (!eb) continue;
+      const g = Object.assign(one(x), { id: 'e' + eb, source: 'eventbrite' }); if (!g.name) continue;
+      const i = d.manual.findIndex(m => m.id === g.id);
+      if (i >= 0) { g.at = d.manual[i].at; d.manual[i] = g; updated++; } else { g.at = new Date().toISOString(); d.manual.push(g); added++; }
+    }
+    await env.EC_KV.put(key, JSON.stringify(d)); return json({ ok: true, added, updated });
+  }
+  else return json({ error: 'Unknown action' }, 400);
+  await env.EC_KV.put(key, JSON.stringify(d)); return json({ ok: true });
+}
 function centralDate() { return new Date(Date.now() - 6 * 3600 * 1000).toISOString().slice(0, 10); }
 async function ticketCheckout(env, b, url, json) {
   const e = HOSTED[String(b.event || '')]; if (!e) return json({ error: 'That event wasn’t found.' }, 404);
@@ -988,7 +1028,7 @@ async function stripeWebhook(req, env, json) {
     if (o.metadata && o.metadata.kind === 'ticket') {   // keep a simple guest list per event (Stripe also has every payment)
       const key = 'tickets:' + String(o.metadata.event || '').slice(0, 40), list = (await env.EC_KV.get(key, 'json')) || [];
       const cf = (o.custom_fields || []).find(x => x.key === 'guestnames');
-      list.push({ at: new Date().toISOString(), tier: o.metadata.tier, qty: +o.metadata.qty || 1, paid: o.amount_total, name: (o.customer_details || {}).name || '', email: (o.customer_details || {}).email || '', phone: (o.customer_details || {}).phone || '', guests: cf && cf.text ? cf.text.value : '' });
+      list.push({ ref: String(o.metadata.ref || ''), at: new Date().toISOString(), tier: o.metadata.tier, qty: +o.metadata.qty || 1, paid: o.amount_total, name: (o.customer_details || {}).name || '', email: (o.customer_details || {}).email || '', phone: (o.customer_details || {}).phone || '', guests: cf && cf.text ? cf.text.value : '' });
       await env.EC_KV.put(key, JSON.stringify(list.slice(-2000)));
       await env.EC_KV.put('sevt:' + ev.id, '1', { expirationTtl: 60 * 60 * 24 * 30 });
       return json({ received: true });
@@ -1021,6 +1061,11 @@ async function stripeWebhook(req, env, json) {
   if (ev.type === 'charge.refunded' && o.metadata && o.metadata.kind === 'deposit' && /^[a-f0-9]{20}$/.test(o.metadata.ref || '')) {
     const pr = await env.EC_KV.get('preq:' + o.metadata.ref, 'json');
     if (pr) { pr.refunded = true; pr.refundedAt = new Date().toISOString(); await env.EC_KV.put('preq:' + o.metadata.ref, JSON.stringify(pr), { expirationTtl: 60 * 60 * 24 * 366 }); }
+  } else if (ev.type === 'charge.refunded' && o.metadata && o.metadata.kind === 'ticket' && /^[a-f0-9]{24}$/.test(o.metadata.ref || '')) {
+    for (const k of Object.keys(HOSTED)) {   // mark the website ticket refunded on the door list
+      const key = 'tickets:' + k, list = (await env.EC_KV.get(key, 'json')) || [], t = list.find(x => x.ref === o.metadata.ref);
+      if (t) { t.refunded = true; await env.EC_KV.put(key, JSON.stringify(list)); break; }
+    }
   } else if (ev.type === 'charge.refunded' && o.metadata && o.metadata.kind === 'pass' && /^[a-f0-9]{24}$/.test(o.metadata.ref || '')) {
     const pr = await env.EC_KV.get('pass:' + o.metadata.ref, 'json');
     if (pr) { pr.refunded = true; pr.refundedAt = new Date().toISOString(); await env.EC_KV.put('pass:' + o.metadata.ref, JSON.stringify(pr), { expirationTtl: 60 * 60 * 24 * 800 }); }

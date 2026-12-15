@@ -337,6 +337,7 @@
       if (p[0] === 'admin' && p[1] === 'emails') return emailExportPage();
       if (p[0] === 'admin' && p[1] === 'reviews') return reviewsAdminPage();
       if (p[0] === 'admin' && p[1] === 'requests') return requestsAdminPage();
+      if (p[0] === 'admin' && p[1] === 'door') return doorAdminPage();
       if (p[0] === 'admin' && p[1] === 'free') return ownerFreePage();
       if (p[0] === 'plan-for-me') return planForMePage();
       if (p[0] === 'deposit-paid' && !CFG.app) return depositPaidPage();
@@ -4098,7 +4099,7 @@
   }
   function requestsAdminPage() {
     var code = '';
-    frame('<div class="wizard stack-lg"><h2>Planning requests</h2><p class="small muted">People who tapped \u201cLet us plan it for you\u201d. Reach out, then tap Mark handled so the email alerts stop.</p><form id="prLogin" class="stack" novalidate><input type="text" name="username" value="Event Couture admin" autocomplete="username" hidden><label for="prCode">Admin code</label><input class="input" id="prCode" name="password" type="password" autocomplete="current-password"><div><button class="btn primary" type="submit">Show requests</button></div></form><div id="prList" class="stack"></div></div>', { noRibbon: true });
+    frame('<div class="wizard stack-lg"><h2>Planning requests</h2><p class="small muted">People who tapped \u201cLet us plan it for you\u201d. Reach out, then tap Mark handled so the email alerts stop. <a href="#/admin/door">Door check-in list</a></p><form id="prLogin" class="stack" novalidate><input type="text" name="username" value="Event Couture admin" autocomplete="username" hidden><label for="prCode">Admin code</label><input class="input" id="prCode" name="password" type="password" autocomplete="current-password"><div><button class="btn primary" type="submit">Show requests</button></div></form><div id="prList" class="stack"></div></div>', { noRibbon: true });
     function load() {
       fetch(CFG.apiUrl + '/api/planreq', { headers: { 'x-admin-code': code } })
         .then(function (r) { if (!r.ok) throw new Error(r.status === 403 ? 'Wrong code' : 'Not available'); return r.json(); })
@@ -4122,6 +4123,117 @@
       var b = e.target.closest('[data-pr]'); if (!b) return; if (b.dataset.pr === 'delete' && !confirm('Delete this request? This can\u2019t be undone.')) return; b.disabled = true;
       fetch(CFG.apiUrl + '/api/planreq/set', { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin-code': code }, body: JSON.stringify({ id: b.dataset.id, status: b.dataset.pr }) })
         .then(function (r) { if (!r.ok) throw new Error(); load(); }).catch(function () { b.disabled = false; toast('Couldn\u2019t save that. Try again.'); });
+    });
+  }
+  /* Door check-in list (Dec 14, 2026): every paid guest for a hosted evening in one place. Website tickets arrive by themselves;
+     Eventbrite comes in from its attendee CSV, and Zelle, cash or comp guests are typed in. Only the owner can open it (admin code). */
+  function csvRows(text) {
+    var out = [], row = [], cur = '', q = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+      else if (c === '"') q = true; else if (c === ',') { row.push(cur); cur = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur); cur = ''; if (row.some(function (x) { return x.trim(); })) out.push(row); row = []; }
+      else cur += c;
+    }
+    row.push(cur); if (row.some(function (x) { return x.trim(); })) out.push(row);
+    return out;
+  }
+  function ebFromCsv(text) {
+    var R = csvRows(text.replace(/^﻿/, '')); if (R.length < 2) return [];
+    var H = R[0].map(function (h) { return h.trim().toLowerCase(); });
+    function col() { for (var a = 0; a < arguments.length; a++) { var k = H.indexOf(arguments[a]); if (k >= 0) return k; } return -1; }
+    var cAtt = col('attendee #', 'attendee id', 'barcode #'), cOrd = col('order #', 'order id', 'order number'), cFirst = col('first name', 'attendee first name'), cLast = col('last name', 'attendee last name'),
+      cName = col('name', 'attendee name', 'buyer name'), cEmail = col('email', 'attendee email', 'buyer email'), cPhone = col('cell phone', 'mobile phone', 'phone', 'home phone'),
+      cTier = col('ticket type', 'ticket class'), cQty = col('quantity', 'qty'), cPaid = col('total paid', 'ticket price', 'gross revenue');
+    if (cAtt < 0 && cOrd < 0) return null;
+    return R.slice(1).map(function (r, i) {
+      var g = function (k) { return k >= 0 ? String(r[k] || '').trim() : ''; };
+      var name = g(cName) || [g(cFirst), g(cLast)].filter(Boolean).join(' ');
+      return { eb: g(cAtt) || (g(cOrd) + '-' + i), name: name, email: g(cEmail), phone: g(cPhone), tier: g(cTier), qty: cAtt >= 0 ? 1 : (+g(cQty) || 1), paid: +String(g(cPaid)).replace(/[^\d.]/g, '') || 0 };
+    }).filter(function (x) { return x.name; });
+  }
+  function doorAdminPage() {
+    var code = '', ev = 'masquerade-2027', rows = [], timer = null;
+    var SRC = { website: 'Website', eventbrite: 'Eventbrite', zelle: 'Zelle', cash: 'Cash', comp: 'Comp', other: 'Other' };
+    frame('<div class="wizard stack-lg door"><h2>Door check-in</h2><p class="small muted" id="drWhen">Everyone who paid, from your website, Eventbrite and Zelle, in one list. Only you can open this page.</p>' +
+      '<form id="drLogin" class="stack" novalidate><input type="text" name="username" value="Event Couture admin" autocomplete="username" hidden><label for="drCode">Admin code</label><input class="input" id="drCode" name="password" type="password" autocomplete="current-password"><div><button class="btn primary" type="submit">Open the list</button></div></form>' +
+      '<div id="drMain" hidden class="stack-lg"><div class="door-stats" id="drStats"></div>' +
+      '<input class="input" id="drFind" type="search" placeholder="Search a name, phone or email" autocomplete="off" aria-label="Search guests">' +
+      '<div id="drList" class="stack"></div>' +
+      '<details class="panel stack"><summary><b>Add a guest who paid by Zelle, cash or comp</b></summary><form id="drAdd" class="stack" novalidate>' +
+      '<label for="drName">Name</label><input class="input" id="drName" autocomplete="off" maxlength="80">' +
+      '<div class="row"><div class="stack" style="flex:1"><label for="drQty">How many people</label><input class="input" id="drQty" type="number" min="1" max="50" value="1" inputmode="numeric"></div><div class="stack" style="flex:1"><label for="drSrc">Paid by</label><select class="input" id="drSrc"><option value="zelle">Zelle</option><option value="cash">Cash</option><option value="comp">Comp (free)</option><option value="other">Other</option></select></div></div>' +
+      '<div class="row"><div class="stack" style="flex:1"><label for="drAmt">Amount paid ($)</label><input class="input" id="drAmt" type="number" min="0" step="1" inputmode="decimal"></div><div class="stack" style="flex:1"><label for="drPhone">Phone (optional)</label><input class="input" id="drPhone" type="tel" autocomplete="off"></div></div>' +
+      '<label for="drGuests">Guest names or note (optional)</label><input class="input" id="drGuests" maxlength="300" autocomplete="off">' +
+      '<div><button class="btn gold" type="submit">Add to the list</button></div></form></details>' +
+      '<details class="panel stack"><summary><b>Bring in Eventbrite buyers</b></summary><p class="small">In Eventbrite, open your event, then <b>Reporting</b>, <b>Attendee summary</b>, and export it as a CSV file. Choose that file here. Importing again later only adds new buyers, never doubles anyone.</p>' +
+      '<input type="file" id="drCsv" accept=".csv,text/csv" aria-label="Eventbrite attendee CSV file"><p class="small muted" id="drCsvMsg"></p></details>' +
+      '<p class="small muted">The list refreshes by itself every 30 seconds, so a second phone at the door stays in step.</p></div></div>');
+    function fmtTime(iso) { try { return new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } }
+    function render() {
+      var live = rows.filter(function (r) { return !r.refunded; }), people = 0, inn = 0, bySrc = {};
+      live.forEach(function (r) { people += +r.qty || 1; if (r.in) inn += +r.qty || 1; bySrc[r.source] = (bySrc[r.source] || 0) + (+r.qty || 1); });
+      $('#drStats').innerHTML = '<div><b>' + people + '</b><span>paid guests</span></div><div><b>' + inn + '</b><span>checked in</span></div><div><b>' + Math.max(0, people - inn) + '</b><span>still to arrive</span></div>' +
+        '<p class="small muted" style="grid-column:1/-1;margin:0">' + (Object.keys(bySrc).map(function (k) { return esc(SRC[k] || k) + ' ' + bySrc[k]; }).join(' · ') || 'No guests yet.') + '</p>';
+      var q = ($('#drFind').value || '').trim().toLowerCase(), qd = q.replace(/\D/g, '');
+      var L = rows.filter(function (r) { if (!q) return true; var t = [r.name, r.email, r.guests, r.note].join(' ').toLowerCase(); return t.indexOf(q) >= 0 || (qd.length >= 3 && String(r.phone || '').replace(/\D/g, '').indexOf(qd) >= 0); })
+        .sort(function (a, b) { return (!!a.in - !!b.in) || String(a.name).localeCompare(String(b.name)); });
+      $('#drList').innerHTML = L.length ? L.map(function (r) {
+        var who = [r.tier, (+r.qty || 1) + ((+r.qty || 1) === 1 ? ' person' : ' people'), r.paid ? '$' + (+r.paid).toFixed(2).replace(/\.00$/, '') : ''].filter(Boolean).map(esc).join(' · ');
+        return '<div class="panel door-row' + (r.in ? ' is-in' : '') + (r.refunded ? ' is-ref' : '') + '"><div class="door-who"><b>' + esc(r.name || 'No name') + '</b> <span class="badge">' + esc(SRC[r.source] || r.source) + '</span>' +
+          '<div class="small">' + who + '</div>' + (r.guests ? '<div class="small muted">With: ' + esc(r.guests) + '</div>' : '') + (r.note ? '<div class="small muted">' + esc(r.note) + '</div>' : '') +
+          (r.phone ? '<div class="small muted">' + esc(r.phone) + '</div>' : '') + '</div><div class="door-act">' +
+          (r.refunded ? '<b class="small door-ref">Refunded. Don’t admit.</b>' : r.in ? '<span class="small">✓ In at ' + esc(fmtTime(r.in)) + '</span><button class="link small" data-dr="uncheck" data-id="' + esc(r.id) + '">Undo</button>'
+            : '<button class="btn gold" data-dr="checkin" data-id="' + esc(r.id) + '">Check in</button>') +
+          (r.source !== 'website' ? '<button class="link small" data-dr="remove" data-id="' + esc(r.id) + '">Remove</button>' : '') + '</div></div>';
+      }).join('') : '<p class="muted">' + (q ? 'No one matches “' + esc(q) + '”.' : 'No guests yet. Website ticket buyers appear here by themselves.') + '</p>';
+    }
+    function load(quiet) {
+      return fetch(CFG.apiUrl + '/api/door?event=' + encodeURIComponent(ev), { headers: { 'x-admin-code': code } })
+        .then(function (r) { if (!r.ok) throw new Error(r.status === 403 ? 'Wrong code' : 'Not available'); return r.json(); })
+        .then(function (j) {
+          $('#drLogin').hidden = true; $('#drMain').hidden = false; rows = j.rows || [];
+          $('#drWhen').textContent = (j.event || '') + (j.when ? ' · ' + j.when : ''); render();
+          if (!timer) timer = setInterval(function () { if (!document.body.contains($('#drMain'))) { clearInterval(timer); return; } if (!document.hidden) load(true); }, 30000);
+        })
+        .catch(function (er) { if (!quiet) toast(er.message || 'Not available'); });
+    }
+    function send(body) {
+      body.event = ev;
+      return fetch(CFG.apiUrl + '/api/door/set', { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin-code': code }, body: JSON.stringify(body) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Couldn’t save that. Try again.'); return j; }); });
+    }
+    $('#drLogin').addEventListener('submit', function (e) { e.preventDefault(); code = $('#drCode').value; load(); });
+    $('#drFind').addEventListener('input', render);
+    $('#drList').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-dr]'); if (!b) return;
+      if (b.dataset.dr === 'remove' && !confirm('Remove this guest from the list?')) return;
+      b.disabled = true;
+      var r = rows.filter(function (x) { return x.id === b.dataset.id; })[0];
+      if (r && b.dataset.dr === 'checkin') { r.in = new Date().toISOString(); render(); }   /* show it at once; the server confirms */
+      send({ action: b.dataset.dr, id: b.dataset.id }).then(function () { return load(true); }).catch(function (er) { toast(er.message); load(true); });
+    });
+    $('#drAdd').addEventListener('submit', function (e) {
+      e.preventDefault(); var name = $('#drName').value.trim(); if (!name) { toast('Add a name.'); return; }
+      var btn = e.target.querySelector('button'); btn.disabled = true;
+      send({ action: 'add', guest: { name: name, qty: $('#drQty').value, source: $('#drSrc').value, paid: $('#drAmt').value, phone: $('#drPhone').value, guests: $('#drGuests').value } })
+        .then(function () { e.target.reset(); $('#drQty').value = 1; toast('Added to the list.'); return load(true); })
+        .catch(function (er) { toast(er.message); }).then(function () { btn.disabled = false; });
+    });
+    $('#drCsv').addEventListener('change', function () {
+      var f = this.files && this.files[0], msg = $('#drCsvMsg'), inp = this; if (!f) return;
+      if (f.size > 3000000) { msg.textContent = 'That file is too big. Export only this event’s attendees.'; return; }
+      var rd = new FileReader();
+      rd.onload = function () {
+        var L = ebFromCsv(String(rd.result || ''));
+        if (L === null) { msg.textContent = 'That doesn’t look like an Eventbrite attendee file. Export the Attendee summary as CSV.'; return; }
+        if (!L.length) { msg.textContent = 'No buyers found in that file yet.'; return; }
+        msg.textContent = 'Bringing in ' + L.length + '…';
+        send({ action: 'import', rows: L }).then(function (j) { msg.textContent = 'Done: ' + j.added + ' new, ' + j.updated + ' already on the list.'; inp.value = ''; return load(true); })
+          .catch(function (er) { msg.textContent = er.message; });
+      };
+      rd.readAsText(f);
     });
   }
   function reviewsAdminPage() {
