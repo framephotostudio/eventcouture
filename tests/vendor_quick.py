@@ -26,10 +26,10 @@ with sync_playwright() as p:
         check(n, not SAVED and 'Still needed' in pg.inner_text('body'), 'phone and other basics are required')
         pg.fill('#v_phone','713 555 0100')
         pg.click('#v_cats .vcat summary >> nth=0'); pg.click('#v_cats .chip >> nth=0')
-        pg.fill('#vCityQ','Houston'); pg.wait_for_timeout(200); pg.click('#v_cities .chip:visible >> nth=0')
+        check(n, pg.eval_on_selector('#v_cities','e=>e.tagName')=='SELECT', 'city is a dropdown'); pg.select_option('#v_cities','Houston, TX')
         pg.check('#v_agree'); pg.click('#submit'); pg.wait_for_selector('.sheet h3', timeout=6000)
         s=SAVED[-1]['listing'] if SAVED else {}
-        check(n, SAVED and s.get('phone')=='713 555 0100' and not s.get('email') and not s.get('ig') and not s.get('site'), 'signed up with no email, Instagram or website')
+        check(n, SAVED and s.get('phone')=='713 555 0100' and not s.get('email') and not s.get('ig') and not s.get('site') and s.get('cities')==['Houston, TX'], 'signed up with no email, Instagram or website')
         check(n, pg.evaluate('document.documentElement.scrollWidth')<=w, 'no sideways scroll')
         check(n, not e, 'no page errors '+str(e[:2])); ctx.close()
     b.close()

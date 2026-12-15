@@ -3913,7 +3913,7 @@
   /* ---------- vendor sign-up (structured, saved as you go) ---------- */
   /* Vendor sign-up, kept short (owner, Dec 14, 2026): only the first box is needed; everything else is optional and folded away. */
   var VFIELDS = [
-    ['Sign up', [['name', 'Business name', 'text', 1], ['phone', 'Business phone', 'text', 1], ['cats', 'What you offer', 'cats', 1], ['cities', 'Cities you serve', 'citylist', 1], ['email', 'Business email', 'text'], ['ig', 'Instagram (like @yourbusiness)', 'text'], ['site', 'Website', 'text'], ['agree', 'I confirm my details are accurate and I\u2019ll keep them up to date', 'check', 1]]],
+    ['Sign up', [['name', 'Business name', 'text', 1], ['phone', 'Business phone', 'text', 1], ['cats', 'What you offer', 'cats', 1], ['cities', 'City you serve', 'cityselect', 1], ['email', 'Business email', 'text'], ['ig', 'Instagram (like @yourbusiness)', 'text'], ['site', 'Website', 'text'], ['agree', 'I confirm my details are accurate and I\u2019ll keep them up to date', 'check', 1]]],
     ['About your business', [['bio', 'Short description', 'area'], ['years', 'Years in business', 'number']]],
     ['Service area', [['radius', 'Travel radius (miles or km)', 'number'], ['travelFee', 'Travel fee (your currency, 0 if none)', 'number']]],
     ['Packages and prices', [['pkgName', 'Main package name', 'text'], ['pkgIncl', 'What it includes', 'area'], ['priceType', 'How it’s priced', 'select:Fixed price|Starting at|Per person|Per hour'], ['price', 'Price (your currency)', 'number'], ['minSpend', 'Minimum spend (your currency)', 'number'], ['peak', 'Weekend or peak-season increase (%)', 'number'], ['overtime', 'Overtime rate per hour (your currency)', 'number']]],
@@ -4387,6 +4387,12 @@
       if (f[2].indexOf('select:') === 0) return '<select class="input" id="' + id + '" aria-label="' + esc(f[1]) + '"><option value="">Choose</option>' + f[2].slice(7).split('|').map(function (o) { return '<option' + (val === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>';
       var opts = f[2] === 'cats' ? Object.keys(D.CATEGORIES).filter(function (k) { return ['restaurantFood', 'restaurantDrinks', 'cakeFee', 'tableDecor', 'permits'].indexOf(k) < 0; }).map(function (k) { return D.CATEGORIES[k].name.split(' (')[0]; }) : f[2] === 'citylist' ? D.CITIES.map(function (c) { return c.name; }) : f[2] === 'styles' ? D.STYLES.map(function (s) { return s.name; }) : f[2] === 'types' ? D.EVENT_TYPES.map(function (t) { return t.name; }).concat(Object.keys(D.CULTURES).map(function (k) { return D.CULTURES[k].name; })) : null;
       var chip = function (o, extra) { return '<button type="button" class="chip"' + (extra || '') + ' aria-pressed="' + ((val || []).indexOf(o) >= 0) + '">' + esc(o) + '</button>'; };
+      /* Sign-up city: one simple dropdown (owner, Dec 14, 2026). US cities first, then other countries. */
+      if (f[2] === 'cityselect') { var cur = (val || [])[0] || '', byC = {};
+        D.CITIES.filter(function (c) { return !/^Other /.test(c.name); }).forEach(function (c) { var co = c.country || E.countryOf(c.name).id; (byC[co] = byC[co] || []).push(c.name); });
+        var cos = Object.keys(byC).sort(function (a, b) { return (b === 'US') - (a === 'US') || a.localeCompare(b); });
+        return '<select class="input" id="' + id + '" aria-label="' + esc(f[1]) + '"><option value="">Choose your city</option>' + cos.map(function (co) { var c0 = D.COUNTRIES.filter(function (x) { return x.id === co; })[0];
+          return '<optgroup label="' + esc(c0 ? c0.name : co) + '">' + byC[co].sort().map(function (n) { return '<option' + (n === cur ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</optgroup>'; }).join('') + '</select>'; }
       /* Cities: choose the country, then search; only that country's cities show. Picked cities always show. */
       if (f[2] === 'citylist') { var mine = (val || []), co0 = mine.length ? E.countryOf(mine[0]).id : 'US';
         return '<div class="vcity"><div class="grid2"><select class="input" id="vCountry" aria-label="Country">' + D.COUNTRIES.map(function (c) { return '<option value="' + c.id + '"' + (c.id === co0 ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select><input class="input" id="vCityQ" type="search" placeholder="Search cities" aria-label="Search cities" autocomplete="off"></div>' +
@@ -4411,7 +4417,7 @@
     function collect() {
       VFIELDS.forEach(function (s) { s[1].forEach(function (f) { var el = document.getElementById('v_' + f[0]); if (!el) return;
         if (el.hasAttribute('data-multi')) v[f[0]] = $$('[aria-pressed="true"]', el).map(function (b) { return b.textContent; });
-        else if (f[2] === 'check') v[f[0]] = el.checked; else v[f[0]] = el.value; }); });
+        else if (f[2] === 'check') v[f[0]] = el.checked; else if (f[2] === 'cityselect') v[f[0]] = el.value ? [el.value] : []; else v[f[0]] = el.value; }); });
       store.set('vendor', v); var p = Math.round(done() * 100); $('#pct').textContent = p + '%'; $('#bar').style.width = p + '%';
     }
     $('#main').addEventListener('input', collect); $('#main').addEventListener('change', collect);
