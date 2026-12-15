@@ -1,10 +1,10 @@
-/* Event Couture analytics: Google Analytics 4, the same property as Face Couture, so both sites show up together
-   (every Event Couture event carries app_name = event_couture, and pages live under /eventcouture/).
+/* Event Couture analytics: Google Analytics 4, its own property ("Event Couture"), separate from Face Couture
+   (every Event Couture event still carries app_name = event_couture, and pages live under /eventcouture/).
    Only page names, button names and general choices are sent: never names, guest lists, photos, typed descriptions or
    event ids. Nothing is sent when the browser asks not to be tracked, for bots and crawlers, or anywhere but the live site. */
 (function () {
   'use strict';
-  var GA_ID = 'G-JNY27DLF0Z';
+  var GA_ID = 'G-VLSND26TFL';
   var noop = function () {};
   window.ecTrack = noop;
   try {
