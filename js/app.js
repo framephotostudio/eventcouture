@@ -1373,6 +1373,7 @@
     }).join('') + '</nav>';
     var lockedTab = preview(ev) && LOCKED_TABS[tab];
     var body = lockedTab ? '<div class="stack"><div class="lock-card big"><h3>' + esc(LOCKED_TABS[tab]) + '</h3><p class="muted">Keep your plan to invite guests, track RSVPs and plan together. Your look and estimates stay exactly as they are.</p><button class="btn" data-keep>Keep my plan</button></div></div>' : (TAB_VIEWS[tab] || TAB_VIEWS.overview)(ev, b);
+    if (pkgLocked(ev) && tab !== 'budget') body = maskPicks(ev, body);   /* the venue and vendors it found show once the plan is kept (our own Event Couture Picks always show) */
     var keepBar = true ? '' : '<div class="keep-note small muted"><span>' + (CFG.app ? 'Planning is free.' : CFG.launchFree ? 'Planning and keeping your plan are free until ' + freeUntilText() + ', and plans started by then stay free.' : 'Planning is free. You pay once, ' + usd2(E.passFor(ev.guests).price) + ', only when you share your invitation or save your plan.') + '</span><button class="link small quiet" id="keepNoteX" aria-label="Hide this note">Got it</button></div>';
     frame(head + keepBar + groupBar + '<div class="workspace">' + rail + '<section id="tab" class="stack-lg" style="min-width:0">' + body + '</section></div>' + nextBar(ev, b, tab));
     bindNextBar(ev, b, tab, function () { planView(ev, tab); });
@@ -2240,7 +2241,32 @@
   var AUTO_PKG = false, PKG_BUSY = false;   /* PKG_BUSY: a second tap while a package is being made is ignored */
   function AREA_LINE(ev) { if (ev.setting === 'home' && !ev.settingOpen) return '';   /* at home: no venue to place */
     return '<p class="small pkg-area">Venue area: <b>' + esc(ev.area || 'Anywhere in ' + ev.city.split(',')[0]) + '</b>' + (!ev.area && (D.UPSCALE_AREAS || {})[ev.city] ? ', starting with ' + esc(D.UPSCALE_AREAS[ev.city]) : '') + (ev.sample ? '' : ' <button class="link small" id="pkgArea">Change area</button>') + '</p>'; }
+  /* Dec 15, 2026 (owner): the packages are the paid part. Her look, budget and plan are free; the 3 packages with the real
+     venue and vendors unlock when she keeps her plan, so nobody gets the packages first and leaves. Samples, kept plans,
+     plans from the free launch and the apps (free there) are never locked. */
+  function pkgLocked(ev) { return !ev.sample && !isKept(ev) && !passFree() && (ev.packages || []).length > 0; }
+  function maskPicks(ev, html, all) {
+    (ev.shortlist || []).forEach(function (o) { if (o.rec && !all) return; [o.name, o.address, o.phone].forEach(function (v) { if (v && String(v).length > 2) html = html.split(esc(String(v))).join('\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022'); }); });
+    return html;
+  }
+  function pkgLockCard(ev) {
+    var pass = E.passFor(ev.guests), n = (ev.packages || []).length;
+    return '<div class="pkg-lock"><p class="eyebrow">Your ' + (n === 1 ? 'package is' : n + ' packages are') + ' ready</p><h3>Unlock your packages</h3>' +
+      '<p class="small">We picked a top-rated venue and vendors for ' + esc(ev.name) + ' in ' + esc((ev.city || '').split(',')[0]) + ', side by side with prices. One payment of <b>' + usd2(pass.price) + '</b> unlocks them, plus booking help, your invitation, RSVPs and a PDF of your plan until ' + esc(accessUntil(ev)) + '. No subscription.</p>' +
+      '<button type="button" class="btn gold" data-keepend>Unlock my packages, ' + usd2(pass.price) + '</button></div>';
+  }
   function packagePanel(ev, b, more) {
+    var h = packagePanelOpen(ev, b, more);
+    if (!pkgLocked(ev)) return h;
+    var tag = '<div class="panel stack pkg" id="pkg">';
+    if (h.indexOf(tag) !== 0 || h.slice(-6) !== '</div>') return h;
+    var body = h.slice(tag.length, -6);
+    /* the blur is only the look: names, addresses, phones and links are taken out of the page too, so nothing can be copied */
+    body = maskPicks(ev, body, true);
+    body = body.replace(/href="[^"#][^"]*"/g, 'href="#"').replace(/<img[^>]*>/g, '');
+    return '<div class="panel stack pkg pkg-locked" id="pkg">' + pkgLockCard(ev) + '<div class="pkg-lockwrap" inert aria-hidden="true">' + body + '</div></div>';
+  }
+  function packagePanelOpen(ev, b, more) {
     var cats = pkgCats(ev, b), pks = ev.packages || [];
     if (!cats.length) return bookingsPanel(ev, b);
     var bookedN = cats.filter(function (c) { return statusOf(ev, c.cat) === 'booked'; }).length;
@@ -2462,7 +2488,7 @@
   /* End of the plan: once she has her package, a clear way to keep it, with the price (Dec 15, 2026: owner asked that people
      can pay once they reach the end of the plan). Hidden for samples, kept plans and free plans. */
   function keepEndCard(ev, inSheet) {
-    if (ev.sample || isKept(ev) || passFree()) return '';
+    if (ev.sample || isKept(ev) || passFree() || pkgLocked(ev)) return '';
     var pass = E.passFor(ev.guests);
     return '<div class="keep-end' + (inSheet ? ' in-sheet' : '') + '"><div class="keep-end-t"><b>Keep this plan, ' + usd2(pass.price) + ' one time</b><span class="small muted">Save it as a PDF, send your invitation, collect RSVPs and keep every detail until ' + esc(accessUntil(ev)) + '. No subscription.</span></div><button type="button" class="btn gold" data-keepend>Keep my plan</button></div>';
   }

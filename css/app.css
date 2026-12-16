@@ -1471,3 +1471,10 @@ body:has(.sheet-back) .ec-text, body:has(.loader:not(.done)) .ec-text { display:
 .keep-end .btn { flex: 0 0 auto; }
 .keep-end.in-sheet { margin: 6px 0 16px; }
 @media (max-width: 520px) { .keep-end .btn { width: 100%; } }
+/* Packages unlock with the plan (Dec 15, 2026) */
+.pkg-locked { position: relative; }
+.pkg-lock { position: relative; z-index: 2; display: grid; gap: 8px; justify-items: start; padding: 18px; border: 1px solid var(--champagne); border-radius: var(--r-md); background: var(--surface); box-shadow: 0 10px 30px rgba(60, 20, 30, .12); }
+.pkg-lock h3 { margin: 0; }
+.pkg-lock p { margin: 0; }
+.pkg-lockwrap { filter: blur(7px); pointer-events: none; user-select: none; -webkit-user-select: none; max-height: 520px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+@media (max-width: 520px) { .pkg-lock .btn { width: 100%; } }

@@ -1,4 +1,4 @@
-# End of the plan asks to keep it, with the price (Dec 15, 2026): python3 tests/keep_end.py <folder>
+# The packages unlock with the plan, with the price (Dec 15, 2026): python3 tests/keep_end.py <folder>
 from playwright.sync_api import sync_playwright
 import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import _open  # noqa
 import json, sys, hashlib
@@ -15,6 +15,7 @@ def cfg(route):   # the live site: real payments on
     r=route.fetch(); t=r.text().replace("apiUrl: ''","apiUrl: 'http://api.test'").replace("preview: true","preview: false").replace("launchFree: true","launchFree: false").replace("stripe: false","stripe: true")
     route.fulfill(response=r, body=t)
 fails=[]
+def ev_chosen(pg): return pg.evaluate("Object.values(JSON.parse(localStorage['ec.events'])).some(x=>x.pkgConfirmed)")
 def check(n, ok, what):
     print(n, 'OK ' if ok else 'FAIL', what)
     if not ok: fails.append(n+' '+what)
@@ -29,21 +30,37 @@ with sync_playwright() as p:
         pg.click('.concept button >> nth=0'); pg.wait_for_selector('.plan-head')
         base='#/'+'/'.join(pg.url.split('#/')[1].split('/')[:2])
         pg.goto(U+base+'/budget'); pg.wait_for_selector('[data-pkuse]', timeout=15000); pg.wait_for_timeout(500)
-        check(n, pg.query_selector('.keep-end') is None, 'no keep card before a package is chosen')
-        pg.click('[data-pkuse] >> nth=0'); pg.wait_for_timeout(800); pg.query_selector('.sheet [data-close]') and pg.click('.sheet [data-close] >> nth=-1')
-        pg.wait_for_selector('#pkg .keep-end', timeout=5000); pg.query_selector('#pkg .keep-end').scroll_into_view_if_needed(); pg.wait_for_timeout(200)
-        t=pg.inner_text('#pkg .keep-end'); check(n, '$' in t and 'one time' in t and 'Keep my plan' in t, 'package chosen: the plan offers to keep it, with the price: '+t.split('\n')[0])
-        check(n, pg.evaluate("document.querySelector('#pkg .keep-end').getBoundingClientRect().top < document.querySelector('#pkg .pkg-final').getBoundingClientRect().top"), 'shown at the top of the final package, before booking')
-        pg.screenshot(path=f'{OUT}/keep_card_{n}.png')
-        pg.click('#pkg [data-keepend]'); pg.wait_for_selector('#keepPay', timeout=5000)
-        check(n, 'Pay $' in pg.inner_text('#keepPay'), 'Keep my plan opens checkout: '+pg.inner_text('#keepPay'))
-        pg.screenshot(path=f'{OUT}/keep_pay_{n}.png')
+        names=pg.evaluate("Object.values(JSON.parse(localStorage['ec.events'])).flatMap(x=>(x.shortlist||[]).map(o=>o.name))")
+        check(n, pg.query_selector('#pkg.pkg-locked .pkg-lock') is not None, 'packages are locked until the plan is kept')
+        t=pg.inner_text('.pkg-lock'); check(n, 'Unlock my packages, $' in t and 'No subscription' in t, 'the lock shows the price: '+t.split('\n')[-1])
+        check(n, pg.evaluate("getComputedStyle(document.querySelector('.pkg-lockwrap')).filter").startswith('blur') and pg.evaluate("document.querySelector('.pkg-lockwrap').inert===true"), 'vendor names are blurred and can\'t be tapped or tabbed to')
+        vis=pg.inner_text('#pkg'); leak=[nm for nm in names if nm and nm in vis]; check(n, not leak, 'no vendor name is readable on the page '+str(leak[:4]))
+        tabs=pg.evaluate("[...document.querySelectorAll('.rail a, .groupbar a')].map(a=>a.getAttribute('href')).filter((h,i,a)=>h&&h.indexOf('#/e/')===0&&a.indexOf(h)===i)")
+        leaks=[]
+        for hr in tabs:
+            pg.goto(U+hr); pg.wait_for_timeout(700); txt=pg.inner_text('main') if pg.query_selector('main') else pg.inner_text('body')
+            lk=[nm for nm in names if nm and nm in txt]
+            recs=pg.evaluate("Object.values(JSON.parse(localStorage['ec.events'])).flatMap(x=>(x.shortlist||[]).filter(o=>o.rec).map(o=>o.name))")
+            lk=[nm for nm in lk if nm not in recs]
+            if lk: leaks.append((hr.split('/')[-1], lk[:2], txt[max(0,txt.find(lk[0])-150):txt.find(lk[0])+60].replace('\n',' | ')))
+        print('LEAKS', leaks)
+        pg.goto(U+base+'/budget'); pg.wait_for_selector('#pkg', timeout=10000); pg.wait_for_timeout(400)
+        try: pg.click('[data-pkuse] >> nth=0', timeout=1500); clicked=True
+        except Exception: clicked=False
+        check(n, not clicked, 'Choose this package can\'t be used before paying')
+        check(n, pg.query_selector('.keep-end') is None, 'no second pay card while locked')
+        pg.query_selector('.pkg-lock').scroll_into_view_if_needed(); pg.screenshot(path=f'{OUT}/lock_{n}.png')
+        pg.click('.pkg-lock [data-keepend]'); pg.wait_for_selector('#keepPay', timeout=5000)
+        check(n, 'Pay $' in pg.inner_text('#keepPay'), 'Unlock opens Stripe checkout: '+pg.inner_text('#keepPay'))
         pg.click('.sheet [data-close] >> nth=-1'); pg.wait_for_timeout(300)
-        check(n, pg.query_selector('.sheet') is None, 'Not now closes it, and planning goes on')
-        # a kept plan no longer shows the card
-        pg.evaluate("Object.keys(JSON.parse(localStorage['ec.events'])).forEach(function(id){var a=JSON.parse(localStorage['ec.events']);a[id].paid={price:39,max:100,at:new Date().toISOString()};localStorage['ec.events']=JSON.stringify(a);})")
+        check(n, pg.query_selector('.sheet') is None, 'Not now closes it')
+        # after paying: unlocked, the packages work
+        pg.evaluate("(function(){var a=JSON.parse(localStorage['ec.events']);Object.keys(a).forEach(function(id){a[id].paid={price:19.99,max:100,at:new Date().toISOString()};});localStorage['ec.events']=JSON.stringify(a);})()")
         pg.reload(); pg.wait_for_selector('#pkg', timeout=10000); pg.wait_for_timeout(400)
-        check(n, pg.query_selector('.keep-end') is None, 'kept plans never see the card')
+        check(n, pg.query_selector('.pkg-locked') is None and pg.query_selector('.pkg-lock') is None, 'a kept plan shows its packages')
+        pg.click('[data-pkuse] >> nth=0'); pg.wait_for_timeout(600); pg.query_selector('.sheet [data-close]') and pg.click('.sheet [data-close] >> nth=-1')
+        check(n, ev_chosen(pg), 'and she can choose one')
+        check(n, pg.query_selector('.keep-end') is None, 'kept plans never see a pay card')
         sw=pg.evaluate('document.documentElement.scrollWidth')<=w+1; check(n, sw, 'no sideways scroll')
         check(n, not e, 'no page errors '+str(e))
         ctx.close()
