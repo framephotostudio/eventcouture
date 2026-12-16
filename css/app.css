@@ -1465,3 +1465,9 @@ body:has(.sheet-back) .ec-text, body:has(.loader:not(.done)) .ec-text { display:
 .door-act{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .door-row.is-in{opacity:.6}.door-row.is-ref{border-color:#b3261e}.door-ref{color:#b3261e}
 .door details summary{cursor:pointer}
+/* End of the plan: keep it, with the price (Dec 15, 2026) */
+.keep-end { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 14px 0 10px; padding: 14px 16px; border: 1px solid var(--champagne); border-radius: var(--r-md); background: var(--tint); }
+.keep-end-t { display: grid; gap: 3px; flex: 1 1 240px; min-width: 0; }
+.keep-end .btn { flex: 0 0 auto; }
+.keep-end.in-sheet { margin: 6px 0 16px; }
+@media (max-width: 520px) { .keep-end .btn { width: 100%; } }

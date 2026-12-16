@@ -115,7 +115,7 @@
       else if (b = t.closest('#speak')) track('voice_input');
       else if (b = t.closest('#later')) track('save_for_later', { step: page });
       else if (b = t.closest('#more')) track('concepts_more');
-      else if (b = t.closest('#keepBtn, [data-keep]')) track('keep_plan_open', { from: page });
+      else if (b = t.closest('#keepBtn, [data-keep], [data-keepend]')) { /* counted inside the Keep sheet itself, so every way in is counted once */ }
       else if (b = t.closest('#cmpLevels')) track('levels_compare');
       else if (b = t.closest('[data-pick]')) track('level_chosen', { level: b.dataset.pick });
       else if (b = t.closest('[data-pickwhere]')) track('where_chosen', { setting: b.dataset.pickwhere });

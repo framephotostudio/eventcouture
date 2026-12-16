@@ -1306,6 +1306,7 @@
   function usdSign() { return E.currency() === 'USD' && E.symOf('USD') === '$' ? '$' : 'US$'; }
   function usd2(n) { return usdSign() + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function keepSheet(ev, why, onDone) {
+    T('keep_plan_open', { from: (location.hash.split('/').pop() || 'plan'), why: why || 'keep' });
     var pass = E.passFor(ev.guests), FREE = passFree(), CARD = !FREE && passCard();
     /* In the iPhone and Android apps, keeping a plan is free until in-app purchase is connected, so no prices are shown there. */
     sheet('<h3>' + esc(why || 'Keep your plan') + '</h3><p class="muted">' + (FREE ? 'Keeping ' + esc(ev.name) + ' is free' + (CFG.app ? '' : OWNER_FREE ? ' (owner testing on this device)' : ' for a limited time') + '. Guests never pay to view, RSVP or vote.' : 'One payment for ' + esc(ev.name) + ', ' + esc(pass.label.toLowerCase()) + '. No subscription. Guests never pay to view, RSVP or vote.') + '</p>' +
@@ -2297,7 +2298,7 @@
     if (!open.length) return '<div class="panel stack pkg" id="pkg">' + PKG_STEPS(4) + '<div class="pkg-top"><h3>Everything is booked</h3></div><div class="meter"><i style="width:100%"></i></div><p class="pkg-guide">All ' + cats.length + ' parts of your package are booked. Next, invite your guests.</p><a class="btn gold block" href="#/e/' + esc(ev.id) + '/invite">Invite my guests</a>' + summary + (more ? '</div>' + more + '<!--more--><div class="panel stack pkg pkg-list">' : '') + all + '</div>';
     /* Step 3: one vendor at a time. */
     var next = open.find(function (c) { return skipped.indexOf(c.cat) < 0; }) || open[0], x = bizOf(cp, next.cat), pos = cats.indexOf(next) + 1;
-    return '<div class="panel stack pkg" id="pkg">' + PKG_STEPS(3) + '<div class="pkg-top"><h3>Your final package: ' + (function () { var k = Math.min(ev.pkgChosen || 0, pks.length - 1); return PKG_TIER[k] ? esc(tierName(PKG_TIER[k])) : 'Package ' + (k + 1); })() + '</h3><span class="small muted num">' + bookedN + ' of ' + cats.length + ' booked</span></div><div class="meter"><i style="width:' + Math.round(bookedN / cats.length * 100) + '%"></i></div>' +
+    return '<div class="panel stack pkg" id="pkg">' + PKG_STEPS(3) + '<div class="pkg-top"><h3>Your final package: ' + (function () { var k = Math.min(ev.pkgChosen || 0, pks.length - 1); return PKG_TIER[k] ? esc(tierName(PKG_TIER[k])) : 'Package ' + (k + 1); })() + '</h3><span class="small muted num">' + bookedN + ' of ' + cats.length + ' booked</span></div><div class="meter"><i style="width:' + Math.round(bookedN / cats.length * 100) + '%"></i></div>' + keepEndCard(ev) +
       (ev.date || ev.dateFrom || ev.sample ? '<div class="note small pkg-final"><b>Next: book it.</b> Contact each one, agree on the price, then tap <b>I booked it</b>. We\u2019ll take you through them one at a time.</div>' : '<div class="note small pkg-final pkg-date"><span><b>Next: book it.</b> Set your date first so each vendor can check they\u2019re free.</span> <button class="btn small" data-pkwhen>Set your date</button></div>') +
       conciergeCard(ev, cats) +
       '<div class="pkg-next" data-pkrow="' + next.cat + '"><p class="eyebrow">Next up · ' + pos + ' of ' + cats.length + '</p><h3>' + esc(catName(next.cat, ev)) + '</h3>' +
@@ -2446,7 +2447,7 @@
       rideRow(ev, b, false) +
       '<div class="pkg-sum-t"><span>' + (d.booked === d.rows.length ? 'Package total, all booked' : 'Package total') + '<span class="small muted pkg-sum-note">' + (d.askN ? 'Not counting ' + plural(d.askN, 'line') + ' priced on request. ' : '') + 'Your plan\u2019s estimate (' + money(b.total) + ') ' + (d.askN ? 'adds estimates for those and ' : 'also ') + 'keeps a 10% cushion for surprises.</span>' + (ev.budget ? ' <span class="small muted">(budget ' + money(ev.budget) + ')</span>' : '') + '</span><b class="num">' + money(d.total) + '</b></div>' +
       '<p class="small muted">' + d.booked + ' of ' + d.rows.length + ' booked' + (d.removed.length ? ' \u00b7 Not needed: ' + d.removed.map(esc).join(', ') : '') + '</p>' +
-      '<p class="small">This is your package. Save it as a PDF, email it to yourself or forward it to a co-host anytime, booked or not.</p><div class="row pkg-sum-acts"><button class="btn gold small" data-pksum="pdf">Save as PDF</button><button class="btn ghost small" data-pksum="mail">Email it</button><button class="btn ghost small" data-pksum="share">Share</button></div>' + nextRow(ev) + '</div>';
+      keepEndCard(ev) + '<p class="small">' + (isKept(ev) || ev.sample || passFree() ? 'This is your package. Save it as a PDF, email it to yourself or forward it to a co-host anytime, booked or not.' : 'Keep your plan to save it as a PDF, email it or forward it to a co-host, booked or not.') + '</p><div class="row pkg-sum-acts"><button class="btn gold small" data-pksum="pdf">Save as PDF</button><button class="btn ghost small" data-pksum="mail">Email it</button><button class="btn ghost small" data-pksum="share">Share</button></div>' + nextRow(ev) + '</div>';
   }
   /* After the package: the next things to do, one tap each, so she never has to look for them. */
   function nextSteps(ev) {
@@ -2458,13 +2459,21 @@
       ['timeline', 'See your checklist', 'What to book and buy, with dates', base + '/timeline']
     ].filter(Boolean);
   }
+  /* End of the plan: once she has her package, a clear way to keep it, with the price (Dec 15, 2026: owner asked that people
+     can pay once they reach the end of the plan). Hidden for samples, kept plans and free plans. */
+  function keepEndCard(ev, inSheet) {
+    if (ev.sample || isKept(ev) || passFree()) return '';
+    var pass = E.passFor(ev.guests);
+    return '<div class="keep-end' + (inSheet ? ' in-sheet' : '') + '"><div class="keep-end-t"><b>Keep this plan, ' + usd2(pass.price) + ' one time</b><span class="small muted">Save it as a PDF, send your invitation, collect RSVPs and keep every detail until ' + esc(accessUntil(ev)) + '. No subscription.</span></div><button type="button" class="btn gold" data-keepend>Keep my plan</button></div>';
+  }
   function nextRow(ev) {
     if (ev.sample) return '';
     return '<div class="pkg-next"><p class="eyebrow">What\u2019s next</p><div class="pkg-next-g">' + nextSteps(ev).map(function (x) { return '<a class="pkg-next-a" href="' + x[3] + '" data-next="' + x[0] + '"><b>' + esc(x[1]) + '</b><span class="small muted">' + esc(x[2]) + '</span><span class="pkg-next-arr" aria-hidden="true">\u2192</span></a>'; }).join('') + '</div></div>';
   }
-  function nextSheet(ev, k) {
-    sheet('<p class="eyebrow">\u2713 Package ' + (k + 1) + ' is yours</p><h3>What would you like to do next?</h3><div class="pkg-next-g">' + nextSteps(ev).map(function (x) { return '<a class="pkg-next-a" href="' + x[3] + '" data-next="' + x[0] + '" data-close><b>' + esc(x[1]) + '</b><span class="small muted">' + esc(x[2]) + '</span><span class="pkg-next-arr" aria-hidden="true">\u2192</span></a>'; }).join('') + '</div><button class="btn ghost block" data-close>Book my vendors first</button>', function (el) {
+  function nextSheet(ev, k, rr) {
+    sheet('<p class="eyebrow">\u2713 Package ' + (k + 1) + ' is yours</p>' + keepEndCard(ev, true) + '<h3>What would you like to do next?</h3><div class="pkg-next-g">' + nextSteps(ev).map(function (x) { return '<a class="pkg-next-a" href="' + x[3] + '" data-next="' + x[0] + '" data-close><b>' + esc(x[1]) + '</b><span class="small muted">' + esc(x[2]) + '</span><span class="pkg-next-arr" aria-hidden="true">\u2192</span></a>'; }).join('') + '</div><button class="btn ghost block" data-close>Book my vendors first</button>', function (el, close) {
       $$('[data-next]', el).forEach(function (a) { a.addEventListener('click', function () { T('next_step', { step: a.dataset.next, from: 'package_sheet' }); }); });
+      var ke = $('[data-keepend]', el); if (ke) ke.addEventListener('click', function () { close(); keepSheet(ev, 'Keep your plan', rr || function () {}); });
     });
   }
   /* The playlist and optional add-ons, right in the package. */
@@ -2592,7 +2601,7 @@
     $$('[data-pkuse]').forEach(function (bt) { bt.addEventListener('click', function () {
       if (lockSample(ev)) return; var k = +bt.dataset.pkuse, pk = ev.packages[k]; T('package_chosen', { package: k + 1, of: ev.packages.length, event_type: ev.type }); ev.pkgChosen = k; ev.pkgView = k; ev.pkgConfirmed = true; ev.pkgSkipped = []; if (PKG_TIER[k] && ev.tier !== 'F') ev.tier = PKG_TIER[k];
       Object.keys(pk.items).forEach(function (cat) { if (!savedFor(ev, cat).some(function (x) { return isBooked(ev, cat, x); })) setPick(ev, cat, pk.items[cat]); syncPrice(ev, cat); });
-      save(); rerender(); var el = $('#pkg'); if (el) el.scrollIntoView({ block: 'start' }); var first = !ev.nextShown; ev.nextShown = true; save(); if (first) nextSheet(ev, k); else toast((PKG_TIER[k] ? tierName(PKG_TIER[k]) : 'Package ' + (k + 1)) + ' it is. Now let\u2019s book it, one at a time.');
+      save(); rerender(); var el = $('#pkg'); if (el) el.scrollIntoView({ block: 'start' }); var first = !ev.nextShown; ev.nextShown = true; save(); if (first) nextSheet(ev, k, rerender); else toast((PKG_TIER[k] ? tierName(PKG_TIER[k]) : 'Package ' + (k + 1)) + ' it is. Now let\u2019s book it, one at a time.');
     }); });
     $$('[data-pkdel]').forEach(function (bt) { bt.addEventListener('click', function () {
       if (lockSample(ev)) return; var k = +bt.dataset.pkdel, pk = ev.packages[k];
@@ -2614,6 +2623,7 @@
     };
     $$('[data-pkaddnow]').forEach(function (bt) { bt.addEventListener('click', function () { if (bt.disabled) return; bt.disabled = true; addExtra(bt.dataset.pkaddnow); }); });
     $$('[data-pkextras]').forEach(function (bt) { bt.addEventListener('click', function () { if (lockSample(ev)) return; extrasSheet(ev, E.budget(ev, ev.tier), addExtra); }); });
+    $$('[data-keepend]').forEach(function (bt) { bt.addEventListener('click', function () { keepSheet(ev, 'Keep your plan', rerender); }); });
     $$('[data-pksum]').forEach(function (bt) { bt.addEventListener('click', function () { var k = bt.dataset.pksum; if (ev.sample || isKept(ev)) return pkgSumAction(ev, k); keepSheet(ev, 'Keep your plan to save or share your package', function () { rerender(); pkgSumAction(ev, k); }); }); });
     $$('[data-pkskip]').forEach(function (bt) { bt.addEventListener('click', function () { if (lockSample(ev)) return; ev.pkgSkipped = (ev.pkgSkipped || []).filter(function (c) { return c !== bt.dataset.pkskip; }).concat([bt.dataset.pkskip]); save(); rerender(); }); });
     $$('[data-cq]').forEach(function (bt) { bt.addEventListener('click', function () { if (lockSample(ev)) return; T('concierge_open', { event_type: ev.type }); conciergeSheet(ev, rerender); }); });
