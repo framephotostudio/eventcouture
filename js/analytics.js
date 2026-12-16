@@ -16,7 +16,7 @@
     try { var om = /[?&]ec_owner=([01])/.exec(location.search); if (om) localStorage.setItem('ec.owner', om[1]); owner = localStorage.getItem('ec.owner') === '1'; } catch (e) {}
     /* Bots and crawlers stay out of the numbers: automated browsers and known crawlers are never counted. */
     var ua = navigator.userAgent || '';
-    var bot = navigator.webdriver === true || /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|scrap|fetch|python|curl|wget|phantom|puppeteer|playwright|selenium|chrome-lighthouse|gtmetrix|pingdom|uptime|monitor|facebookexternalhit|embedly|quora link|whatsapp|telegram|discord|skype|bingpreview|yandex|baidu|semrush|ahrefs|mj12|dotbot|petal|bytespider|gptbot|claude|perplexity|ccbot|amazonbot|applebot/i.test(ua) || !navigator.languages || navigator.languages.length === 0;
+    var bot = navigator.webdriver === true || /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|scrap|fetch|python|curl|wget|phantom|puppeteer|playwright|selenium|chrome-lighthouse|gtmetrix|pingdom|uptime|monitor|facebookexternalhit|embedly|quora link|whatsapp|telegram|discord|skype|bingpreview|yandex|baidu|semrush|ahrefs|mj12|dotbot|petal|bytespider|gptbot|chatgpt|oai-searchbot|openai|claude|perplexity|ccbot|amazonbot|applebot/i.test(ua) || !navigator.languages || navigator.languages.length === 0;
     if (!live || optOut || owner || bot || !/^G-[A-Z0-9]{6,}$/.test(GA_ID)) return;
     window.dataLayer = window.dataLayer || [];
     window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
