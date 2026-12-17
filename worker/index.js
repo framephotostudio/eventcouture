@@ -887,7 +887,7 @@ async function checkout(env, b, url, json) {
 /* ---------- Event Pass: Stripe Checkout for keeping a plan on the website ----------
    The price is worked out here from the guest count (the same tiers as PASSES in js/data.js, checked by tests/pass_checkout.py),
    never taken from the browser. The pass is marked paid only by Stripe's signed webhook; the browser then asks /api/pass/<ref>. */
-const PASS_TIERS = [['Intimate', 50, 999], ['Celebration', 100, 1999], ['Grand', 200, 3999], ['Signature', 350, 5999], ['Premier', 500, 7999], ['Luxe', 1000, 9999], ['Elite', 2000, 14999], ['Spectacular', 5000, 19999], ['Mega Event', 10000, 34999]];
+const PASS_TIERS = [['Intimate', 50, 999], ['Celebration', 100, 1999], ['Grand', 200, 2499], ['Signature', 350, 5999], ['Premier', 500, 7999], ['Luxe', 1000, 9999], ['Elite', 2000, 14999], ['Spectacular', 5000, 19999], ['Mega Event', 10000, 34999]];
 function passTier(guests) {
   const g = Math.max(1, Math.ceil(+guests || 1));
   for (const [name, max, cents] of PASS_TIERS) if (g <= max) return { name, max, cents };

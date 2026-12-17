@@ -35,8 +35,8 @@ assert.equal((await post('/api/pass/checkout', { ev: 'abc123xyz', guests: 150, p
 assert.equal((await post('/api/pass/checkout', { ev: 'other', guests: 150, prev: ref2 })).status, 404, 'another plan’s pass cannot be the base');
 assert.equal((await post('/api/pass/checkout', { ev: 'abc123xyz', guests: 90, prev: ref2 })).status, 409, 'already covered');
 r = await post('/api/pass/checkout', { ev: 'abc123xyz', guests: 150, prev: ref2 }); assert.equal(r.status, 200);
-f = new URLSearchParams(calls[calls.length - 1].o.body); assert.equal(f.get('line_items[0][price_data][unit_amount]'), '2000', '$39.99 - $19.99');
-p = evt('evt_p2', r.body.ref, 2000); await hook(p, sign(p)); ps = (await get('/api/pass/' + r.body.ref)).body.pass; assert.equal(ps.paid, true); assert.equal(ps.max, 200); assert.equal(ps.price, 39.99);
+f = new URLSearchParams(calls[calls.length - 1].o.body); assert.equal(f.get('line_items[0][price_data][unit_amount]'), '500', '$24.99 - $19.99');
+p = evt('evt_p2', r.body.ref, 500); await hook(p, sign(p)); ps = (await get('/api/pass/' + r.body.ref)).body.pass; assert.equal(ps.paid, true); assert.equal(ps.max, 200); assert.equal(ps.price, 24.99);
 // refund marks it
 p = JSON.stringify({ id: 'evt_p3', type: 'charge.refunded', data: { object: { id: 'ch_1', metadata: { kind: 'pass', ref: ref2 } } } }); await hook(p, sign(p));
 assert.equal((await get('/api/pass/' + ref2)).body.pass.refunded, true);

@@ -11,7 +11,7 @@ t('pass tiers match the approved prices', () => {
   assert.equal(E.passFor(50).price, 9.99);
   assert.equal(E.passFor(51).price, 19.99);
   assert.equal(E.passFor(100).price, 19.99);
-  assert.equal(E.passFor(200).price, 39.99);
+  assert.equal(E.passFor(200).price, 24.99);
   assert.equal(E.passFor(350).price, 59.99);
   assert.equal(E.passFor(500).price, 79.99);
   assert.equal(E.passFor(1000).price, 99.99);
@@ -26,7 +26,7 @@ t('pass tiers match the approved prices', () => {
 });
 t('upgrade pays only the difference', () => {
   assert.equal(E.upgradeCost(9.99, 60).due, 10);
-  assert.equal(E.upgradeCost(39.99, 20).due, 0);
+  assert.equal(E.upgradeCost(24.99, 20).due, 0);
 });
 const brunch = { type: 'brunch', guests: 10, city: 'Houston, TX', budget: 1500, hours: 3 };
 const wedding = { type: 'wedding', guests: 120, city: 'New York, NY', budget: 60000 };
@@ -141,7 +141,7 @@ t('impossible budget is labeled honestly', () => {
 });
 t('pass tier boundaries', () => {
   assert.equal(E.passFor(50).price, 9.99); assert.equal(E.passFor(51).price, 19.99);
-  assert.equal(E.passFor(100).price, 19.99); assert.equal(E.passFor(101).price, 39.99);
+  assert.equal(E.passFor(100).price, 19.99); assert.equal(E.passFor(101).price, 24.99);
   assert.equal(E.upgradeCost(9.99, 51).due, 10);
 });
 t('brunch timeline has no birthday song unless it is a birthday', () => {

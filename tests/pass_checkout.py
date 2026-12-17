@@ -27,7 +27,7 @@ def api(route):
         route.fulfill(status=200, content_type='application/json', body=json.dumps({'places':[{'id':hh+str(i),'name':b['query'].split()[-1].title()+' House '+'ABCDE'[i],'rating':4.9-i*0.1,'reviews':200,'address':f'{i+1} Main St, {city}, TX 77001, USA','mapsUrl':'https://maps.google.com/?q='+hh,'website':'https://example.com/'+hh} for i in range(5)]}), headers=h)
     elif u.endswith('/api/pass/checkout'):
         b=json.loads(route.request.post_data); STATE['chk'].append(b); ref=('a1'*12) if not b.get('prev') else ('b2'*12)
-        mx,price=(100,19.99) if not b.get('prev') else (200,39.99)
+        mx,price=(100,19.99) if not b.get('prev') else (200,24.99)
         STATE['last']={'ev':b['ev'],'name':b['name'],'paid':False,'max':mx,'price':price,'test':True}; STATE['ref']=ref
         route.fulfill(status=200, content_type='application/json', body=json.dumps({'url':'https://checkout.stripe.com/c/pay/cs_test_1','ref':ref,'max':mx,'price':price}), headers=h)
     elif '/api/pass/' in u:

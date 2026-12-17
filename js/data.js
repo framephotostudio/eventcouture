@@ -679,7 +679,7 @@
 
   /* Event Pass pricing (USD), Nov 16 2026. Guest counts include plus-ones; above 10,000 it is +$150 for each extra 5,000. */
   var PASSES = [
-    { name: 'Intimate', max: 50, price: 9.99 }, { name: 'Celebration', max: 100, price: 19.99 }, { name: 'Grand', max: 200, price: 39.99 },
+    { name: 'Intimate', max: 50, price: 9.99 }, { name: 'Celebration', max: 100, price: 19.99 }, { name: 'Grand', max: 200, price: 24.99 },
     { name: 'Signature', max: 350, price: 59.99 }, { name: 'Premier', max: 500, price: 79.99 }, { name: 'Luxe', max: 1000, price: 99.99 },
     { name: 'Elite', max: 2000, price: 149.99 }, { name: 'Spectacular', max: 5000, price: 199.99 }, { name: 'Mega Event', max: 10000, price: 349.99 }
   ];
