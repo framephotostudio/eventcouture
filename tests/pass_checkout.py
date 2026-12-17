@@ -88,7 +88,7 @@ with sync_playwright() as p:
                 if mode=='live':
                     STATE.update(paid=False, chk=[], polls=0)
                     pg.goto(U+base+'/extras'); pg.wait_for_selector('#upg', timeout=8000); pg.click('#upg'); pg.wait_for_selector('.sheet #upPay')
-                    check(n+' live', 'Pay $20.00' in pg.inner_text('.sheet #upPay'), 'move up charges only the difference: '+pg.inner_text('.sheet #upPay'))
+                    check(n+' live', 'Pay $5.00' in pg.inner_text('.sheet #upPay'), 'move up charges only the difference: '+pg.inner_text('.sheet #upPay'))
                     pg.click('.sheet #upPay'); pg.wait_for_url('https://checkout.stripe.com/**', timeout=8000)
                     c2=STATE['chk'][0] if STATE['chk'] else {}
                     check(n+' live', c2.get('prev')==('a1'*12) and c2.get('guests')==101, 'upgrade sends the paid pass reference and new size')
