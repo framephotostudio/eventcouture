@@ -8,7 +8,7 @@ module.exports = function events({ page, write, urls, esc, BASE }) {
     id: 'masquerade-dinner-party', sell: 'masquerade-2027', eventbrite: 'https://www.eventbrite.com/e/masquerade-dinner-party-by-event-couture-tickets-2006633737526', name: 'Masquerade Dinner Party', tagline: 'An interactive evening of mystery',
     date: '2027-01-23', dateText: 'Saturday, January 23, 2027', time: '8 PM', start: '2027-01-23T20:00:00-06:00',
     venue: 'ABAN Restaurant', address: '9527 Westheimer Rd, Ste D, Houston, TX', street: '9527 Westheimer Rd, Ste D', city: 'Houston', region: 'TX',
-    image: 'img/hosted/masquerade-dinner-party-2027.jpg?v=2', wide: 'img/hosted/masquerade-dinner-party-2027-wide.jpg', earlyPrice: '49', earlyUntil: '2027-01-08T23:59:59-06:00',
+    image: 'img/hosted/masquerade-dinner-party-2027.jpg?v=3', wide: 'img/hosted/masquerade-dinner-party-2027-wide.jpg', earlyPrice: '49', earlyUntil: '2027-01-08T23:59:59-06:00',
     experience: ['Dinner by ABAN', 'International DJ', 'Live belly dance show', 'Interactive drum & dabke by Watan', 'Team challenges & prizes', 'Photo opportunities', 'Meet new people & network'],
     prize: 'A King & Queen of the Masquerade will be crowned',
     tickets: [['Regular', '$55', 'Standard seating', 'regular'], ['VIP', '$60', 'Premium seating', 'vip']],
@@ -22,7 +22,7 @@ module.exports = function events({ page, write, urls, esc, BASE }) {
   const upcoming = EVENTS.filter(e => e.date >= today);
   const check = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9a35b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>';
   const card = e => `<section class="hev" id="${e.id}">
-<div class="hev-grid"><a class="hev-img" href="../${e.image}" target="_blank" rel="noopener"><img src="../${e.image}" alt="${esc(e.name)} flyer: ${esc(e.dateText)} at ${esc(e.venue)}" width="1024" height="1536" loading="lazy"></a>
+<div class="hev-grid"><a class="hev-img" href="../${e.image}" target="_blank" rel="noopener"><img src="../${e.image}" alt="${esc(e.name)} flyer: ${esc(e.dateText)} at ${esc(e.venue)}" width="941" height="1671" loading="lazy"></a>
 <div class="stack">
 <div><p class="hev-kicker">${esc(e.tagline)}</p><h2 class="hev-name">${esc(e.name)}</h2></div>
 <ul class="hev-facts"><li><b>${esc(e.dateText)}</b> · ${esc(e.time)}</li><li><b>${esc(e.venue)}</b><br>${esc(e.address)}</li></ul>
@@ -77,7 +77,7 @@ ${upcoming.length ? upcoming.map(card).join('') : `<div class="panel"><p>New eve
     const mqBody = `<p class="lead">Looking for a masquerade party in Houston? Join Event Couture’s ${esc(mq.name)} on ${esc(mq.dateText)} at ${esc(mq.venue)} on Westheimer: an elegant, interactive evening of mystery with dinner, music, dancing and a crowning at the end of the night.</p>
 <div class="cta"><a class="btn gold" href="../events/#${mq.id}">Get tickets</a><a class="btn ghost" href="${SMS}">Text ${PHONE} to reserve</a></div>
 <div class="hev-grid" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start;margin-top:18px">
-<a href="../events/#${mq.id}"><img src="../${mq.image}" alt="${esc(mq.name)} flyer: ${esc(mq.dateText)} at ${esc(mq.venue)}" width="1024" height="1536" loading="lazy" style="width:100%;height:auto;border-radius:14px;border:1.5px solid rgba(201,163,91,.55);display:block"></a>
+<a href="../events/#${mq.id}"><img src="../${mq.image}" alt="${esc(mq.name)} flyer: ${esc(mq.dateText)} at ${esc(mq.venue)}" width="941" height="1671" loading="lazy" style="width:100%;height:auto;border-radius:14px;border:1.5px solid rgba(201,163,91,.55);display:block"></a>
 <div class="stack"><h2 style="margin-top:0">The evening</h2><ul>${mq.experience.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
 <p><b>${esc(mq.prize)}.</b></p>
 <h2>When and where</h2><p><b>${esc(mq.dateText)}</b>, ${esc(mq.time.replace('–', 'to'))}<br>${esc(mq.venue)}, ${esc(mq.address)}</p>
