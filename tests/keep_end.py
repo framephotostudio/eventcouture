@@ -30,7 +30,7 @@ with sync_playwright() as p:
         pg.click('.concept button >> nth=0'); pg.wait_for_selector('.plan-head')
         base='#/'+'/'.join(pg.url.split('#/')[1].split('/')[:2])
         pg.goto(U+base+'/budget'); pg.wait_for_selector('[data-pkuse]', state='attached', timeout=15000); pg.wait_for_timeout(500)
-        names=pg.evaluate("Object.values(JSON.parse(localStorage['ec.events'])).flatMap(x=>(x.shortlist||[]).filter(o=>!o.rec&&['venue','privateDining','restaurantFood'].indexOf(o.cat)<0).map(o=>o.name))")
+        names=pg.evaluate("Object.values(JSON.parse(localStorage['ec.events'])).flatMap(x=>(x.shortlist||[]).filter(o=>['venue','privateDining','restaurantFood'].indexOf(o.cat)<0).map(o=>o.name))")
         venues=pg.evaluate("Object.values(JSON.parse(localStorage['ec.events'])).flatMap(x=>(x.packages||[]).map(q=>(x.shortlist||[]).find(o=>o.id===(q.items||{}).venue)).filter(Boolean).map(o=>o.name))")
         check(n, pg.query_selector('#pkg.pkg-locked .pkg-lock') is not None, 'packages are locked until the plan is kept')
         t=pg.inner_text('.pkg-lock'); check(n, 'Unlock my packages, $' in t and 'No subscription' in t and 'matched for' in t, 'the lock shows the price: '+t.split('\n')[-1])
@@ -44,7 +44,7 @@ with sync_playwright() as p:
             pg.goto(U+hr); pg.wait_for_timeout(700); txt=pg.inner_text('main') if pg.query_selector('main') else pg.inner_text('body')
             lk=[nm for nm in names if nm and nm in txt]
             recs=pg.evaluate("Object.values(JSON.parse(localStorage['ec.events'])).flatMap(x=>(x.shortlist||[]).filter(o=>o.rec).map(o=>o.name))")
-            lk=[nm for nm in lk if nm not in recs]
+            lk=lk
             if lk: leaks.append((hr.split('/')[-1], lk[:2], txt[max(0,txt.find(lk[0])-150):txt.find(lk[0])+60].replace('\n',' | ')))
         print('LEAKS', leaks)
         pg.goto(U+base+'/budget'); pg.wait_for_selector('#pkg', timeout=10000); pg.wait_for_timeout(400)
