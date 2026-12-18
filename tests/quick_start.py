@@ -2,6 +2,14 @@
 # optional, "Not sure yet" is the default place, and the city fills in from the approximate location.
 import json
 from playwright.sync_api import sync_playwright
+from playwright.sync_api import Page
+# Dec 18, 2026: "Where is it?" moved into the optional More details; open it before tapping or reading a place
+_c0 = Page.click
+def _c1(self, sel, *a, **k):
+    try: self.evaluate("document.querySelectorAll('details.more').forEach(d => d.open = true)")
+    except Exception: pass
+    return _c0(self, sel, *a, **k)
+Page.click = _c1
 U = 'http://localhost:8765/'; API = 'http://fake.api'; F = []
 def check(n, ok, msg): print(('OK   ' if ok else 'FAIL ') + n + ' ' + msg); ok or F.append(n + ' ' + msg)
 def fake(body):
@@ -21,7 +29,7 @@ with sync_playwright() as p:
         pg.click('#setting [data-v=outdoor]'); pg.click('[data-occ2=wedding]'); check(n, pg.get_attribute('#setting [data-v=outdoor]', 'aria-pressed') == 'true', 'a place she picked herself stays when she changes the occasion')
         pg.click('[data-occ2=baby-shower]')
         pg.click('#next'); pg.wait_for_timeout(300); check(n, '/new/2/' in pg.url, 'no city: stays and asks for it')
-        pg.select_option('#city', 'Houston, TX'); pg.click('#next'); pg.wait_for_selector('.plan-head', timeout=30000)
+        pg.fill('#citySearch', 'Houston, TX'); pg.wait_for_timeout(200); pg.click('#next'); pg.wait_for_selector('.plan-head', timeout=30000)
         check(n, '/concepts' not in pg.url and pg.evaluate("(()=>{const id=location.hash.split('/')[2];return !!JSON.parse(localStorage['ec.events'])[id].concept})()"), 'occasion + city goes straight to the plan with a look picked, no looks screen')
         ev = pg.evaluate("(()=>{const id=location.hash.split('/')[2];return JSON.parse(localStorage['ec.events'])[id]})()")
         check(n, not ev.get('settingOpen'), 'the plan has a place, so packages can build right away (setting=' + str(ev.get('setting')) + ')')
@@ -39,7 +47,7 @@ with sync_playwright() as p:
         def cfg(route):
             r = route.fetch(); route.fulfill(response=r, body=r.text().replace("apiUrl: ''", "apiUrl: '" + API + "'"))
         pg.route('**/js/config.js*', cfg); pg.route(API + '/**', fake(json.dumps(where)))
-        pg.goto(U + '#/new'); pg.wait_for_selector('#city'); pg.wait_for_timeout(1200)
+        pg.goto(U + '#/new'); pg.wait_for_selector('#city', state='attached'); pg.wait_for_timeout(1200)
         check('where', pg.input_value('#city') == want, where['city'] + ' -> ' + repr(pg.input_value('#city')))
         # a home page occasion goes straight to the looks when the city is known, and waits on the basics when it isn't
         pg.goto(U + '#/'); pg.wait_for_selector('.hero'); pg.click('.hero a[data-hchip=birthday]')

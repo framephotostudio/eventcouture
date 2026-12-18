@@ -1,6 +1,8 @@
 # Tests reach every field: folded optional sections of the plan form are opened before a test types, taps or reads there.
 from playwright.sync_api import Page
-_OPEN = "document.querySelectorAll('details.more, details.budget-more').forEach(d => d.open = true)"
+# Dec 18, 2026: the planner start shows one city box and the event chips; the full country, city and event lists
+# sit behind "Choose from a list" and "More events". Tests that pick from those lists see them open, as before.
+_OPEN = "document.querySelectorAll('details.more, details.budget-more').forEach(d => d.open = true); document.querySelectorAll('#cityPick[hidden], #typeWrap[hidden]').forEach(e => e.hidden = false)"
 _ws = Page.wait_for_selector
 def _attached(self, sel, k):
     try: _ws(self, sel, state='attached', timeout=k.get('timeout', 30000))

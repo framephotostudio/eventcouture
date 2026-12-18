@@ -1478,3 +1478,12 @@ body:has(.sheet-back) .ec-text, body:has(.loader:not(.done)) .ec-text { display:
 .pkg-lock p { margin: 0; }
 .pkg-lockwrap { filter: blur(7px); pointer-events: none; user-select: none; -webkit-user-select: none; max-height: 520px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
 @media (max-width: 520px) { .pkg-lock .btn { width: 100%; } }
+/* Simpler planner start (Dec 18, 2026): one city box, event chips first, venue in More details */
+.city-pick { display: contents; }
+.city-pick[hidden] { display: none; }
+.city-chosen { align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border: 1px solid var(--champagne); border-radius: var(--r-md, 12px); background: var(--surface, #fff); }
+.city-chosen b { font-weight: 600; }
+.city-chosen .link { margin-left: auto; }
+.more-types { align-self: flex-start; text-align: left; margin-top: -6px; }
+#citySearchWrap .link { align-self: flex-start; }
+body:has(.wizard .wiz-act) .ec-text { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
