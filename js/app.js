@@ -334,6 +334,7 @@
       if (p[0] === 'passpaid' && !CFG.app) return passPaidPage(p[1]);
       if (p[0] === 'unsubscribe') return unsubscribePage();
       if (p[0] === 'p' && p[1]) return proposalPage(p[1]);
+      if (p[0] === 'admin') { try { localStorage.setItem('ec.owner', '1'); } catch (e) {} }   /* the owner's devices stop counting in analytics (Dec 18, 2026) */
       if (p[0] === 'admin' && p[1] === 'emails') return emailExportPage();
       if (p[0] === 'admin' && p[1] === 'reviews') return reviewsAdminPage();
       if (p[0] === 'admin' && p[1] === 'requests') return requestsAdminPage();

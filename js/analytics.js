@@ -13,7 +13,8 @@
     /* The owner's and testers' own visits stay out of the numbers: open any page once with ?ec_owner=1 on that phone or
        computer (?ec_owner=0 turns tracking back on). It is remembered on that device. */
     var owner = false;
-    try { var om = /[?&]ec_owner=([01])/.exec(location.search); if (om) localStorage.setItem('ec.owner', om[1]); owner = localStorage.getItem('ec.owner') === '1'; } catch (e) {}
+    try { var om = /[?&]ec_owner=([01])/.exec(location.search); if (om) localStorage.setItem('ec.owner', om[1]); if (/^#\/admin\//.test(location.hash)) localStorage.setItem('ec.owner', '1'); owner = localStorage.getItem('ec.owner') === '1'; } catch (e) {}
+    /* Dec 18, 2026: a phone or computer that opens an owner page (#/admin/...) is the owner's, so it stops being counted too. */
     /* Bots and crawlers stay out of the numbers: automated browsers and known crawlers are never counted. */
     var ua = navigator.userAgent || '';
     var bot = navigator.webdriver === true || /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|scrap|fetch|python|curl|wget|phantom|puppeteer|playwright|selenium|chrome-lighthouse|gtmetrix|pingdom|uptime|monitor|facebookexternalhit|embedly|quora link|whatsapp|telegram|discord|skype|bingpreview|yandex|baidu|semrush|ahrefs|mj12|dotbot|petal|bytespider|gptbot|chatgpt|oai-searchbot|openai|claude|perplexity|ccbot|amazonbot|applebot/i.test(ua) || !navigator.languages || navigator.languages.length === 0;
