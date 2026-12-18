@@ -29,11 +29,14 @@ with sync_playwright() as p:
         pg.click('#next'); pg.wait_for_selector('.concept', timeout=20000); pg.wait_for_timeout(300)
         pg.click('.concept button >> nth=0'); pg.wait_for_selector('.plan-head')
         base='#/'+'/'.join(pg.url.split('#/')[1].split('/')[:2])
-        pg.goto(U+base+'/budget'); pg.wait_for_selector('[data-pkuse]', timeout=15000); pg.wait_for_timeout(500)
-        names=pg.evaluate("Object.values(JSON.parse(localStorage['ec.events'])).flatMap(x=>(x.shortlist||[]).map(o=>o.name))")
+        pg.goto(U+base+'/budget'); pg.wait_for_selector('[data-pkuse]', state='attached', timeout=15000); pg.wait_for_timeout(500)
+        names=pg.evaluate("Object.values(JSON.parse(localStorage['ec.events'])).flatMap(x=>(x.shortlist||[]).filter(o=>!o.rec&&['venue','privateDining','restaurantFood'].indexOf(o.cat)<0).map(o=>o.name))")
+        venues=pg.evaluate("Object.values(JSON.parse(localStorage['ec.events'])).flatMap(x=>(x.packages||[]).map(q=>(x.shortlist||[]).find(o=>o.id===(q.items||{}).venue)).filter(Boolean).map(o=>o.name))")
         check(n, pg.query_selector('#pkg.pkg-locked .pkg-lock') is not None, 'packages are locked until the plan is kept')
-        t=pg.inner_text('.pkg-lock'); check(n, 'Unlock my packages, $' in t and 'No subscription' in t, 'the lock shows the price: '+t.split('\n')[-1])
-        check(n, pg.evaluate("getComputedStyle(document.querySelector('.pkg-lockwrap')).filter").startswith('blur') and pg.evaluate("document.querySelector('.pkg-lockwrap').inert===true"), 'vendor names are blurred and can\'t be tapped or tabbed to')
+        t=pg.inner_text('.pkg-lock'); check(n, 'Unlock my packages, $' in t and 'No subscription' in t and 'matched for' in t, 'the lock shows the price: '+t.split('\n')[-1])
+        # Dec 18, 2026 (owner, option 2): the packages show with prices and the venue; every other vendor is "Matched" until she pays
+        check(n, pg.evaluate("getComputedStyle(document.querySelector('.pkg-lockwrap')).filter")=='none' and pg.query_selector('.pkg-peek .pk-hid') is not None, 'the packages show with prices; other vendors say Matched')
+        vt=pg.inner_text('#pkg'); check(n, not venues or any(v in vt for v in venues), 'the venue name shows free '+str(venues[:2]))
         vis=pg.inner_text('#pkg'); leak=[nm for nm in names if nm and nm in vis]; check(n, not leak, 'no vendor name is readable on the page '+str(leak[:4]))
         tabs=pg.evaluate("[...document.querySelectorAll('.rail a, .groupbar a')].map(a=>a.getAttribute('href')).filter((h,i,a)=>h&&h.indexOf('#/e/')===0&&a.indexOf(h)===i)")
         leaks=[]

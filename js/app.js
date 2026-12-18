@@ -1029,7 +1029,8 @@
         '<div class="stack"><h3 id="payLbl">Who\u2019s paying?</h3><div class="chips" id="payer" role="group" aria-labelledby="payLbl">' + [['host', 'I\u2019m hosting and paying'], ['own', 'Everyone pays their own'], ['shared', 'We\u2019re splitting the cost']].map(function (o) { return '<button type="button" class="chip" data-v="' + o[0] + '" aria-pressed="' + ((draft.payer || 'host') === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div></div>' +
         '<div class="stack"><h3>Your must-haves</h3><span class="muted small">These are protected first when the plan is fitted to your budget.' + ((draft.priorities || []).length && draft.mustsGuessed && !draft.mustsTouched ? ' We picked the highlighted ones from your description; tap to change.' : '') + '</span><div class="chips" id="musts">' + MUSTS.map(function (m) { return '<button type="button" class="chip" data-must="' + m[0] + '" aria-pressed="' + ((draft.priorities || []).indexOf(m[0]) >= 0) + '">' + esc(m[1]) + '</button>'; }).join('') + '</div></div>' +
         '</details>' +
-        '<div class="wiz-act"><button class="btn gold" id="next">Create my free plan</button><a class="btn ghost" id="back2" href="#/">Back</a></div><p class="small muted wiz-free">' + laterBtn() + '</p></div>');
+        (passFree() ? '' : '<p class="small muted wiz-price">Your looks, budget, checklist and venue are free. Unlock every vendor from ' + usd2(Math.min.apply(null, (D.PASSES || [{ price: 9.99 }]).map(function (x) { return x.price; }))) + '.</p>') +
+        '<div class="wiz-act"><button class="btn gold" id="next">Create my plan</button><a class="btn ghost" id="back2" href="#/">Back</a></div><p class="small muted wiz-free">' + laterBtn() + '</p></div>');
       var lastIdeas = [];
       function showNames() { lastIdeas = suggestNames(draft, $('#type').value); $('#names').innerHTML = lastIdeas.map(function (n) { return '<button type="button" class="chip" data-name="' + esc(n) + '">' + esc(n) + '</button>'; }).join(''); }
       showNames();
@@ -1089,7 +1090,7 @@
       $('#moreTypes').addEventListener('click', function () { $('#typeWrap').hidden = false; this.hidden = true; $('#type').focus(); });
       if (draft.autoGo) {   /* from a home page occasion: straight to the looks with the usual details; she can change them on the next page */
         delete draft.autoGo; persist();
-        var autoGo = function () { if (!$('#city') || !$('#next')) return; if ($('#city').value) { T('quick_go', { event_type: draft.type }); $('#next').click(); } else { $('#city').focus(); toast('Choose your city and tap Create my free plan'); } };
+        var autoGo = function () { if (!$('#city') || !$('#next')) return; if ($('#city').value) { T('quick_go', { event_type: draft.type }); $('#next').click(); } else { $('#city').focus(); toast('Choose your city and tap Create my plan'); } };
         if ($('#city').value || !CFG.apiUrl) setTimeout(autoGo, 60); else whereAmI().then(function () { setTimeout(autoGo, 60); });
       }
       if (!draft.city && !$('#city').value && CFG.apiUrl) whereAmI().then(function (hit) {
@@ -2251,26 +2252,30 @@
      venue and vendors unlock when she keeps her plan, so nobody gets the packages first and leaves. Samples, kept plans,
      plans from the free launch and the apps (free there) are never locked. */
   function pkgLocked(ev) { return !ev.sample && !isKept(ev) && !passFree() && (ev.packages || []).length > 0; }
+  var PEEK = false;   /* Dec 18, 2026 (owner, option 2): before she unlocks, the packages show with prices and the venue's name; every other vendor shows as "Matched" with its rating */
   function maskPicks(ev, html, all) {
-    (ev.shortlist || []).forEach(function (o) { if (o.rec && !all) return; [o.name, o.address, o.phone].forEach(function (v) { if (v && String(v).length > 2) html = html.split(esc(String(v))).join('\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022'); }); });
+    var vcat = venueCat(ev);
+    (ev.shortlist || []).forEach(function (o) { if (o.rec && !all || o.cat && o.cat === vcat || o.rec && PEEK) return; [o.name, o.address, o.phone].forEach(function (v) { if (v && String(v).length > 2) html = html.split(esc(String(v))).join('\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022'); }); });
     return html;
   }
   function pkgLockCard(ev) {
-    var pass = E.passFor(ev.guests), n = (ev.packages || []).length;
-    return '<div class="pkg-lock"><p class="eyebrow">Your ' + (n === 1 ? 'package is' : n + ' packages are') + ' ready</p><h3>Unlock your packages</h3>' +
-      '<p class="small">We picked a top-rated venue and vendors for ' + esc(ev.name) + ' in ' + esc((ev.city || '').split(',')[0]) + ', side by side with prices. One payment of <b>' + usd2(pass.price) + '</b> unlocks them, plus booking help, your invitation, RSVPs and a PDF of your plan until ' + esc(accessUntil(ev)) + '. No subscription.</p>' +
+    var pass = E.passFor(ev.guests), n = (ev.packages || []).length, vc = venueCat(ev);
+    var seen = {}, hid = 0; (ev.packages || []).forEach(function (q) { Object.keys(q.items || {}).forEach(function (c) { if (c === vc || !q.items[c] || seen[c + '|' + q.items[c]]) return; var o = savedFor(ev, c).find(function (x) { return x.id === q.items[c]; }); if (o && !o.rec) { seen[c + '|' + q.items[c]] = 1; hid++; } }); });
+    return '<div class="pkg-lock"><p class="eyebrow">Your ' + (n === 1 ? 'package is' : n + ' packages are') + ' ready</p><h3>' + (hid ? plural(hid, 'vendor') + ' matched for ' + esc(ev.name) : 'Unlock your packages') + '</h3>' +
+      '<p class="small">Your venue and prices are free to see below. One payment of <b>' + usd2(pass.price) + '</b> shows every vendor\u2019s name and contact in ' + (n === 1 ? 'your package' : 'all ' + n + ' packages') + ', plus booking help, your invitation, RSVPs and a PDF of your plan until ' + esc(accessUntil(ev)) + '. No subscription.</p>' +
       '<button type="button" class="btn gold" data-keepend>Unlock my packages, ' + usd2(pass.price) + '</button></div>';
   }
   function packagePanel(ev, b, more) {
-    var h = packagePanelOpen(ev, b, more);
-    if (!pkgLocked(ev)) return h;
+    var lk = pkgLocked(ev), h; PEEK = lk;
+    try { h = packagePanelOpen(ev, b, more); } finally { PEEK = false; }
+    if (!lk) return h;
     var tag = '<div class="panel stack pkg" id="pkg">';
     if (h.indexOf(tag) !== 0 || h.slice(-6) !== '</div>') return h;
     var body = h.slice(tag.length, -6);
     /* the blur is only the look: names, addresses, phones and links are taken out of the page too, so nothing can be copied */
-    body = maskPicks(ev, body, true);
+    body = maskPicks(ev, body, false);   /* our own Event Couture Picks show by name, as everywhere else on the site */
     body = body.replace(/href="[^"#][^"]*"/g, 'href="#"').replace(/<img[^>]*>/g, '');
-    return '<div class="panel stack pkg pkg-locked" id="pkg">' + pkgLockCard(ev) + '<div class="pkg-lockwrap" inert aria-hidden="true">' + body + '</div></div>';
+    return '<div class="panel stack pkg pkg-locked" id="pkg">' + pkgLockCard(ev) + '<div class="pkg-lockwrap pkg-peek">' + body + '</div></div>';
   }
   function packagePanelOpen(ev, b, more) {
     var cats = pkgCats(ev, b), pks = ev.packages || [];
@@ -2306,7 +2311,7 @@
       var TIER_B = PKG_TIER.map(function (t) { return E.budget(ev, t); });   /* each package priced at its own tier */
       var rowsH = cats.map(function (c) {
         return '<tr data-pkrow="' + c.cat + '"><th scope="row"><div class="pk-rh"><b>' + esc(catName(c.cat, ev)) + '</b>' + (ev.sample ? '' : '<button class="pk-x" data-pkx="' + c.cat + '" aria-label="Remove ' + esc(catName(c.cat, ev)) + ' from my plan" title="Don’t need it">×</button>') + '</div>' + (pks.some(function (q) { return onRequest(ev, c.cat, bizOf(q, c.cat)); }) ? '<span class="small muted num">Price on request</span>' : pks.length > 3 ? '<span class="small muted num">' + est(c.cat) + '</span>' : '') + '</th>' +
-          pkOrder(pks).map(function (i) { var x = pks[i]; var biz = bizOf(x, c.cat), tb = PKG_TIER[i] && TIER_B[i], ti = tb && tb.items.find(function (q) { return q.id === c.cat; }); return '<td data-pki="' + i + '">' + (biz ? '<b>' + esc(biz.name) + '</b>' + (ti && !onRequest(ev, c.cat, biz) ? '<span class="small num pk-cest">est. ' + money(ti.mid) + '</span>' : tb && !ti && !onRequest(ev, c.cat, biz) ? '<span class="small pk-notin">Not included in ' + esc(tierName(PKG_TIER[i])) + '</span>' : '') + '<span class="small muted">' + line(biz, c.cat) + '</span>' + askLine(ev, c.cat, biz) + '<div class="pk-cell-acts">' + (ev.sample ? (siteOf(biz) ? '<a class="link small" target="_blank" rel="noopener" href="' + esc(siteOf(biz)) + '">' + (/^ig:/.test(biz.id) ? 'Instagram' : /^rec:/.test(biz.id) ? 'Map' : 'Website') + '</a>' : '') : '<button type="button" class="btn small ghost pk-view" data-pkview="' + c.cat + '" data-pk="' + i + '">View</button><button class="link small" hidden data-pkmsg="' + c.cat + '" data-pk="' + i + '">Message</button><button class="link small" hidden data-pkswap="' + c.cat + '" data-pk="' + i + '">Swap</button>') + '</div>' : '<span class="small muted">No match yet</span>' + (EMPTY_TIP[c.cat] ? '<span class="small muted">' + EMPTY_TIP[c.cat] + '</span>' : '') + '<br>' + mapsBtn(ev, c.cat, c.q) + '<br>' + (ev.sample ? '' : ' <button class="link small" data-pkswap="' + c.cat + '" data-pk="' + i + '">Find one</button>')) + '</td>'; }).join('') +
+          pkOrder(pks).map(function (i) { var x = pks[i]; var biz = bizOf(x, c.cat), tb = PKG_TIER[i] && TIER_B[i], ti = tb && tb.items.find(function (q) { return q.id === c.cat; }); var hideN = PEEK && biz && c.kind !== 'venue' && !biz.rec; return '<td data-pki="' + i + '">' + (biz ? (hideN ? '<b class="pk-hid">\uD83D\uDD12 Matched</b><span class="small muted">Unlock to see the name</span>' : '<b>' + esc(biz.name) + '</b>') + (ti && !onRequest(ev, c.cat, biz) ? '<span class="small num pk-cest">est. ' + money(ti.mid) + '</span>' : tb && !ti && !onRequest(ev, c.cat, biz) ? '<span class="small pk-notin">Not included in ' + esc(tierName(PKG_TIER[i])) + '</span>' : '') + '<span class="small muted">' + (hideN ? line({ rating: biz.rating, reviews: biz.reviews, price: biz.price }, c.cat) : line(biz, c.cat)) + '</span>' + (hideN ? '' : askLine(ev, c.cat, biz)) + '<div class="pk-cell-acts"' + (PEEK ? ' hidden' : '') + '>' + (ev.sample ? (siteOf(biz) ? '<a class="link small" target="_blank" rel="noopener" href="' + esc(siteOf(biz)) + '">' + (/^ig:/.test(biz.id) ? 'Instagram' : /^rec:/.test(biz.id) ? 'Map' : 'Website') + '</a>' : '') : '<button type="button" class="btn small ghost pk-view" data-pkview="' + c.cat + '" data-pk="' + i + '">View</button><button class="link small" hidden data-pkmsg="' + c.cat + '" data-pk="' + i + '">Message</button><button class="link small" hidden data-pkswap="' + c.cat + '" data-pk="' + i + '">Swap</button>') + '</div>' : '<span class="small muted">No match yet</span>' + (EMPTY_TIP[c.cat] ? '<span class="small muted">' + EMPTY_TIP[c.cat] + '</span>' : '') + '<br>' + mapsBtn(ev, c.cat, c.q) + '<br>' + (ev.sample ? '' : ' <button class="link small" data-pkswap="' + c.cat + '" data-pk="' + i + '">Find one</button>')) + '</td>'; }).join('') +
           (addCol ? '<td class="pk-addcol"></td>' : '') + '</tr><tr class="pk-swaprow"><td colspan="' + ncol + '"><div class="pk-swap" data-pkswapbox="' + c.cat + '"></div></td></tr>';
       }).join('');
       var ex = (ev.exclude || []).filter(function (id) { return D.CATEGORIES[id]; });
