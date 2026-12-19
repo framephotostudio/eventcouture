@@ -51,7 +51,7 @@ def run(p, name, viewport, scheme):
     if 'Blush' not in first and 'Pastel' not in first: problems.append(f'{name}: first concept {first}')
     page.click('.concept button.gold')
     page.wait_for_selector('.plan-head')
-    if '.keep-note' and not page.query_selector('.keep-note'): problems.append(f'{name}: no note that planning is free')
+    # Dec 12, 2026 (owner): the keep note under the plan title was removed for a cleaner plan; the price line now sits on the first step
     if page.query_selector('#keepBtn'): problems.append(f'{name}: still asks to keep while planning')
     page.goto(page.url.split('#')[0] + '#' + page.url.split('#')[1].rstrip('/') + '/budget'); page.wait_for_timeout(300)
     if page.query_selector('.lock-card') or page.query_selector('[data-keep]'): problems.append(f'{name}: planning is locked or asks to keep')

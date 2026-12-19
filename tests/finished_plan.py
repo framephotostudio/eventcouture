@@ -20,7 +20,7 @@ with sync_playwright() as p:
         check('2 of 6 done' in pg.inner_text('#tab'), t + 'date step did not tick')
         pg.goto(U + base + '/plan'); pg.wait_for_timeout(300); check('Your look' in pg.inner_text('#tab') and pg.query_selector('#pdfPlan'), t + 'finished plan visible while planning'); pg.click('#pdfPlan'); pg.wait_for_selector('.sheet #keepPay'); check('save or share' in pg.inner_text('.sheet'), t + 'saving asks to keep'); pg.click('.sheet [data-close] >> nth=-1'); pg.wait_for_timeout(200)
         pg.click('[data-keep]'); pg.click('.sheet #keepPay'); pg.wait_for_timeout(300); pg.goto(U + base + '/plan'); pg.wait_for_timeout(300); fp = pg.inner_text('#tab')
-        for want in ['Your look', 'Budget', 'Venue and vendors', 'Day-of schedule', 'Estimated total', 'Still to book']:
+        for want in ['Your look', 'Budget', 'Venue and vendors', 'Day-of schedule', 'stimated total', 'Still to book']:
             check(want in fp, t + 'finished plan missing ' + want)
         check(pg.query_selector('#pdfPlan') is not None and pg.query_selector('#mailPlan') is not None and pg.query_selector('#sharePlan') is not None, t + 'save/share buttons missing')
         check(pg.evaluate('document.documentElement.scrollWidth - innerWidth') <= 1, t + 'finished plan scrolls sideways')

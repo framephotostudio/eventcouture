@@ -25,7 +25,7 @@ with sync_playwright() as p:
     pg.click('#rename'); pg.fill('#nn', 'Our Forever Day'); pg.click('#ok'); pg.wait_for_timeout(200)
     if 'Our Forever Day' not in pg.inner_text('.plan-head'): problems.append('rename failed')
     pg.goto('http://localhost:8765/#/events'); pg.wait_for_timeout(200)
-    if 'In progress' in pg.inner_text('#main'): problems.append('paid draft still listed as in progress')
+    if 'Pick up right where you left off' in pg.inner_text('#main'): problems.append('paid draft still listed as in progress')   # a plan card's own "In progress" badge is fine
     print('ideas:', ideas)
     if errs: problems.append(errs)
     b.close()

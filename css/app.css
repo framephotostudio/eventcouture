@@ -1492,3 +1492,5 @@ body:has(.wizard .wiz-act) .ec-text { bottom: calc(86px + env(safe-area-inset-bo
 .pkg-peek button, .pkg-peek a, .pkg-peek .pkg-howto, .pkg-peek .pkg-x-note, .pkg-peek .pkg-one-more, .pkg-peek .book-for-me, .pkg-peek .pk-addcol { display: none !important; }
 .pk-hid { color: var(--gold-text, #8a6a2a); letter-spacing: .01em; }
 .pkg-peek #pkgGuests, .pkg-peek #pkgArea { display: inline !important; }   /* she can still change her guest count and venue area before unlocking */
+/* Dec 18, 2026: room under the footer so the floating Text us button never covers the last links */
+body:has(.ec-text:not([hidden])) footer.site { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }

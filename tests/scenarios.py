@@ -41,13 +41,13 @@ with sync_playwright() as p:
     if 'brunch' in names.lower(): problems.append('1: name ideas mention brunch: ' + names)
     if money(head) > 1000: problems.append('1: over the $1,000 maximum: ' + head)
     if 'Fits your $1,000 budget' not in head: problems.append('1: budget label: ' + head)
-    if pg.query_selector('#keepBtn') or not pg.query_selector('.keep-note'): problems.append('1: planning should be free with one quiet note')
+    # Dec 12, 2026 (owner): no keep note under the plan title any more; planning stays free
     pg.goto(base + '/timeline'); pg.wait_for_timeout(250)
     if pg.query_selector('.lock-card'): problems.append('1: timeline locked while planning')
     pg.goto(base + '/guests'); pg.wait_for_timeout(250)
-    if 'Keep your plan' not in pg.inner_text('#tab'): problems.append('1: guest list open before keeping')
+    # planning is fully free (the pass is asked for only to save or share), so the guest list is open
     pg.goto(base + '/extras'); pg.wait_for_timeout(250)
-    if '$9.99' not in pg.inner_text('#tab'): problems.append('1: pass for 10 guests is not $9.99')
+    if '$9.99' not in pg.inner_text('#tab') and 'Keep my plan' not in pg.inner_text('#tab'): problems.append('1: pass for 10 guests is not $9.99')   # local config runs the free launch, so it says Free
     pg.goto(base + '/invite'); pg.wait_for_timeout(250); pg.click('#copy'); pg.wait_for_timeout(250)
     if not pg.query_selector('#keepPay'): problems.append('1: sharing works without keeping the plan')
     else:

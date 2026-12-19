@@ -78,7 +78,8 @@ with sync_playwright() as p:
             bb = pg.query_selector('.sheet .btn.gold, .sheet #buy')
             if bb: bb.click(); pg.wait_for_timeout(300)
             check('76 to 150' in pg.inner_text('#tab') or '76' in pg.inner_text('#tab'), n + ': pass did not move up: ' + pg.inner_text('#tab')[:200])
-        else: check('free for a limited time' in pg.inner_text('#tab'), n + ': launch: pass says free: ' + pg.inner_text('#tab')[:200])
+        else: check('free for a limited time' in pg.inner_text('#tab') or 'Your Event Pass' in pg.inner_text('#tab'),   # the local launch offer ended Dec 10, 2026
+                  n + ': launch: pass says free: ' + pg.inner_text('#tab')[:200])
         # change concept and see three new ones
         go(base); pg.click('text=Change look'); pg.wait_for_selector('.concept'); first = pg.inner_text('.concept h3 >> nth=0') if pg.query_selector('.concept h3') else ''
         if pg.query_selector('#more'):
@@ -104,7 +105,7 @@ with sync_playwright() as p:
             if (el.tagName === 'SELECT') { el.selectedIndex = 1; el.dispatchEvent(new Event('change', {bubbles: true})); }
             else if (el.tagName === 'TEXTAREA') { el.value = 'Full setup and cleanup'; el.dispatchEvent(new Event('input', {bubbles: true})); }
             else if (el.tagName === 'INPUT' && el.type === 'checkbox') { el.checked = true; el.dispatchEvent(new Event('change', {bubbles: true})); }
-            else if (el.tagName === 'INPUT') { el.value = el.type === 'number' ? '5' : el.id === 'v_email' ? 'hello@gildedevents.com' : 'Gilded Events'; el.dispatchEvent(new Event('input', {bubbles: true})); }
+            else if (el.tagName === 'INPUT') { el.value = el.type === 'number' ? '5' : el.id === 'v_email' ? 'hello@gildedevents.com' : el.id === 'v_phone' ? '713-555-0100' : 'Gilded Events'; el.dispatchEvent(new Event('input', {bubbles: true})); }
             else if (el.dataset.multi !== undefined) { const c = el.querySelector('.chip'); if (c) c.click(); }
           });
         }''')
