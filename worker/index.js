@@ -930,7 +930,7 @@ async function passCheckout(env, b, url, json) {
   return json({ url: j.url, ref, max: tier.max, price: tier.cents / 100 });
 }
 /* Tickets for evenings Event Couture hosts (Dec 12, 2026). Prices live here, never in the page, so nobody can change them.
-   Early bird is the Regular ticket at $49 through the end of its date (Central time). Guests pay exactly the flyer price. */
+   Early bird is the Regular ticket at $49 through the end of its date (Central time). Guests pay the flyer price plus the card processing fee (Dec 19, 2026). */
 const HOSTED = {
   'masquerade-2027': { name: 'Masquerade Dinner Party', when: 'Saturday, January 23, 2027 · 8 PM · ABAN Restaurant, Houston', last: '2027-01-23',
     tiers: { regular: { name: 'Regular', cents: 5500, early: { cents: 4900, until: '2027-01-08' } }, vip: { name: 'VIP', cents: 6000 } } }
@@ -987,6 +987,12 @@ async function ticketCheckout(env, b, url, json) {
   f.set('line_items[0][quantity]', String(qty)); f.set('line_items[0][price_data][currency]', 'usd'); f.set('line_items[0][price_data][unit_amount]', String(cents));
   f.set('line_items[0][price_data][product_data][name]', e.name + ': ' + t.name + (early ? ' (Early bird)' : '') + ' ticket');
   f.set('line_items[0][price_data][product_data][description]', e.when);
+  /* Dec 19, 2026 (owner): the guest pays the card processing fee, so the owner keeps the full ticket price.
+     Stripe takes 2.9% + 30 cents of the whole charge, so the fee line is worked out on the total it will see. */
+  const sub = cents * qty, total = Math.ceil((sub + 30) / (1 - 0.029)), fee = total - sub;
+  f.set('line_items[1][quantity]', '1'); f.set('line_items[1][price_data][currency]', 'usd'); f.set('line_items[1][price_data][unit_amount]', String(fee));
+  f.set('line_items[1][price_data][product_data][name]', 'Card processing fee');
+  f.set('metadata[fee]', String(fee));
   f.set('phone_number_collection[enabled]', 'true');
   f.set('custom_fields[0][key]', 'guestnames'); f.set('custom_fields[0][type]', 'text'); f.set('custom_fields[0][optional]', 'true');
   f.set('custom_fields[0][label][type]', 'custom'); f.set('custom_fields[0][label][custom]', 'Guest names for check-in (only the host sees)');

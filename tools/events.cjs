@@ -14,7 +14,7 @@ module.exports = function events({ page, write, urls, esc, BASE }) {
     tickets: [['Regular', '$55', 'Standard seating', 'regular'], ['VIP', '$60', 'Premium seating', 'vip']],
     early: 'Early bird: Regular $49 until January 8',
     dress: 'Cocktail dresses, gowns, suits or blazers. Masquerade masks encouraged.',
-    reserve: `Pay by card here, or text ${PHONE} to reserve and pay by Zelle.`,
+    reserve: `Pay by card here (a small card processing fee is added at checkout), or text ${PHONE} to reserve and pay by Zelle.`,
     sponsorPerks: ['Featured at the event', 'Select sponsors join our Best Dressed judging panel', 'A spotlight on our social media', 'Featured on our website: https://eventcouture.app'],
     sponsors: []
   }];
@@ -69,7 +69,7 @@ ${upcoming.length ? upcoming.map(card).join('') : `<div class="panel"><p>New eve
     const mqUrl = `${BASE}masquerade-party-houston/`;
     const faqs = [
       ['When is the masquerade party in Houston?', `${mq.dateText}, ${mq.time.replace('–', 'to')}, at ${mq.venue}, ${mq.address}.`],
-      ['How much are tickets?', `Regular tickets are $55 and VIP tickets are $60. Early bird Regular tickets are $49 through January 8. Buy by card at https://eventcouture.app/events/, or text ${PHONE} to reserve and pay by Zelle.`],
+      ['How much are tickets?', `Regular tickets are $55 and VIP tickets are $60. Early bird Regular tickets are $49 through January 8. Buy by card at https://eventcouture.app/events/ (a small card processing fee is added at checkout), or text ${PHONE} to reserve and pay by Zelle.`],
       ['What should I wear to a masquerade party?', 'For this evening the dress code is cocktail dresses, gowns, suits or blazers. Masquerade masks are encouraged: a gold, black or jeweled mask pairs well with an evening look.'],
       ['Do I have to bring a mask?', 'Masks are encouraged, not required. Many guests bring their own so it matches their outfit.'],
       ['Is dinner included?', 'Yes. Dinner by ABAN is part of the evening.'],
