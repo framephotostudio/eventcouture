@@ -1822,7 +1822,7 @@
       var n = +m[1];
       if (n < 1) return { text: 'A plan needs at least 1 guest. How many people are you inviting?' };
       if (n > 20000) return { text: 'Event Couture plans events for up to 20,000 people. Try a smaller number.' };
-      if ((CFG.app || CFG.launchFree || promoPlan(ev) || !ev.paid.ref && !passCard()) && ev.paid && ev.paid.max && n > ev.paid.max) ev.paid.max = E.passFor(n).max;   /* free in the app */
+      if ((CFG.app || CFG.launchFree || promoPlan(ev) || !(ev.paid && ev.paid.ref) && !passCard()) && ev.paid && ev.paid.max && n > ev.paid.max) ev.paid.max = E.passFor(n).max;   /* free in the app */
       if (ev.paid && ev.paid.max && n > ev.paid.max) { var up = E.upgradeCost(ev.paid.price, n); return { text: plural(n, 'guest') + ' is more than your pass covers (' + ev.paid.max + '). Moving up costs ' + money(up.due) + '. Open Overview, Your pass to move up; your plan stays as it is.' }; }
       ev.guests = n; ev.expected = Math.min(ev.expected || n, n); changes.push('guest count is now ' + n);
     }
@@ -2247,6 +2247,8 @@
   var ORDINAL = ['first', 'second', 'third'];
   var HOWTO_PKG = '<ol class="howto"><li><b>Create</b> your package: a top-rated pick for everything, in one tap</li><li><b>Change</b> anything, or make a second package to compare</li><li><b>Book</b>: contact them and tap I booked it</li></ol>';
   var AUTO_PKG = false, PKG_BUSY = false;   /* PKG_BUSY: a second tap while a package is being made is ignored */
+  /* Dec 18, 2026 (owner): the prices follow the guest count (a wedding starts at its usual count), so say it right above them */
+  function GUESTS_LINE(ev) { return '<p class="small pkg-area">Prices for <b>' + esc(plural(ev.guests, 'guest')) + '</b>' + (ev.sample ? '' : ' <button class="link small" id="pkgGuests">Change guests</button>') + '</p>'; }
   function AREA_LINE(ev) { if (ev.setting === 'home' && !ev.settingOpen) return '';   /* at home: no venue to place */
     return '<p class="small pkg-area">Venue area: <b>' + esc(ev.area || 'Anywhere in ' + ev.city.split(',')[0]) + '</b>' + (!ev.area && (D.UPSCALE_AREAS || {})[ev.city] ? ', starting with ' + esc(D.UPSCALE_AREAS[ev.city]) : '') + (ev.sample ? '' : ' <button class="link small" id="pkgArea">Change area</button>') + '</p>'; }
   /* Dec 15, 2026 (owner): the packages are the paid part. Her look, budget and plan are free; the 3 packages with the real
@@ -2256,7 +2258,9 @@
   var PEEK = false;   /* Dec 18, 2026 (owner, option 2): before she unlocks, the packages show with prices and the venue's name; every other vendor shows as "Matched" with its rating */
   function maskPicks(ev, html, all) {
     var vcat = venueCat(ev);
-    (ev.shortlist || []).forEach(function (o) { if (o.cat && o.cat === vcat) return;   /* Dec 18 (owner): every vendor but the venue is locked until she pays, our own Picks too */ [o.name, o.address, o.phone].forEach(function (v) { if (v && String(v).length > 2) html = html.split(esc(String(v))).join('\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022'); }); });
+    var keep = (ev.shortlist || []).filter(function (o) { return o && o.cat === vcat; }).reduce(function (k, o) { [o.name, o.address, o.phone].forEach(function (v) { if (v) k.push(String(v)); }); return k; }, []);
+    /* a venue also listed under another category (its catering, say) must still show by name: never mask text that is part of a venue's own name, address or phone */
+    (ev.shortlist || []).forEach(function (o) { if (o.cat && o.cat === vcat) return;   /* Dec 18 (owner): every vendor but the venue is locked until she pays, our own Picks too */ [o.name, o.address, o.phone].forEach(function (v) { if (v && keep.some(function (k) { return k.indexOf(String(v)) >= 0; })) return; if (v && String(v).length > 2) html = html.split(esc(String(v))).join('\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022'); }); });
     return html;
   }
   function pkgLockCard(ev) {
@@ -2316,7 +2320,7 @@
           (addCol ? '<td class="pk-addcol"></td>' : '') + '</tr><tr class="pk-swaprow"><td colspan="' + ncol + '"><div class="pk-swap" data-pkswapbox="' + c.cat + '"></div></td></tr>';
       }).join('');
       var ex = (ev.exclude || []).filter(function (id) { return D.CATEGORIES[id]; });
-      return '<div class="panel stack pkg" id="pkg">' + PKG_STEPS(2) + '<div class="pkg-top"><h3>' + (pks.length === 1 ? 'Your package' : 'Compare your packages') + '</h3></div>' + AREA_LINE(ev) +
+      return '<div class="panel stack pkg" id="pkg">' + PKG_STEPS(2) + '<div class="pkg-top"><h3>' + (pks.length === 1 ? 'Your package' : 'Compare your packages') + '</h3></div>' + GUESTS_LINE(ev) + AREA_LINE(ev) +
         '<ul class="pkg-howto small"><li><b>Swap</b> any pick you don\u2019t like</li><li><b>\u00d7</b> removes what you don\u2019t need, and your total drops</li><li><b>Choose</b> your favorite package to book it</li></ul>' +
         '<p class="small pkg-x-note">' + (ev.sample ? '' : '<button type="button" class="link small" data-pkextras>+ Add an item</button>') + '</p>' +
         (pks.length === 1 && !ev.sample ? '<div class="pkg-one-more"><span class="small muted">Want to compare? We make a second package with different top-rated picks.</span><button class="btn small ghost" id="pkgMore">+ Compare with another package</button></div>' : '') + '<div class="pkg-cmp-wrap"><table class="pkg-cmp' + (pks.length === 1 ? ' one' : '') + '" style="--pkn:' + (ncol - 1) + '"><thead>' + head + '</thead><tbody>' + rowsH + rideRow(ev, b, true, ncol) + '</tbody></table></div><p class="small muted">Places and ratings from Google Maps; \u2605 Event Couture Picks are recommended by Event Couture, not paid placement.' + '' + '</p>' +
@@ -2610,6 +2614,14 @@
         var el = $('#pkg'); if (el) el.scrollIntoView({ block: 'start' });
       });
     };
+    var pg = $('#pkgGuests'); if (pg) pg.addEventListener('click', function () {
+      sheet('<h3>How many guests?</h3><p class="muted small">Count everyone invited, plus-ones and yourself. Your prices update right away.</p><label class="field"><span>Guests</span><input class="input num" type="number" min="1" max="20000" id="pg" value="' + ev.guests + '"></label><button class="btn gold block" id="ok">Update prices</button><button class="btn ghost block" data-close>Cancel</button>', function (el, close) {
+        $('#ok', el).addEventListener('click', function () {
+          var n = Math.round(+$('#pg', el).value || 0); if (lockSample(ev)) return;
+          var r = concierge(ev, n + ' guests'); if (r.changed) { save(); close(); rerender(); toast('Prices updated for ' + plural(ev.guests, 'guest')); } else toast(r.text);
+        });
+      });
+    });
     var pa = $('#pkgArea'); if (pa) pa.addEventListener('click', function () {
       sheet('<h3>Where should your venue be?</h3><p class="muted small">Pick a neighborhood in ' + esc(ev.city.split(',')[0]) + ' or type your own. ' + ((ev.packages || []).length ? 'We\u2019ll find a top-rated venue there for your package.' : 'Your package will look there first.') + '</p>' + areaField(ev.city, ev.area || '', ['parea', 'pareaOther']) + '<button class="btn gold block" id="ok">Save area</button><button class="btn ghost block" data-close>Cancel</button>', function (el, close) {
         bindArea($('#parea', el), $('#pareaOther', el));
