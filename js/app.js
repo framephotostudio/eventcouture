@@ -2248,7 +2248,7 @@
   var HOWTO_PKG = '<ol class="howto"><li><b>Create</b> your package: a top-rated pick for everything, in one tap</li><li><b>Change</b> anything, or make a second package to compare</li><li><b>Book</b>: contact them and tap I booked it</li></ol>';
   var AUTO_PKG = false, PKG_BUSY = false;   /* PKG_BUSY: a second tap while a package is being made is ignored */
   /* Dec 18, 2026 (owner): the prices follow the guest count (a wedding starts at its usual count), so say it right above them */
-  function GUESTS_LINE(ev) { return '<p class="small pkg-area">Prices for <b>' + esc(plural(ev.guests, 'guest')) + '</b>' + (ev.sample ? '' : ' <button class="link small" id="pkgGuests">Change guests</button>') + '</p>'; }
+  function GUESTS_LINE(ev) { return '<p class="small pkg-guests">Prices for <b>' + esc(plural(ev.guests, 'guest')) + '</b>' + (ev.sample ? '' : ' <button class="link small" id="pkgGuests">Change guests</button>') + '</p>'; }
   function AREA_LINE(ev) { if (ev.setting === 'home' && !ev.settingOpen) return '';   /* at home: no venue to place */
     return '<p class="small pkg-area">Venue area: <b>' + esc(ev.area || 'Anywhere in ' + ev.city.split(',')[0]) + '</b>' + (!ev.area && (D.UPSCALE_AREAS || {})[ev.city] ? ', starting with ' + esc(D.UPSCALE_AREAS[ev.city]) : '') + (ev.sample ? '' : ' <button class="link small" id="pkgArea">Change area</button>') + '</p>'; }
   /* Dec 15, 2026 (owner): the packages are the paid part. Her look, budget and plan are free; the 3 packages with the real

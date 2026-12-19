@@ -703,7 +703,7 @@ body:has(.sheet-back) .toast { bottom: auto !important; top: calc(16px + env(saf
 /* Plan form: the essentials first, everything else folded */
 .wizard details.more { border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; background: var(--surface); }
 .wizard details.more > summary { cursor: pointer; font-weight: 500; }
-.pkg-area { margin: 0; color: var(--muted); } .pkg-area b { color: var(--ink); font-weight: 600; }
+.pkg-area, .pkg-guests { margin: 0; color: var(--muted); } .pkg-area b, .pkg-guests b { color: var(--ink); font-weight: 600; }
 
 /* Guided booking package: Create, Choose, Book, Done */
 .pkg-steps { list-style: none; display: flex; gap: 6px; margin: 0 0 4px; padding: 0; }
