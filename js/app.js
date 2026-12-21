@@ -662,6 +662,7 @@
       (PROMO() ? '<div class="pp-offer"><b>Limited-Time Launch Offer</b><p>Start your event plan by ' + esc(until) + ', and keep it free.</p><span>Every plan started by then stays free, even after. The prices below apply to plans started after that.</span></div>' : '') +
       '<div class="pp-cards">' + P.slice(0, 4).map(card).join('') + '</div>' +
       '<p class="pp-note">Guest counts include plus-ones. This is what Event Couture costs, separate from your event budget.</p>' +
+      '<p class="pp-note"><b>Always free:</b> planning, digital invitations, RSVPs, your guest list and seating, and your gift registry. The pass unlocks every vendor\u2019s name and contact, booking help and a PDF of your plan.</p>' +
       '<section class="pp-big"><h3>Planning Something Bigger?</h3><p>Flexible pricing for larger celebrations and extraordinary events.</p><div class="pp-minis">' + P.slice(4).map(mini).join('') +
         '<div class="pp-mini pp-extra"><span class="pp-mname">Even larger</span><span class="pp-cap">Each additional 5,000 guests</span><b class="pp-mprice">+' + usdSign() + '150</b></div></div></section>' +
       '<section class="pp-why"><h3>Simple, Flexible Pricing</h3><div class="pp-blocks">' +
@@ -1030,7 +1031,7 @@
         '<div class="stack"><h3 id="payLbl">Who\u2019s paying?</h3><div class="chips" id="payer" role="group" aria-labelledby="payLbl">' + [['host', 'I\u2019m hosting and paying'], ['own', 'Everyone pays their own'], ['shared', 'We\u2019re splitting the cost']].map(function (o) { return '<button type="button" class="chip" data-v="' + o[0] + '" aria-pressed="' + ((draft.payer || 'host') === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div></div>' +
         '<div class="stack"><h3>Your must-haves</h3><span class="muted small">These are protected first when the plan is fitted to your budget.' + ((draft.priorities || []).length && draft.mustsGuessed && !draft.mustsTouched ? ' We picked the highlighted ones from your description; tap to change.' : '') + '</span><div class="chips" id="musts">' + MUSTS.map(function (m) { return '<button type="button" class="chip" data-must="' + m[0] + '" aria-pressed="' + ((draft.priorities || []).indexOf(m[0]) >= 0) + '">' + esc(m[1]) + '</button>'; }).join('') + '</div></div>' +
         '</details>' +
-        (passFree() ? '' : '<p class="small muted wiz-price">Your looks, budget, checklist and venue are free. Unlock every vendor from ' + usd2(Math.min.apply(null, (D.PASSES || [{ price: 9.99 }]).map(function (x) { return x.price; }))) + '.</p>') +
+        (passFree() ? '' : '<p class="small muted wiz-price">Your looks, budget, checklist, venue, invitations, RSVPs and gift registry are free. Unlock every vendor from ' + usd2(Math.min.apply(null, (D.PASSES || [{ price: 9.99 }]).map(function (x) { return x.price; }))) + '.</p>') +
         '<div class="wiz-act"><button class="btn gold" id="next">Create my plan</button><a class="btn ghost" id="back2" href="#/">Back</a></div><p class="small muted wiz-free">' + laterBtn() + '</p></div>');
       var lastIdeas = [];
       function showNames() { lastIdeas = suggestNames(draft, $('#type').value); $('#names').innerHTML = lastIdeas.map(function (n) { return '<button type="button" class="chip" data-name="' + esc(n) + '">' + esc(n) + '</button>'; }).join(''); }
@@ -1319,7 +1320,7 @@
     /* In the iPhone and Android apps, keeping a plan is free until in-app purchase is connected, so no prices are shown there. */
     sheet('<h3>' + esc(why || 'Keep your plan') + '</h3><p class="muted">' + (FREE ? 'Keeping ' + esc(ev.name) + ' is free' + (CFG.app ? '' : OWNER_FREE ? ' (owner testing on this device)' : ' for a limited time') + '. Guests never pay to view, RSVP or vote.' : 'One payment for ' + esc(ev.name) + ', ' + esc(pass.label.toLowerCase()) + '. No subscription. Guests never pay to view, RSVP or vote.') + '</p>' +
       (FREE ? '' : '<div class="price-big num">$' + pass.price.toFixed(2) + '</div>') +
-      '<ul class="incl"><li><span>Send your invitation, collect RSVPs and save your finished plan as a PDF</span></li><li><span>Saved with every edit until <b>' + esc(accessUntil(ev)) + '</b></span></li><li><span>Guest list, RSVPs' + (ev.setting === 'restaurant' ? '' : ', seating') + ', voting' + (hasRegistry(ev) ? ' and registry' : '') + (canSplit(ev) ? ' and cost splitting' : '') + '</span></li><li><span>Checklist with due dates and your day-of schedule</span></li></ul>' +
+      '<ul class="incl"><li><span>Every vendor\u2019s name and contact in your packages, with booking help</span></li><li><span>Save your finished plan as a PDF</span></li><li><span>Saved with every edit until <b>' + esc(accessUntil(ev)) + '</b></span></li><li><span>Checklist with due dates and your day-of schedule</span></li></ul><p class="small muted">Your invitation, RSVPs, guest list' + (ev.setting === 'restaurant' ? '' : ', seating') + (hasRegistry(ev) ? ' and gift registry' : '') + ' are free, kept plan or not.</p>' +
       (SHARING ? '<p class="muted small">Your plan is saved on this ' + (CFG.app ? 'phone' : 'device') + '. Guests RSVP from your invitation link on their own phones.</p>' : CFG.app ? '<p class="muted small">Your plan is saved on this phone. Send your invitation from the Invitation page.</p>' : CFG.preview ? '<p class="muted small">Your plan is saved on this device.</p>' : '') +
       (FREE ? '' : '<p class="muted small">Guest list grows past ' + pass.max.toLocaleString('en-US') + '? You pay only the difference.</p>') +
       (CFG.preview && !FREE && !CARD ? '<div class="note">Preview version: no payment is taken.</div>' : '') +
@@ -1387,7 +1388,7 @@
     bindNextBar(ev, b, tab, function () { planView(ev, tab); });
     var kn = $('#keepNoteX'); if (kn) kn.addEventListener('click', function () { ev.keepNoteHidden = true; saveEvent(ev); kn.closest('.keep-note').remove(); });
     if (!ev.sample) syncQuotes(ev);
-    if (!ev.sample && isKept(ev) && ev.published) { publishInvite(ev).catch(function () {}); syncInbox(ev, function () { if (location.hash.indexOf('#/e/' + ev.id) === 0 && !document.querySelector('.sheet-back')) planView(ev, tab); }); }   /* guests' RSVPs come in; edits reach the shared invitation */
+    if (!ev.sample && ev.published) { publishInvite(ev).catch(function () {}); syncInbox(ev, function () { if (location.hash.indexOf('#/e/' + ev.id) === 0 && !document.querySelector('.sheet-back')) planView(ev, tab); }); }   /* guests' RSVPs come in; edits reach the shared invitation */
     var cur = $('.rail [aria-current]'), rail = cur && cur.closest('.rail'); if (cur && rail && window.innerWidth < 960) { var rr = rail.getBoundingClientRect(), cr = cur.getBoundingClientRect(); rail.scrollLeft += (cr.left + cr.width / 2) - (rr.left + rr.width / 2); }   /* centre the current tab in the tab bar only; never move the page */
     var rn = $('#rename'); if (rn) rn.addEventListener('click', function () {
       sheet('<h3>Rename your event</h3><input class="input" id="nn" maxlength="80" value="' + esc(ev.name) + '"><div class="chips">' + suggestNames(ev, ev.type).map(function (n) { return '<button type="button" class="chip" data-name="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div><button class="btn gold block" id="ok">Save name</button><button class="btn ghost block" data-close>Cancel</button>', function (el, close) {
@@ -2267,7 +2268,7 @@
     var pass = E.passFor(ev.guests), n = (ev.packages || []).length, vc = venueCat(ev);
     var seen = {}, hid = 0; (ev.packages || []).forEach(function (q) { Object.keys(q.items || {}).forEach(function (c) { if (c === vc || !q.items[c] || seen[c + '|' + q.items[c]]) return; var o = savedFor(ev, c).find(function (x) { return x.id === q.items[c]; }); if (o) { seen[c + '|' + q.items[c]] = 1; hid++; } }); });
     return '<div class="pkg-lock"><p class="eyebrow">Your ' + (n === 1 ? 'package is' : n + ' packages are') + ' ready</p><h3>' + (hid ? plural(hid, 'vendor') + ' matched for ' + esc(ev.name) : 'Unlock your packages') + '</h3>' +
-      '<p class="small">Your venue and prices are free to see below. The other vendors are locked: one payment of <b>' + usd2(pass.price) + '</b> unlocks every vendor\u2019s name and contact in ' + (n === 1 ? 'your package' : 'all ' + n + ' packages') + ', plus booking help, your invitation, RSVPs and a PDF of your plan until ' + esc(accessUntil(ev)) + '. No subscription.</p>' +
+      '<p class="small">Your venue and prices are free to see below. The other vendors are locked: one payment of <b>' + usd2(pass.price) + '</b> unlocks every vendor\u2019s name and contact in ' + (n === 1 ? 'your package' : 'all ' + n + ' packages') + ', plus booking help and a PDF of your plan until ' + esc(accessUntil(ev)) + '. Invitations, RSVPs, your guest list and gift registry are free. No subscription.</p>' +
       '<button type="button" class="btn gold" data-keepend>Unlock my packages, ' + usd2(pass.price) + '</button></div>';
   }
   function packagePanel(ev, b, more) {
@@ -2506,7 +2507,7 @@
   function keepEndCard(ev, inSheet) {
     if (ev.sample || isKept(ev) || passFree() || pkgLocked(ev)) return '';
     var pass = E.passFor(ev.guests);
-    return '<div class="keep-end' + (inSheet ? ' in-sheet' : '') + '"><div class="keep-end-t"><b>Keep this plan, ' + usd2(pass.price) + ' one time</b><span class="small muted">Save it as a PDF, send your invitation, collect RSVPs and keep every detail until ' + esc(accessUntil(ev)) + '. No subscription.</span></div><button type="button" class="btn gold" data-keepend>Keep my plan</button></div>';
+    return '<div class="keep-end' + (inSheet ? ' in-sheet' : '') + '"><div class="keep-end-t"><b>Keep this plan, ' + usd2(pass.price) + ' one time</b><span class="small muted">Unlock every vendor, save it as a PDF and keep every detail until ' + esc(accessUntil(ev)) + '. No subscription.</span></div><button type="button" class="btn gold" data-keepend>Keep my plan</button></div>';
   }
   function nextRow(ev) {
     if (ev.sample) return '';
@@ -3478,8 +3479,7 @@
     if ($('#stClear')) $('#stClear').addEventListener('click', function () { if (lockSample(ev)) return; sheet('<h3>Clear the seating chart?</h3><p class="muted">Every table is removed and everyone goes back to Not seated. Your guest list stays as it is.</p><button class="btn gold block" id="ok">Clear the chart</button><button class="btn ghost block" data-close>Keep it</button>', function (el, close) { $('#ok', el).addEventListener('click', function () { st.tables = []; ev.guestsList.forEach(function (g) { g.table = null; }); close(); keep(); toast('Seating chart cleared'); }); }); });
     if ($('#stPrint')) $('#stPrint').addEventListener('click', function () {
       var go = function () { var box = document.getElementById('seatPrintRoot'); if (!box) { box = document.createElement('div'); box.id = 'seatPrintRoot'; box.className = 'seat-print'; document.body.appendChild(box); } box.innerHTML = seatPrintHtml(ev); var sp = $('#seatPrint'); if (sp) sp.innerHTML = box.innerHTML; document.body.classList.add('printing-seat'); T('seating_print', {}); window.print(); setTimeout(function () { document.body.classList.remove('printing-seat'); }, 600); };   /* printed on its own: everything else on the page is hidden */
-      if (ev.sample || isKept(ev)) return go();
-      keepSheet(ev, 'Keep your plan to print your seating chart', function () { rerender(); setTimeout(function () { if ($('#stPrint')) $('#stPrint').click(); }, 300); });
+      return go();   /* guest management is free (Dec 20, 2026) */
     });
     $$('[data-seatg]').forEach(function (b) { b.addEventListener('click', function () {
       if (lockSample(ev)) return; var g = ev.guestsList.find(function (x) { return x.id === b.dataset.seatg; }); if (!g) return; var need = party(g);
@@ -3777,7 +3777,7 @@
         if (!SHARING || ev.sample) return deliver(false);
         btn.disabled = true; var lbl = btn.textContent; btn.textContent = 'Getting your link ready\u2026';
         publishInvite(ev, true).then(function () { deliver(true); }).catch(function () { toast('Couldn\u2019t get your link ready, so we copied the invitation as a message instead. Check your connection and try again for a link.'); deliver(false); }).then(function () { btn.disabled = false; btn.textContent = lbl; });
-      }; if (!isKept(ev)) return keepSheet(ev, 'Keep your plan to share it', send); send(); });
+      }; send(); });
     if ($('#giftOn')) $('#giftOn').addEventListener('click', function () { if (lockSample(ev)) return; ev.registryOn = true; save(); rerender(); });
     if ($('#giftOff')) $('#giftOff').addEventListener('click', function () { if (lockSample(ev)) return; ev.registryOn = false; save(); rerender(); });
     if ($('#savePay')) $('#savePay').addEventListener('click', function () { if (lockSample(ev)) return; ev.payLinks = {}; $$('[data-pay]').forEach(function (i) { ev.payLinks[i.dataset.pay] = i.value.trim().replace(/^[@$]/, ''); }); save(); toast('Payment links saved'); });
@@ -3817,7 +3817,7 @@
   TAB_VIEWS.extras = function (ev) {
     var w = wallet(); var nextPass = E.passFor((ev.paid && ev.paid.max || ev.guests) + 1);
     var mine = w.ledger.filter(function (l) { return !ev.sample && l.event === ev.name; });
-    if (!ev.sample && !isKept(ev)) return '<div class="stack"><h3>' + (CFG.app ? 'Plan details' : 'Your Event Pass') + '</h3><div class="panel stack"><p>Your plan isn\u2019t kept yet. Keep it to save every edit and share it with guests.</p>' + (CFG.app || CFG.launchFree ? (CFG.app || PROMO() ? '<p class="muted small">Free' + (CFG.app ? ' in the app' : ' for a limited time') + '.</p>' : '') : '<div class="price-big num">$' + E.passFor(ev.guests).price.toFixed(2) + '</div><p class="muted small">' + esc(E.passFor(ev.guests).label) + ', one time, no subscription.</p>') + '<div><button class="btn" id="keepX">Keep my plan</button></div></div></div>' +
+    if (!ev.sample && !isKept(ev)) return '<div class="stack"><h3>' + (CFG.app ? 'Plan details' : 'Your Event Pass') + '</h3><div class="panel stack"><p>Your plan isn\u2019t kept yet. Keep it to unlock every vendor, save it as a PDF and keep every edit. Invitations, RSVPs and your guest list are already free.</p>' + (CFG.app || CFG.launchFree ? (CFG.app || PROMO() ? '<p class="muted small">Free' + (CFG.app ? ' in the app' : ' for a limited time') + '.</p>' : '') : '<div class="price-big num">$' + E.passFor(ev.guests).price.toFixed(2) + '</div><p class="muted small">' + esc(E.passFor(ev.guests).label) + ', one time, no subscription.</p>') + '<div><button class="btn" id="keepX">Keep my plan</button></div></div></div>' +
       '<div class="stack"><h3>Delete this event</h3><p class="muted small">Removes the plan, guest list and photos from this device.</p><div><button class="btn small ghost" id="del" style="color:var(--bad)">Delete event</button></div></div>';
     return '<div class="stack"><h3>' + (CFG.app ? 'Plan details' : 'Your Event Pass') + '</h3><div class="panel stack"><div class="row" style="justify-content:space-between"><span>' + (ev.sample ? 'Sample plan' : esc(E.passFor(ev.paid.max || ev.guests).label)) + '</span><span class="badge ok">Active</span></div>' + (ev.sample ? '' : '<p class="small muted">Available until ' + esc(accessUntil(ev, ev.paid && ev.paid.at)) + '.</p>') +
       (CFG.app || CFG.launchFree || promoPlan(ev) ? '<p class="muted small">Inviting more people? Tap the guest count at the top of your plan to change it; it\u2019s free' + (CFG.app ? '' : PROMO() ? ' for a limited time' : CFG.launchFree ? '' : ' for plans started during our launch offer') + '.</p></div></div>' : '<p class="muted small">Inviting more people? Moving up to ' + esc(nextPass.label.toLowerCase()) + ' costs the difference, ' + money(Math.max(0, nextPass.price - (ev.paid ? ev.paid.price : 0))) + '.</p><div><button class="btn small ghost" id="upg">Move up a size</button></div></div></div>') +
@@ -3872,7 +3872,7 @@
       pay: canSplit(ev) || hasRegistry(ev) ? { venmo: pl.venmo || '', cashapp: pl.cashapp || '', paypal: pl.paypal || '' } : {}, share: canSplit(ev) ? Math.round(splitShare(ev) * 100) / 100 : 0 };
   }
   function publishInvite(ev, force) {
-    if (!SHARING || ev.sample || !isKept(ev)) return Promise.resolve(false);
+    if (!SHARING || ev.sample) return Promise.resolve(false);   /* Dec 20, 2026 (owner): invitations, RSVPs, guest list and gift registry are free */
     var snap1 = inviteSnapshot(ev), h = JSON.stringify(snap1);
     if (!force && (!ev.published || ev.pubHash === h)) return Promise.resolve(true);
     return apiInv(ev.id, 'publish', { key: shareKey(ev), inv: snap1 }).then(function () { ev.published = true; ev.pubHash = h; saveEvent(ev); return true; });
@@ -4523,12 +4523,12 @@
 
   /* ---------- help assistant ---------- */
   var FAQ = [
-    ['How do I invite guests?', 'Open your plan, then Guests & invitations, Invite and registry. Copy your invite link and send it by text, email or social media. Guests RSVP, vote and see the details from the link, with no app needed. Keep your plan first to share it.', 'invite invitation invitations send link rsvp guests share'],
+    ['How do I invite guests?', 'Open your plan, then Guests & invitations, Invite and registry. Copy your invite link and send it by text, email or social media. Guests RSVP, vote and see the details from the link, with no app needed. Invitations, RSVPs, your guest list and gift registry are free.', 'invite invitation invitations send link rsvp guests share'],
     ['Can guests add photos?', 'Yes. Guests open your invite link and tap Add photos under Share your photos. Everyone\u2019s pictures land in your plan under Photos and thank-yous.', 'photos photo pictures album upload add'],
     ['Can I put Event Couture on my home screen or desktop?', 'Yes. Tap Add Event Couture to your home screen on the home page (or Add to home screen at the bottom of any page) and follow the steps for your phone or computer. On iPhone, use Safari: Share, then Add to Home Screen.', 'install app icon home screen desktop shortcut add download bookmark'],
     ['What does Event Couture Pick mean?', 'An Event Couture Pick badge marks a business Event Couture chose for that city or tradition. It is not paid placement and not an independent review. Always check reviews, licenses and contracts yourself before you book.', 'recommended badge recommend founder pick picks paid sponsored vetted verified trust'],
     ['Is there a subscription?', 'No. Planning is free, and you pay once per event only if you want to keep and share your plan. Nothing renews automatically.', 'subscription subscribe monthly recurring renew renewal'],
-    ['How much does it cost?', 'You pay once per event, based on how many people you invite, in US dollars: US$9.99 up to 50 guests, US$19.99 up to 100, US$24.99 up to 200, US$59.99 up to 350, and more for larger events (plus-ones count as guests). Guests never pay to view, RSVP or vote.', 'price cost pay pass much'],
+    ['How much does it cost?', 'You pay once per event, based on how many people you invite, in US dollars: US$9.99 up to 50 guests, US$19.99 up to 100, US$24.99 up to 200, US$59.99 up to 350, and more for larger events (plus-ones count as guests). It unlocks every vendor in your packages, booking help and a PDF of your plan. Planning, invitations, RSVPs, your guest list and gift registry are free, and guests never pay to view, RSVP or vote.', 'price cost pay pass much'],
     ['What if my guest list grows?', 'Move up a size under Overview, Your pass. You pay only the difference, and your plan stays exactly as it is.', 'grow grows growing more upgrade capacity bigger places full waitlist'],
   ];
   FAQ = FAQ.concat([
@@ -4549,7 +4549,7 @@
   ]);
   if (SHARING) FAQ = FAQ.map(function (q) {   /* invitations open on guests' own phones */
     if (/^Do my guests need the app/.test(q[0])) return [q[0], 'No. Guests open your invitation link in any browser to see the details, RSVP, vote and see your gift list. Their RSVPs come into your Guests list.', q[2]];
-    if (/^How do I invite guests/.test(q[0])) return [q[0], 'Keep your plan, then open Guests & invitations, Invitation. ' + (CFG.app ? 'Tap Send invitation to send it by text, email or any app.' : 'Copy your invite link and send it by text, email or social media.') + ' Guests RSVP and vote from the link on their own phones, with no app needed, and their answers come into your Guests list.', q[2]];
+    if (/^How do I invite guests/.test(q[0])) return [q[0], 'Open Guests & invitations, Invitation. ' + (CFG.app ? 'Tap Send invitation to send it by text, email or any app.' : 'Copy your invite link and send it by text, email or social media.') + ' Guests RSVP and vote from the link on their own phones, with no app needed, and their answers come into your Guests list.', q[2]];
     if (/^Can guests add photos/.test(q[0])) return [q[0], 'Guests can send you their photos, and you add them to your album under Photos and thank-yous.', q[2]];
     return q;
   });

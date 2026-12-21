@@ -49,14 +49,11 @@ with sync_playwright() as p:
     pg.goto(base + '/extras'); pg.wait_for_timeout(250)
     if '$9.99' not in pg.inner_text('#tab') and 'Keep my plan' not in pg.inner_text('#tab'): problems.append('1: pass for 10 guests is not $9.99')   # local config runs the free launch, so it says Free
     pg.goto(base + '/invite'); pg.wait_for_timeout(250); pg.click('#copy'); pg.wait_for_timeout(250)
-    if not pg.query_selector('#keepPay'): problems.append('1: sharing works without keeping the plan')
-    else:
-        pg.click('#keepPay'); pg.wait_for_timeout(300)
-        pg.goto(base); pg.wait_for_timeout(250)
-        if pg.query_selector('#keepBtn'): problems.append('1: still asks to keep after keeping')
+    if pg.query_selector('#keepPay'): problems.append('1: sending the invitation should be free (Dec 20, 2026)')
+    if True:
         pg.goto(base + '/budget'); pg.wait_for_timeout(250); t = pg.inner_text('#tab')
         if re.search(r'beer|wine|cocktail', t, re.I) or 'Non-alcoholic' not in t: problems.append('1: alcohol preference ignored')
-        if pg.query_selector('.lock-card'): problems.append('1: budget still locked after keeping')
+        if pg.query_selector('.lock-card'): problems.append('1: budget locked')
 
     # 2. restaurant brunch, everyone pays their own
     names, review, head, base = run(pg, 'girls brunch, everyone pays for themselves', 'brunch', 8, 'restaurant', '11:00', None, 'wine', 'own')

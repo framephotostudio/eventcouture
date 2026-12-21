@@ -399,6 +399,8 @@ async function invite(req, env, id, action, json) {
   if (action === 'publish') {
     if (!body.key || String(body.key).length < 20) return json({ error: 'Missing key' }, 400);
     if (rec && !(await owner())) return json({ error: 'Not allowed' }, 403);
+    /* invitations are free for everyone (Dec 20, 2026), so a brand-new one is rate limited like shared plans */
+    if (!rec && !(await rateOk(env, req.headers.get('cf-connecting-ip') || 'unknown'))) return json({ error: 'Please wait a few minutes and try again.' }, 429);
     const text = JSON.stringify(body.inv || {});
     if (text.length > INV_MAX) return json({ error: 'That invitation is too large.' }, 413);
     const inv = JSON.parse(text), ttl = ttlFor(inv);
