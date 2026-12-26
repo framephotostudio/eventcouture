@@ -30,7 +30,7 @@ module.exports = function events({ page, write, urls, esc, BASE }) {
 <p class="hev-prize">${esc(e.prize)}</p>
 <p class="hev-paid" hidden>Thank you! Your tickets are paid. Your receipt is in your email, and we look forward to seeing you.</p>
 <div class="hev-tix">${e.tickets.map(([t, p, s, id]) => `<div class="panel hev-tick"><span class="small">${esc(t)}</span><b${id === 'regular' ? ' data-early-price' : ''}>${esc(p)}</b><span class="small muted">${esc(s)}</span>${e.sell ? `<div class="hev-buy"><label class="sr-only" for="q-${id}">How many ${esc(t)} tickets</label><select id="q-${id}" class="hev-qty" aria-label="How many ${esc(t)} tickets">${[1,2,3,4,5,6,7,8,9,10].map(n => `<option>${n}</option>`).join('')}</select><button type="button" class="btn small gold" data-buy="${id}" data-event="${e.sell}">Buy</button></div>` : ''}</div>`).join('')}</div>
-${e.sell ? `<p class="hev-code small"><label for="hev-code">Partner code</label> <input id="hev-code" class="hev-qty" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="Optional"></p>` : ''}
+${e.sell ? `<p class="hev-code small"><label for="hev-code">Partner or influencer code</label> <input id="hev-code" class="hev-qty" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="Optional"></p>` : ''}
 <p class="small muted hev-err" role="alert" hidden></p>
 <p class="hev-early">${esc(e.early)}<span data-days></span></p>
 <p><b>Dress code:</b> ${esc(e.dress)}</p>

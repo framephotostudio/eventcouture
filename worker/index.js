@@ -936,14 +936,16 @@ const HOSTED = {
   'masquerade-2027': { name: 'Masquerade Dinner Party', when: 'Saturday, January 23, 2027 · 8 PM · ABAN Restaurant, Houston', last: '2027-01-23',
     tiers: { regular: { name: 'Regular', cents: 5500, early: { cents: 4900, until: '2027-01-08' } }, vip: { name: 'VIP', cents: 6000 } },
     /* Dec 25, 2026 (owner): a code for each partner group, 10% off the ticket price, so their members feel welcome and we see which group sends buyers */
-    codes: { WAC10: 'World Affairs Council Global Young Professionals', HYPE10: 'HYPE Greater Houston Partnership', SINGLES10: 'Social Singles in their 20s and 30s', SHS10: 'Sophisticated Houston Singles', HSMG10: 'Houston Singles Meetup Group' }, codeOff: 10 }
+    codes: { WAC10: 'World Affairs Council Global Young Professionals', HYPE10: 'HYPE Greater Houston Partnership', SINGLES10: 'Social Singles in their 20s and 30s', SHS10: 'Sophisticated Houston Singles', HSMG10: 'Houston Singles Meetup Group' }, codeOff: 10,
+    /* Dec 26, 2026 (owner): influencer codes. The buyer pays the normal price; each sale is tagged with the code so the owner can pay that influencer 10% of the ticket price. */
+    creators: { GLAM10: 'Influencer 1', LUXE10: 'Influencer 2', MASK10: 'Influencer 3', HTOWN10: 'Influencer 4', STYLE10: 'Influencer 5', NIGHT10: 'Influencer 6', CHIC10: 'Influencer 7', GALA10: 'Influencer 8' } }
 };
 /* Door check-in list (Dec 14, 2026): website tickets come in by themselves; Eventbrite (CSV import) and Zelle, cash or comp guests are added by the owner. */
 const dclip = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
 async function doorList(env, ev, json) {
   if (!HOSTED[ev]) return json({ error: 'That event wasn’t found.' }, 404);
   const web = (await env.EC_KV.get('tickets:' + ev, 'json')) || [], d = (await env.EC_KV.get('door:' + ev, 'json')) || { manual: [], checkin: {} };
-  const rows = web.map((t, i) => ({ id: 'w' + (t.ref || i), source: 'website', name: t.name, email: t.email, phone: t.phone, tier: t.tier, qty: t.qty, paid: (t.paid || 0) / 100, guests: t.guests || '', at: t.at, refunded: !!t.refunded }))
+  const rows = web.map((t, i) => ({ id: 'w' + (t.ref || i), source: 'website', name: t.name, email: t.email, phone: t.phone, tier: t.tier, qty: t.qty, paid: (t.paid || 0) / 100, code: t.code || '', guests: t.guests || '', at: t.at, refunded: !!t.refunded }))
     .concat((d.manual || []).map(m => Object.assign({}, m)));
   rows.forEach(r => { r.in = (d.checkin || {})[r.id] || null; });
   return json({ event: HOSTED[ev].name, when: HOSTED[ev].when, rows });
@@ -983,14 +985,16 @@ async function ticketCheckout(env, b, url, json) {
   const t = e.tiers[String(b.tier || '')]; if (!t) return json({ error: 'Choose a ticket.' }, 400);
   const qty = Math.round(+b.qty || 1); if (!(qty >= 1 && qty <= 10)) return json({ error: 'Choose 1 to 10 tickets.' }, 400);
   const early = t.early && today <= t.early.until, code = String(b.code || '').trim().toUpperCase().slice(0, 20);
-  if (code && !(e.codes && e.codes[code])) return json({ error: 'That code isn’t valid. Check it, or leave it empty.' }, 400);
-  const cents = Math.round((early ? t.early.cents : t.cents) * (code ? (100 - e.codeOff) / 100 : 1));
+  const partner = !!(code && e.codes && e.codes[code]), creator = !!(code && e.creators && e.creators[code]);
+  if (code && !partner && !creator) return json({ error: 'That code isn’t valid. Check it, or leave it empty.' }, 400);
+  const off = partner ? e.codeOff : 0;
+  const cents = Math.round((early ? t.early.cents : t.cents) * (100 - off) / 100);
   if (!(await ensureWebhook(env, url.origin))) return json({ error: 'Card payments couldn’t be set up. Please try again in a minute.' }, 502);
   const ref = [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(16).padStart(2, '0')).join('');
   const f = new URLSearchParams();
   f.set('mode', 'payment'); f.set('client_reference_id', ref);
   f.set('line_items[0][quantity]', String(qty)); f.set('line_items[0][price_data][currency]', 'usd'); f.set('line_items[0][price_data][unit_amount]', String(cents));
-  f.set('line_items[0][price_data][product_data][name]', e.name + ': ' + t.name + (early ? ' (Early bird)' : '') + ' ticket' + (code ? ' (' + code + ', ' + e.codeOff + '% off)' : ''));
+  f.set('line_items[0][price_data][product_data][name]', e.name + ': ' + t.name + (early ? ' (Early bird)' : '') + ' ticket' + (code ? ' (' + code + (off ? ', ' + off + '% off' : '') + ')' : ''));
   f.set('line_items[0][price_data][product_data][description]', e.when);
   /* Dec 19, 2026 (owner): the guest pays the card processing fee, so the owner keeps the full ticket price.
      Stripe takes 2.9% + 30 cents of the whole charge, so the fee line is worked out on the total it will see. */
