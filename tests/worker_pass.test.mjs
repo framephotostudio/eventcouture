@@ -12,11 +12,11 @@ const get = async path => { const r = await src.default.fetch(new Request('https
 const hook = async (payload, sig) => { const r = await src.default.fetch(new Request('https://w/api/stripe/webhook', { method: 'POST', headers: { 'stripe-signature': sig, 'content-type': 'application/json' }, body: payload }), env); return { status: r.status, body: await r.json() }; };
 const sign = (payload, t = Math.floor(Date.now() / 1000), secret = WH) => `t=${t},v1=${crypto.createHmac('sha256', secret).update(t + '.' + payload).digest('hex')}`;
 
-// a new pass: the browser's price is ignored, the server prices 80 guests at $19.99
+// a new pass: the browser's price is ignored, the server prices 80 guests at $9.99
 let r = await post('/api/pass/checkout', { ev: 'abc123xyz', name: 'Sara’s birthday', guests: 80, price: 1 });
-assert.equal(r.status, 200); const ref = r.body.ref; assert.match(ref, /^[a-f0-9]{24}$/); assert.equal(r.body.max, 100); assert.equal(r.body.price, 19.99);
+assert.equal(r.status, 200); const ref = r.body.ref; assert.match(ref, /^[a-f0-9]{24}$/); assert.equal(r.body.max, 100); assert.equal(r.body.price, 9.99);
 let f = new URLSearchParams(calls[calls.length - 1].o.body);
-assert.equal(f.get('line_items[0][price_data][unit_amount]'), '1999'); assert.equal(f.get('metadata[kind]'), 'pass'); assert.equal(f.get('client_reference_id'), ref);
+assert.equal(f.get('line_items[0][price_data][unit_amount]'), '999'); assert.equal(f.get('metadata[kind]'), 'pass'); assert.equal(f.get('client_reference_id'), ref);
 assert.ok(f.get('success_url').endsWith('#/passpaid/' + ref)); assert.ok(f.get('cancel_url').endsWith('#/e/abc123xyz/overview'));
 assert.equal((await get('/api/pass/' + ref)).body.pass.paid, false, 'not paid until Stripe says so');
 assert.equal((await post('/api/pass/checkout', { ev: 'abc', guests: 0 })).status, 400, 'needs a guest count');
@@ -27,7 +27,7 @@ let p = evt('evt_p0', ref, 100); assert.equal((await hook(p, sign(p))).status, 2
 assert.equal((await get('/api/pass/' + ref)).body.pass.paid, false, 'wrong amount not paid');
 // fresh pass, right amount
 r = await post('/api/pass/checkout', { ev: 'abc123xyz', name: 'Sara', guests: 80 }); const ref2 = r.body.ref;
-p = evt('evt_p1', ref2, 1999); assert.equal((await hook(p, sign(p, undefined, WH))).status, 200);
+p = evt('evt_p1', ref2, 999); assert.equal((await hook(p, sign(p, undefined, WH))).status, 200);
 let ps = (await get('/api/pass/' + ref2)).body.pass; assert.equal(ps.paid, true); assert.equal(ps.max, 100); assert.equal(ps.ev, 'abc123xyz'); assert.equal(ps.test, true);
 assert.equal((await hook(p, sign(p))).body.duplicate, true, 'duplicate event ignored');
 // moving up pays only the difference, only from a paid pass of the same plan
@@ -35,8 +35,8 @@ assert.equal((await post('/api/pass/checkout', { ev: 'abc123xyz', guests: 150, p
 assert.equal((await post('/api/pass/checkout', { ev: 'other', guests: 150, prev: ref2 })).status, 404, 'another plan’s pass cannot be the base');
 assert.equal((await post('/api/pass/checkout', { ev: 'abc123xyz', guests: 90, prev: ref2 })).status, 409, 'already covered');
 r = await post('/api/pass/checkout', { ev: 'abc123xyz', guests: 150, prev: ref2 }); assert.equal(r.status, 200);
-f = new URLSearchParams(calls[calls.length - 1].o.body); assert.equal(f.get('line_items[0][price_data][unit_amount]'), '500', '$24.99 - $19.99');
-p = evt('evt_p2', r.body.ref, 500); await hook(p, sign(p)); ps = (await get('/api/pass/' + r.body.ref)).body.pass; assert.equal(ps.paid, true); assert.equal(ps.max, 200); assert.equal(ps.price, 24.99);
+f = new URLSearchParams(calls[calls.length - 1].o.body); assert.equal(f.get('line_items[0][price_data][unit_amount]'), '2000', '$29.99 - $9.99');
+p = evt('evt_p2', r.body.ref, 2000); await hook(p, sign(p)); ps = (await get('/api/pass/' + r.body.ref)).body.pass; assert.equal(ps.paid, true); assert.equal(ps.max, 100000); assert.equal(ps.price, 29.99);
 // refund marks it
 p = JSON.stringify({ id: 'evt_p3', type: 'charge.refunded', data: { object: { id: 'ch_1', metadata: { kind: 'pass', ref: ref2 } } } }); await hook(p, sign(p));
 assert.equal((await get('/api/pass/' + ref2)).body.pass.refunded, true);

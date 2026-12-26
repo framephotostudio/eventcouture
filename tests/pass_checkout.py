@@ -27,7 +27,7 @@ def api(route):
         route.fulfill(status=200, content_type='application/json', body=json.dumps({'places':[{'id':hh+str(i),'name':b['query'].split()[-1].title()+' House '+'ABCDE'[i],'rating':4.9-i*0.1,'reviews':200,'address':f'{i+1} Main St, {city}, TX 77001, USA','mapsUrl':'https://maps.google.com/?q='+hh,'website':'https://example.com/'+hh} for i in range(5)]}), headers=h)
     elif u.endswith('/api/pass/checkout'):
         b=json.loads(route.request.post_data); STATE['chk'].append(b); ref=('a1'*12) if not b.get('prev') else ('b2'*12)
-        mx,price=(100,19.99) if not b.get('prev') else (200,24.99)
+        mx,price=(100,9.99) if not b.get('prev') else (100000,29.99)
         STATE['last']={'ev':b['ev'],'name':b['name'],'paid':False,'max':mx,'price':price,'test':True}; STATE['ref']=ref
         route.fulfill(status=200, content_type='application/json', body=json.dumps({'url':'https://checkout.stripe.com/c/pay/cs_test_1','ref':ref,'max':mx,'price':price}), headers=h)
     elif '/api/pass/' in u:
@@ -72,7 +72,7 @@ with sync_playwright() as p:
                 check(n+' public', 'Pay' not in label and '4242' not in sheet, 'test key: the public keeps plans free, no test checkout shown ('+label+')')
                 pg.click('.sheet #keepPay'); pg.wait_for_timeout(600); check(n+' public', not STATE['chk'], 'no checkout asked for')
             else:
-                check(n+' '+mode, 'Pay $19.99' in label, 'button asks for the right price: '+label)
+                check(n+' '+mode, 'Pay $9.99' in label, 'button asks for the right price: '+label)
                 check(n+' '+mode, ('4242' in sheet) == (mode=='test'), 'test-card note only in test mode')
                 pg.click('.sheet #keepPay'); pg.wait_for_url('https://checkout.stripe.com/**', timeout=8000)
                 c=STATE['chk'][0] if STATE['chk'] else {}
@@ -88,13 +88,13 @@ with sync_playwright() as p:
                 if mode=='live':
                     STATE.update(paid=False, chk=[], polls=0)
                     pg.goto(U+base+'/extras'); pg.wait_for_selector('#upg', timeout=8000); pg.click('#upg'); pg.wait_for_selector('.sheet #upPay')
-                    check(n+' live', 'Pay $5.00' in pg.inner_text('.sheet #upPay'), 'move up charges only the difference: '+pg.inner_text('.sheet #upPay'))
+                    check(n+' live', 'Pay $20.00' in pg.inner_text('.sheet #upPay'), 'move up charges only the difference: '+pg.inner_text('.sheet #upPay'))
                     pg.click('.sheet #upPay'); pg.wait_for_url('https://checkout.stripe.com/**', timeout=8000)
                     c2=STATE['chk'][0] if STATE['chk'] else {}
                     check(n+' live', c2.get('prev')==('a1'*12) and c2.get('guests')==101, 'upgrade sends the paid pass reference and new size')
                     STATE['paid']=True; pg.goto(U+'#/passpaid/'+STATE['ref']); pg.wait_for_url('**/overview', timeout=15000); pg.wait_for_timeout(600)
                     ev=[x for x in evs(pg) if x.get('id')==c.get('ev')]
-                    check(n+' live', ev and ev[0]['paid']['max']==200 and ev[0]['paid']['ref']==('b2'*12), 'pass moved up after confirmation')
+                    check(n+' live', ev and ev[0]['paid']['max']==100000 and ev[0]['paid']['ref']==('b2'*12), 'pass moved up after confirmation')
                     pg.screenshot(path=f'{OUT}/pass_{n}_live_upgrade.png')
             check(n+' '+mode, not e, 'no page errors '+str(e[:2]))
             ctx.close()
