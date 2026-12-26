@@ -13,4 +13,11 @@ for (const [tier, qty] of [['regular', 1], ['vip', 1], ['regular', 3], ['vip', 1
   const net = total - Math.round(total * 0.029) - 30;
   ok(r.s === 200 && sent.get('line_items[1][price_data][product_data][name]') === 'Card processing fee' && net >= unit * qty && net - unit * qty <= 2, `${qty} ${tier}: tickets $${unit * qty / 100} + fee $${fee / 100} = $${total / 100}, owner keeps $${net / 100}`);
 }
+// Dec 25, 2026 (owner): partner codes take 10% off the ticket price; a wrong code is refused, nothing charged
+{
+  sent = null; let r = await W.fetch(new Request('https://api.test/api/ticket/checkout', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://eventcouture.app' }, body: JSON.stringify({ event: 'masquerade-2027', tier: 'vip', qty: 2, code: 'hype10' }) }), env);
+  ok(r.status === 200 && +sent.get('line_items[0][price_data][unit_amount]') === 5400 && sent.get('metadata[code]') === 'HYPE10', 'HYPE10: VIP $54 each, code kept for tracking');
+  sent = null; r = await W.fetch(new Request('https://api.test/api/ticket/checkout', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://eventcouture.app' }, body: JSON.stringify({ event: 'masquerade-2027', tier: 'vip', qty: 1, code: 'FREE100' }) }), env);
+  ok(r.status === 400 && sent === null, 'a wrong code is refused before any checkout');
+}
 console.log('FAILURES:', fails || 'none'); process.exit(fails ? 1 : 0);

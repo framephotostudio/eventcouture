@@ -11,7 +11,7 @@ module.exports = function events({ page, write, urls, esc, BASE }) {
     image: 'img/hosted/masquerade-dinner-party-2027.jpg?v=3', wide: 'img/hosted/masquerade-dinner-party-2027-wide.jpg', earlyPrice: '49', earlyUntil: '2027-01-08T23:59:59-06:00',
     experience: ['Dinner by ABAN', 'International DJ', 'Live belly dance show', 'Interactive drum & dabke by Watan', 'Team challenges & prizes', 'Photo opportunities', 'Meet new people & network'],
     prize: 'A King & Queen of the Masquerade will be crowned',
-    tickets: [['Regular', '$55', 'Standard seating', 'regular'], ['VIP', '$60', 'Premium seating', 'vip']],
+    tickets: [['Regular', '$55', 'General seating', 'regular'], ['VIP', '$60', 'Reserved front seating close to the stage', 'vip']],   // Dec 25, 2026 (owner): what VIP gets
     early: 'Early bird: Regular $49 until January 8',
     dress: 'Cocktail dresses, gowns, suits or blazers. Masquerade masks encouraged.',
     reserve: `Pay by card here (a small card processing fee is added at checkout), or text ${PHONE} to reserve and pay by Zelle.`,
@@ -30,8 +30,9 @@ module.exports = function events({ page, write, urls, esc, BASE }) {
 <p class="hev-prize">${esc(e.prize)}</p>
 <p class="hev-paid" hidden>Thank you! Your tickets are paid. Your receipt is in your email, and we look forward to seeing you.</p>
 <div class="hev-tix">${e.tickets.map(([t, p, s, id]) => `<div class="panel hev-tick"><span class="small">${esc(t)}</span><b${id === 'regular' ? ' data-early-price' : ''}>${esc(p)}</b><span class="small muted">${esc(s)}</span>${e.sell ? `<div class="hev-buy"><label class="sr-only" for="q-${id}">How many ${esc(t)} tickets</label><select id="q-${id}" class="hev-qty" aria-label="How many ${esc(t)} tickets">${[1,2,3,4,5,6,7,8,9,10].map(n => `<option>${n}</option>`).join('')}</select><button type="button" class="btn small gold" data-buy="${id}" data-event="${e.sell}">Buy</button></div>` : ''}</div>`).join('')}</div>
+${e.sell ? `<p class="hev-code small"><label for="hev-code">Partner code</label> <input id="hev-code" class="hev-qty" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="Optional"></p>` : ''}
 <p class="small muted hev-err" role="alert" hidden></p>
-<p class="hev-early">${esc(e.early)}</p>
+<p class="hev-early">${esc(e.early)}<span data-days></span></p>
 <p><b>Dress code:</b> ${esc(e.dress)}</p>
 <div class="cta"><a class="btn ghost" href="${SMS}">Or text ${PHONE} to reserve</a><a class="btn ghost" href="${IG}" target="_blank" rel="noopener">Message @always_luxe</a>${e.eventbrite ? `<a class="btn ghost" href="${esc(e.eventbrite)}" target="_blank" rel="noopener">Also on Eventbrite</a>` : ''}</div>
 <p class="small muted">${esc(e.reserve)}</p>
@@ -45,12 +46,12 @@ ${e.sponsors.length ? `<div class="hev-logos">${e.sponsors.map(s => `<a href="${
   const body = `<p class="lead">Elegant evenings hosted by Event Couture in Houston. Reserve your seat, or partner with us as a sponsor.</p>${css}
 <script src="../js/config.js"></script><script>(function(){var api=(window.EC_CONFIG||{}).apiUrl,d=new Date(Date.now()-216e5).toISOString().slice(0,10);
 document.addEventListener('DOMContentLoaded',function(){
-if(d<='2027-01-08')document.querySelectorAll('[data-early-price]').forEach(function(p){p.innerHTML='$49 <s>$55</s>';});
+if(d<='2027-01-08'){document.querySelectorAll('[data-early-price]').forEach(function(p){p.innerHTML='$49 <s>$55</s>';});var left=Math.round((Date.parse('2027-01-08')-Date.parse(d))/864e5);document.querySelectorAll('[data-days]').forEach(function(x){x.textContent=left>1?' \u00b7 '+left+' days left':left===1?' \u00b7 ends tomorrow':' \u00b7 ends today';});}else{document.querySelectorAll('.hev-early').forEach(function(x){x.hidden=true;});}
 if(/[?&]paid=/.test(location.search)){var m=document.querySelector('.hev-paid');if(m){m.hidden=false;m.scrollIntoView({block:'center'});}}
 document.querySelectorAll('[data-buy]').forEach(function(b){b.addEventListener('click',function(){var err=document.querySelector('.hev-err');err.hidden=true;
 if(!api){err.hidden=false;err.textContent='Card payment isn\u2019t available right now. Text 713-534-3603 to reserve.';return;}
 var q=+document.getElementById('q-'+b.dataset.buy).value;b.disabled=true;b.textContent='One moment\u2026';
-fetch(api+'/api/ticket/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({event:b.dataset.event,tier:b.dataset.buy,qty:q})}).then(function(r){return r.json();}).then(function(j){if(j.url)location.href=j.url;else throw new Error(j.error||'Please try again.');}).catch(function(e){b.disabled=false;b.textContent='Buy';err.hidden=false;err.textContent=(e.message||'Please try again.')+' Or text 713-534-3603 to reserve.';});});});});})();</script>
+fetch(api+'/api/ticket/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({event:b.dataset.event,tier:b.dataset.buy,qty:q,code:((document.getElementById('hev-code')||{}).value||'').trim()})}).then(function(r){return r.json();}).then(function(j){if(j.url)location.href=j.url;else throw new Error(j.error||'Please try again.');}).catch(function(e){b.disabled=false;b.textContent='Buy';err.hidden=false;err.textContent=(e.message||'Please try again.')+' Or text 713-534-3603 to reserve.';});});});});})();</script>
 ${upcoming.length ? upcoming.map(card).join('') : `<div class="panel"><p>New events are coming soon. Follow <a href="${IG}" target="_blank" rel="noopener">@always_luxe</a> on Instagram to hear first.</p></div>`}`;
   const canonical = `${BASE}events/`;
   const ld = upcoming.map(e => ({ '@context': 'https://schema.org', '@type': 'Event', name: e.name, description: `${e.tagline}: ${e.experience.join(', ')}.`, startDate: e.start, ...(e.end ? { endDate: e.end } : {}),
@@ -69,7 +70,7 @@ ${upcoming.length ? upcoming.map(card).join('') : `<div class="panel"><p>New eve
     const mqUrl = `${BASE}masquerade-party-houston/`;
     const faqs = [
       ['When is the masquerade party in Houston?', `${mq.dateText}, ${mq.time.replace('–', 'to')}, at ${mq.venue}, ${mq.address}.`],
-      ['How much are tickets?', `Regular tickets are $55 and VIP tickets are $60. Early bird Regular tickets are $49 through January 8. Buy by card at https://eventcouture.app/events/ (a small card processing fee is added at checkout), or text ${PHONE} to reserve and pay by Zelle.`],
+      ['How much are tickets?', `Regular tickets are $55 and VIP tickets are $60, with reserved front seating close to the stage. Early bird Regular tickets are $49 through January 8. Buy by card at https://eventcouture.app/events/ (a small card processing fee is added at checkout), or text ${PHONE} to reserve and pay by Zelle.`],
       ['What should I wear to a masquerade party?', 'For this evening the dress code is cocktail dresses, gowns, suits or blazers. Masquerade masks are encouraged: a gold, black or jeweled mask pairs well with an evening look.'],
       ['Do I have to bring a mask?', 'Masks are encouraged, not required. Many guests bring their own so it matches their outfit.'],
       ['Is dinner included?', 'Yes. Dinner by ABAN is part of the evening.'],
@@ -81,7 +82,7 @@ ${upcoming.length ? upcoming.map(card).join('') : `<div class="panel"><p>New eve
 <div class="stack"><h2 style="margin-top:0">The evening</h2><ul>${mq.experience.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
 <p><b>${esc(mq.prize)}.</b></p>
 <h2>When and where</h2><p><b>${esc(mq.dateText)}</b>, ${esc(mq.time.replace('–', 'to'))}<br>${esc(mq.venue)}, ${esc(mq.address)}</p>
-<h2>Tickets</h2><p>Regular $55 · VIP $60 (premium seating).<br><b>Early bird: Regular $49 until January 8.</b></p></div></div>
+<h2>Tickets</h2><p>Regular $55 · VIP $60 (reserved front seating close to the stage).<br><b>Early bird: Regular $49 until January 8.</b></p></div></div>
 <h2>What to wear to a masquerade party</h2>
 <p>The dress code is <b>cocktail dresses, gowns, suits or blazers</b>, with masquerade masks encouraged. For women, a cocktail dress or an evening gown in black, gold, deep red or jewel tones fits the theme, with a lace or jeweled mask. For men, a dark suit or a blazer with dress trousers works well; a tie or pocket square in gold or burgundy and a simple black or gold mask finish the look.</p>
 <p>Wear something you feel great in: a King and Queen of the Masquerade will be crowned.</p>

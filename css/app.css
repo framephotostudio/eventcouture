@@ -1513,3 +1513,6 @@ body:has(.ec-text:not([hidden])) footer.site { padding-bottom: calc(84px + env(s
 .plan-svc .ps-offer { margin: 0; padding: 10px 12px; border-radius: 10px; background: #f6ead0; font-size: .95rem; }
 .book-for-me .row { flex-wrap: wrap; gap: 8px; }
 @media (max-width: 520px) { .plan-svc .ps-tiers { grid-template-columns: 1fr; } }
+/* Dec 25, 2026: two unlock prices, centered */
+@media (min-width: 641px) { .pp-cards { grid-template-columns: repeat(2, minmax(0, 300px)); justify-content: center; } }
+.hev-code { display: flex; gap: 8px; align-items: center; justify-content: center; margin: 4px 0 0; }

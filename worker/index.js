@@ -934,7 +934,9 @@ async function passCheckout(env, b, url, json) {
    Early bird is the Regular ticket at $49 through the end of its date (Central time). Guests pay the flyer price plus the card processing fee (Dec 19, 2026). */
 const HOSTED = {
   'masquerade-2027': { name: 'Masquerade Dinner Party', when: 'Saturday, January 23, 2027 · 8 PM · ABAN Restaurant, Houston', last: '2027-01-23',
-    tiers: { regular: { name: 'Regular', cents: 5500, early: { cents: 4900, until: '2027-01-08' } }, vip: { name: 'VIP', cents: 6000 } } }
+    tiers: { regular: { name: 'Regular', cents: 5500, early: { cents: 4900, until: '2027-01-08' } }, vip: { name: 'VIP', cents: 6000 } },
+    /* Dec 25, 2026 (owner): a code for each partner group, 10% off the ticket price, so their members feel welcome and we see which group sends buyers */
+    codes: { WAC10: 'World Affairs Council Global Young Professionals', HYPE10: 'HYPE Greater Houston Partnership', SINGLES10: 'Social Singles in their 20s and 30s', SHS10: 'Sophisticated Houston Singles', HSMG10: 'Houston Singles Meetup Group' }, codeOff: 10 }
 };
 /* Door check-in list (Dec 14, 2026): website tickets come in by themselves; Eventbrite (CSV import) and Zelle, cash or comp guests are added by the owner. */
 const dclip = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
@@ -980,13 +982,15 @@ async function ticketCheckout(env, b, url, json) {
   const today = centralDate(); if (today > e.last) return json({ error: 'Tickets for this event are closed.' }, 410);
   const t = e.tiers[String(b.tier || '')]; if (!t) return json({ error: 'Choose a ticket.' }, 400);
   const qty = Math.round(+b.qty || 1); if (!(qty >= 1 && qty <= 10)) return json({ error: 'Choose 1 to 10 tickets.' }, 400);
-  const early = t.early && today <= t.early.until, cents = early ? t.early.cents : t.cents;
+  const early = t.early && today <= t.early.until, code = String(b.code || '').trim().toUpperCase().slice(0, 20);
+  if (code && !(e.codes && e.codes[code])) return json({ error: 'That code isn’t valid. Check it, or leave it empty.' }, 400);
+  const cents = Math.round((early ? t.early.cents : t.cents) * (code ? (100 - e.codeOff) / 100 : 1));
   if (!(await ensureWebhook(env, url.origin))) return json({ error: 'Card payments couldn’t be set up. Please try again in a minute.' }, 502);
   const ref = [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(16).padStart(2, '0')).join('');
   const f = new URLSearchParams();
   f.set('mode', 'payment'); f.set('client_reference_id', ref);
   f.set('line_items[0][quantity]', String(qty)); f.set('line_items[0][price_data][currency]', 'usd'); f.set('line_items[0][price_data][unit_amount]', String(cents));
-  f.set('line_items[0][price_data][product_data][name]', e.name + ': ' + t.name + (early ? ' (Early bird)' : '') + ' ticket');
+  f.set('line_items[0][price_data][product_data][name]', e.name + ': ' + t.name + (early ? ' (Early bird)' : '') + ' ticket' + (code ? ' (' + code + ', ' + e.codeOff + '% off)' : ''));
   f.set('line_items[0][price_data][product_data][description]', e.when);
   /* Dec 19, 2026 (owner): the guest pays the card processing fee, so the owner keeps the full ticket price.
      Stripe takes 2.9% + 30 cents of the whole charge, so the fee line is worked out on the total it will see. */
@@ -997,7 +1001,7 @@ async function ticketCheckout(env, b, url, json) {
   f.set('phone_number_collection[enabled]', 'true');
   f.set('custom_fields[0][key]', 'guestnames'); f.set('custom_fields[0][type]', 'text'); f.set('custom_fields[0][optional]', 'true');
   f.set('custom_fields[0][label][type]', 'custom'); f.set('custom_fields[0][label][custom]', 'Guest names for check-in (only the host sees)');
-  f.set('metadata[kind]', 'ticket'); f.set('metadata[ref]', ref); f.set('metadata[event]', String(b.event)); f.set('metadata[tier]', t.name + (early ? ' early bird' : '')); f.set('metadata[qty]', String(qty));
+  f.set('metadata[kind]', 'ticket'); f.set('metadata[ref]', ref); f.set('metadata[event]', String(b.event)); f.set('metadata[tier]', t.name + (early ? ' early bird' : '')); f.set('metadata[qty]', String(qty)); if (code) f.set('metadata[code]', code);
   f.set('payment_intent_data[metadata][kind]', 'ticket'); f.set('payment_intent_data[metadata][ref]', ref);
   f.set('payment_intent_data[description]', (e.name + ' · ' + qty + ' × ' + t.name + (early ? ' early bird' : '')).slice(0, 900));
   f.set('success_url', SITE + 'events/?paid=' + ref); f.set('cancel_url', SITE + 'events/');
@@ -1039,7 +1043,7 @@ async function stripeWebhook(req, env, json) {
     if (o.metadata && o.metadata.kind === 'ticket') {   // keep a simple guest list per event (Stripe also has every payment)
       const key = 'tickets:' + String(o.metadata.event || '').slice(0, 40), list = (await env.EC_KV.get(key, 'json')) || [];
       const cf = (o.custom_fields || []).find(x => x.key === 'guestnames');
-      list.push({ ref: String(o.metadata.ref || ''), at: new Date().toISOString(), tier: o.metadata.tier, qty: +o.metadata.qty || 1, paid: o.amount_total, name: (o.customer_details || {}).name || '', email: (o.customer_details || {}).email || '', phone: (o.customer_details || {}).phone || '', guests: cf && cf.text ? cf.text.value : '' });
+      list.push({ ref: String(o.metadata.ref || ''), at: new Date().toISOString(), tier: o.metadata.tier, qty: +o.metadata.qty || 1, paid: o.amount_total, code: o.metadata.code || undefined, name: (o.customer_details || {}).name || '', email: (o.customer_details || {}).email || '', phone: (o.customer_details || {}).phone || '', guests: cf && cf.text ? cf.text.value : '' });
       await env.EC_KV.put(key, JSON.stringify(list.slice(-2000)));
       await env.EC_KV.put('sevt:' + ev.id, '1', { expirationTtl: 60 * 60 * 24 * 30 });
       return json({ received: true });
