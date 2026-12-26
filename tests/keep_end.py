@@ -32,37 +32,22 @@ with sync_playwright() as p:
         pg.goto(U+base+'/budget'); pg.wait_for_selector('[data-pkuse]', state='attached', timeout=15000); pg.wait_for_timeout(500)
         names=pg.evaluate("Object.values(JSON.parse(localStorage['ec.events'])).flatMap(x=>(x.shortlist||[]).filter(o=>['venue','privateDining','restaurantFood'].indexOf(o.cat)<0).map(o=>o.name))")
         venues=pg.evaluate("Object.values(JSON.parse(localStorage['ec.events'])).flatMap(x=>(x.packages||[]).map(q=>(x.shortlist||[]).find(o=>o.id===(q.items||{}).venue)).filter(Boolean).map(o=>o.name))")
-        check(n, pg.query_selector('#pkg.pkg-locked .pkg-lock') is not None, 'packages are locked until the plan is kept')
-        t=pg.inner_text('.pkg-lock'); check(n, 'Unlock my packages, $' in t and 'No subscription' in t and 'matched for' in t, 'the lock shows the price: '+t.split('\n')[-1])
-        # Dec 18, 2026 (owner, option 2): the packages show with prices and the venue; every other vendor is "Matched" until she pays
-        check(n, pg.evaluate("getComputedStyle(document.querySelector('.pkg-lockwrap')).filter")=='none' and pg.query_selector('.pkg-peek .pk-hid') is not None, 'the packages show with prices; other vendors say Matched')
-        vt=pg.inner_text('#pkg'); check(n, not venues or any(v in vt for v in venues), 'the venue name shows free '+str(venues[:2]))
-        vis=pg.inner_text('#pkg'); leak=[nm for nm in names if nm and nm in vis and not nm.startswith('Catering')]; check(n, not leak and 'Catering Studio A' in vis, 'only the free first look (catering) shows by name; every other vendor stays locked '+str(leak[:4]))   # Dec 25, 2026 (owner): one free vendor line
-        tabs=pg.evaluate("[...document.querySelectorAll('.rail a, .groupbar a')].map(a=>a.getAttribute('href')).filter((h,i,a)=>h&&h.indexOf('#/e/')===0&&a.indexOf(h)===i)")
-        leaks=[]
-        for hr in tabs:
-            pg.goto(U+hr); pg.wait_for_timeout(700); txt=pg.inner_text('main') if pg.query_selector('main') else pg.inner_text('body')
-            lk=[nm for nm in names if nm and nm in txt]
-            recs=pg.evaluate("Object.values(JSON.parse(localStorage['ec.events'])).flatMap(x=>(x.shortlist||[]).filter(o=>o.rec).map(o=>o.name))")
-            lk=lk
-            if lk: leaks.append((hr.split('/')[-1], lk[:2], txt[max(0,txt.find(lk[0])-150):txt.find(lk[0])+60].replace('\n',' | ')))
-        print('LEAKS', leaks)
-        pg.goto(U+base+'/budget'); pg.wait_for_selector('#pkg', timeout=10000); pg.wait_for_timeout(400)
-        try: pg.click('[data-pkuse] >> nth=0', timeout=1500); clicked=True
-        except Exception: clicked=False
-        check(n, not clicked, 'Choose this package can\'t be used before paying')
-        check(n, pg.query_selector('.keep-end') is None, 'no second pay card while locked')
-        pg.query_selector('.pkg-lock').scroll_into_view_if_needed(); pg.screenshot(path=f'{OUT}/lock_{n}.png')
-        pg.click('.pkg-lock [data-keepend]'); pg.wait_for_selector('#keepPay', timeout=5000)
-        check(n, 'Pay $' in pg.inner_text('#keepPay'), 'Unlock opens Stripe checkout: '+pg.inner_text('#keepPay'))
+        # Dec 25, 2026 (owner): the packages are free to see in full; the pass covers booking help and the PDF
+        check(n, pg.query_selector('.pkg-locked') is None and pg.query_selector('.pkg-lock') is None and pg.query_selector('.pk-hid') is None, 'packages are free to see, nothing locked')
+        vis=pg.inner_text('#pkg'); shown=[nm for nm in names if nm and nm in vis]; check(n, len(shown) >= 3 and (not venues or any(v in vis for v in venues)), 'every vendor shows by name: '+str(shown[:3]))
+        check(n, pg.query_selector('.book-for-me a[href="#/plan-for-me"]') is not None, 'the planning service offer is on the packages')
+        pg.click('[data-pkuse] >> nth=0'); pg.wait_for_timeout(600); pg.query_selector('.sheet [data-close]') and pg.click('.sheet [data-close] >> nth=-1'); pg.wait_for_timeout(300)
+        check(n, ev_chosen(pg), 'she can choose a package before paying')
+        pg.evaluate("(document.querySelector('[data-pkmsg]')||{}).click && document.querySelector('[data-pkmsg]').click()"); pg.wait_for_timeout(500)
+        st=pg.inner_text('.sheet') if pg.query_selector('.sheet') else ''
+        check(n, 'Booking help comes with your pass' in st and pg.query_selector('#keepPay') is not None, 'Message a vendor asks for the pass first: '+st[:80].replace('\n',' '))
         pg.click('.sheet [data-close] >> nth=-1'); pg.wait_for_timeout(300)
         check(n, pg.query_selector('.sheet') is None, 'Not now closes it')
         # after paying: unlocked, the packages work
         pg.evaluate("(function(){var a=JSON.parse(localStorage['ec.events']);Object.keys(a).forEach(function(id){a[id].paid={price:19.99,max:100,at:new Date().toISOString()};});localStorage['ec.events']=JSON.stringify(a);})()")
         pg.reload(); pg.wait_for_selector('#pkg', timeout=10000); pg.wait_for_timeout(400)
         check(n, pg.query_selector('.pkg-locked') is None and pg.query_selector('.pkg-lock') is None, 'a kept plan shows its packages')
-        pg.click('[data-pkuse] >> nth=0'); pg.wait_for_timeout(600); pg.query_selector('.sheet [data-close]') and pg.click('.sheet [data-close] >> nth=-1')
-        check(n, ev_chosen(pg), 'and she can choose one')
+        check(n, ev_chosen(pg), 'her chosen package stays chosen')
         check(n, pg.query_selector('.keep-end') is None, 'kept plans never see a pay card')
         sw=pg.evaluate('document.documentElement.scrollWidth')<=w+1; check(n, sw, 'no sideways scroll')
         check(n, not e, 'no page errors '+str(e))
