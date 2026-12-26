@@ -116,7 +116,7 @@ with sync_playwright() as p:
         ph=pk(pg, "photographer"); check(n, ph[:2]==['MA Production USA','AJ Photography (Ali Aljanabi)'], 'Houston photographers: MA Production, then AJ Photography: '+str(ph[:3]))
         dc=pk(pg, "decor"); check(n, dc[:1]==['Leah\u2019s Blissful Events'], 'Houston decor: Leah\u2019s Blissful Events first: '+str(dc[:3]))
         shown=[c.get_attribute('data-pki') for c in pg.query_selector_all('tr[data-pkrow="decor"] td[data-pki]')]
-        check(n, shown==sorted(shown) and pg.inner_text('tr[data-pkrow="decor"] td[data-pki]').startswith('Leah'), 'Package 1 is the first column on screen: '+str(shown))
+        check(n, shown==['1','0','2'] and pg.inner_text('tr[data-pkrow="decor"] td[data-pki="0"]').startswith('Leah'), 'packages show cheapest first (Luxe for Less, Signature, Ultra Luxe); her first choices stay in Signature: '+str(shown))   # Dec 25, 2026 (owner)
         check(n, 'Our top picks' not in pg.inner_text('.pkg-cmp') and pg.query_selector('.pk-top') is None, 'no top-picks label on a middle package')
         if n=='phone': pg.evaluate("document.querySelector('tr[data-pkrow=\"decor\"]').scrollIntoView({block:'center'})"); pg.wait_for_timeout(200); pg.screenshot(path=f'{OUT}/rec_decor_{n}.png')
         if n=='desktop': pg.evaluate("document.querySelector('tr[data-pkrow=\"decor\"]').scrollIntoView({block:'center'})"); pg.wait_for_timeout(200); pg.screenshot(path=f'{OUT}/rec_decor_{n}.png')
