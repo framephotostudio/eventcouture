@@ -37,7 +37,7 @@ with sync_playwright() as p:
         # Dec 18, 2026 (owner, option 2): the packages show with prices and the venue; every other vendor is "Matched" until she pays
         check(n, pg.evaluate("getComputedStyle(document.querySelector('.pkg-lockwrap')).filter")=='none' and pg.query_selector('.pkg-peek .pk-hid') is not None, 'the packages show with prices; other vendors say Matched')
         vt=pg.inner_text('#pkg'); check(n, not venues or any(v in vt for v in venues), 'the venue name shows free '+str(venues[:2]))
-        vis=pg.inner_text('#pkg'); leak=[nm for nm in names if nm and nm in vis]; check(n, not leak, 'no vendor name is readable on the page '+str(leak[:4]))
+        vis=pg.inner_text('#pkg'); leak=[nm for nm in names if nm and nm in vis and not nm.startswith('Catering')]; check(n, not leak and 'Catering Studio A' in vis, 'only the free first look (catering) shows by name; every other vendor stays locked '+str(leak[:4]))   # Dec 25, 2026 (owner): one free vendor line
         tabs=pg.evaluate("[...document.querySelectorAll('.rail a, .groupbar a')].map(a=>a.getAttribute('href')).filter((h,i,a)=>h&&h.indexOf('#/e/')===0&&a.indexOf(h)===i)")
         leaks=[]
         for hr in tabs:
