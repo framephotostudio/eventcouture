@@ -32,7 +32,7 @@ with sync_playwright() as p:
         pg.route('**/js/config.js*', cfg); pg.route('http://api.test/**', api)
         base=plan(pg)
         tiers=[t.inner_text() for t in pg.query_selector_all('.pk-colh .pk-tier')]; tots=[money(t.inner_text()) for t in pg.query_selector_all('.pk-colh .pk-tot')]
-        check(n, tiers==['Luxe for Less','Signature','Ultra Luxe'] and tots==sorted(tots) and len(tots)==3, f'cheapest package first: {tiers} {tots}')
+        check(n, tiers==['Luxe for Less','Signature','Ultra Luxe'] and not tots, f'cheapest package first, no estimated totals: {tiers} {tots}')
         check(n, [c.inner_text() for c in pg.query_selector_all('.pk-colh .pk-coln')]==['Package 1','Package 2','Package 3'], 'numbered 1, 2, 3 left to right')
         ven=[c.query_selector('b').inner_text() for c in pg.query_selector_all('tr[data-pkrow="venue"] td[data-pki]')]
         picks=len(pg.query_selector_all('tr[data-pkrow="venue"] td[data-pki] .badge.rec'))
@@ -41,7 +41,7 @@ with sync_playwright() as p:
         sa=pg.query_selector('tr[data-pkrow="venue"] td[data-pki="0"]'); food='Shirley Acres' in sa.inner_text()
         if food:
             ct=pg.inner_text('tr[data-pkrow="catering"] td[data-pki="0"]')
-            check(n, 'Included with the venue' in ct and 'with food' in sa.inner_text(), 'all-inclusive venue: catering shows as included, venue estimate counts the food')
+            check(n, 'Included with the venue' in ct and '$' not in pg.inner_text('.pkg-cmp'), 'all-inclusive venue: catering shows as included; no estimates in the table')
             others=[pg.inner_text(f'tr[data-pkrow="catering"] td[data-pki="{i}"]') for i in (1,2)]
             check(n, all('Included' not in o for o in others), 'other packages still have a caterer')
         else: check(n, False, 'expected Shirley Acres as the Signature package venue: '+sa.inner_text()[:60])
@@ -53,7 +53,7 @@ with sync_playwright() as p:
         # with a budget: her budget plan leads, the other two are the tiers closest to it, lowest first
         base=plan(pg, budget=4000)
         tiers=[t.inner_text() for t in pg.query_selector_all('.pk-colh .pk-tier')]; tots=[money(t.inner_text()) for t in pg.query_selector_all('.pk-colh .pk-tot')]
-        check(n, tiers==['Your budget plan','Luxe for Less','Signature'] and tots==sorted(tots), f'budget plan first (the leanest realistic plan for a $4,000 budget), then the two closest tiers: {tiers} {tots}')
+        check(n, tiers==['Your budget plan','Luxe for Less','Signature'] and not tots, f'budget plan first, then the two closest levels: {tiers}')
         check(n, 'Ultra Luxe' not in tiers, 'no Ultra Luxe next to a small budget')
         check(n, not e, 'no page errors '+str(e[:2]))
         check(n, pg.evaluate('document.documentElement.scrollWidth<=innerWidth+1'), 'no sideways scroll')

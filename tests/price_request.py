@@ -28,7 +28,7 @@ with sync_playwright() as p:
         rows=pg.evaluate("[...document.querySelectorAll('.pkg-sum-r')].map(r=>r.innerText.replace(/\\s+/g,' '))")
         perf=[r for r in rows if 'Event Couture Pick' in r and any(r.startswith(c) for c in ['Wedding singer','DJ','Zaffe'])]
         check(n, len(perf)>=3 and all('Price on request' in r and '$' not in r for r in perf), 'singer, DJ and zaffe say Price on request: '+str(perf))
-        other=[r for r in rows if r.startswith('Catering')]; check(n, other and '$' in other[0], 'other lines keep their estimate: '+str(other[:1]))
+        other=[r for r in rows if r.startswith('Catering')]; check(n, other and 'Get a quote' in other[0] and '$' not in other[0], 'other lines ask for a quote, no estimate: '+str(other[:1]))   # Dec 25, 2026: no estimates
         check(n, not e, 'no page errors '+str(e[:2]))
         ctx.close()
     b.close()

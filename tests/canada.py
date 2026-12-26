@@ -51,7 +51,7 @@ with sync_playwright() as p:
         pg.goto(U + base + '/style'); pg.reload(); pg.wait_for_timeout(500)
         links = pg.eval_on_selector_all('a[href*="amazon."]', 'a => a.map(x => x.href)')
         check(links and all('amazon.ca' in l for l in links), f'{vp}: shopping not amazon.ca {links[:2]}')
-        check('CA$' in pg.inner_text('main'), f'{vp}: shopping prices not CAD')
+        check(not __import__('re').search(r'\$\s?\d', pg.inner_text('main')), f'{vp}: shopping shows no estimated prices')   # Dec 25, 2026 (owner): no estimates anywhere
         # the description picks Canada
         pg.goto(U + '#/new/1'); pg.fill('#text', 'birthday dinner in Vancouver'); pg.click('#next'); pg.wait_for_selector('#country')
         check(pg.input_value('#country') == 'CA' and pg.input_value('#city') == 'Vancouver, BC', f'{vp}: Vancouver not picked from description')

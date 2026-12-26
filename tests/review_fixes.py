@@ -45,7 +45,7 @@ with sync_playwright() as p:
         check(n, 'Consumption tax' in bt, 'tax name capitalised')
         # Argentina in US dollars
         base=plan(pg, 'Gold birthday party for 40', 'birthday', 'AR', 'Buenos Aires, Argentina', 40, 'indoor')
-        check(n, 'US$' in pg.inner_text('.plan-head'), 'Buenos Aires shows US$: '+pg.inner_text('.plan-head')[:80].replace('\n',' '))
+        check(n, pg.evaluate('EC_ENGINE.currency()')=='USD' and '$' not in pg.inner_text('.plan-head'), 'Buenos Aires uses US$, no estimates shown: '+pg.inner_text('.plan-head')[:80].replace('\n',' '))
         # Houston Nigerian wedding: Glitz N Glam first venue, Flash Memories for add-ons, no Reserve on the venue
         pg.goto(U+'#/start/nigerian-wedding/'); pg.wait_for_selector('#text'); pg.fill('#text','Emerald and gold Nigerian wedding'); pg.click('#next'); pg.wait_for_selector('#type')
         pg.select_option('#country','US'); pg.wait_for_timeout(150); pg.select_option('#city','Houston, TX'); pg.fill('#guests','250'); pg.click('#setting [data-v=indoor]'); pg.click('#next')

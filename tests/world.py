@@ -31,7 +31,7 @@ with sync_playwright() as p:
         pg.select_option('#city','Dubai, UAE'); pg.fill('#guests','200'); pg.click('#setting [data-v=indoor]'); pg.click('#next')
         pg.wait_for_selector('.concept', timeout=20000); check(n, 'culture-arabic' in (pg.get_attribute('.concept img >> nth=0','src') or '') or 'culture-arabic' in pg.inner_html('.concept >> nth=0') or 'Palace of Lanterns' in pg.inner_text('main'), 'the plan follows the Arabic photo')
         pg.click('.concept button >> nth=0'); pg.wait_for_selector('.plan-head'); head=pg.inner_text('.plan-head')
-        check(n, 'AED' in head and '$' not in head.replace('AED',''), 'prices in AED: '+head[:120].replace('\n',' '))
+        check(n, pg.evaluate('EC_ENGINE.currency()')=='AED' and '$' not in head, 'plan uses AED, no estimates shown: '+head[:120].replace('\n',' '))   # Dec 25, 2026: no estimates
         base='#/'+'/'.join(pg.url.split('#/')[1].split('/')[:2])
         pg.goto(U+base+'/budget'); pg.wait_for_timeout(500); bt=pg.inner_text('#tab')
         check(n, 'VAT (5%)' in bt or 'VAT' in bt, 'UAE VAT shown'); check(n, 'Tip (10%)' not in bt, 'no US-style tips in Dubai')
@@ -54,7 +54,7 @@ with sync_playwright() as p:
         Q.clear(); pg.goto(U+'#/new/1'); pg.fill('#text','Birthday dinner for 12, black and gold'); pg.click('#next'); pg.wait_for_selector('#type')
         pg.select_option('#type','birthday'); pg.select_option('#country','GB'); pg.wait_for_timeout(150); pg.select_option('#city','London, UK'); pg.fill('#guests','12'); pg.click('#setting [data-v=restaurant]'); pg.click('#next')
         pg.wait_for_selector('.concept', timeout=20000); pg.click('.concept button >> nth=0'); pg.wait_for_selector('.plan-head')
-        check(n, '£' in pg.inner_text('.plan-head'), 'London prices in £')
+        check(n, pg.evaluate('EC_ENGINE.currency()')=='GBP', 'London plan uses £')
         base='#/'+'/'.join(pg.url.split('#/')[1].split('/')[:2]); pg.goto(U+base+'/overview'); pg.wait_for_selector('#pkgStart'); pg.click('#pkgStart'); pg.wait_for_selector('.pkg-cmp', timeout=20000)
         pg.click('[data-pkuse="0"]'); pg.wait_for_timeout(500)
         rs=pg.evaluate("[...document.querySelectorAll('#pkg a')].filter(a=>/Reserve a table/.test(a.textContent)).map(a=>a.href)")
@@ -63,7 +63,7 @@ with sync_playwright() as p:
         # 4. a typed city in another country
         pg.goto(U+'#/new/1'); pg.fill('#text','Engagement party for 80'); pg.click('#next'); pg.wait_for_selector('#type'); pg.select_option('#country','JO'); pg.wait_for_timeout(150)
         pg.select_option('#city','Other city in Jordan'); pg.fill('#cityOther','Petra'); pg.fill('#guests','80'); pg.click('#setting [data-v=indoor]'); pg.click('#next'); pg.wait_for_selector('.concept', timeout=20000); pg.click('.concept button >> nth=0'); pg.wait_for_selector('.plan-head')
-        check(n, 'JOD' in pg.inner_text('.plan-head') and 'Petra' in pg.inner_text('main'), 'typed city in Jordan is priced in JOD')
+        check(n, pg.evaluate('EC_ENGINE.currency()')=='JOD' and 'Petra' in pg.inner_text('main'), 'typed city in Jordan uses JOD')
         check(n, not e, 'no page errors '+str(e)); check(n, pg.evaluate('document.documentElement.scrollWidth')<=w, 'no sideways scroll')
         ctx.close()
     b.close()
