@@ -18,6 +18,16 @@ module.exports = function events({ page, write, urls, esc, BASE }) {
     sponsorPerks: ['Featured at the event', 'Select sponsors join our Best Dressed judging panel', 'A spotlight on our social media', 'Featured on our website: https://eventcouture.app'],
     sponsors: []
   }];
+  /* Dec 28, 2026 (owner): Past events, with real photos. Newest first; add an evening by putting another entry at the top. */
+  const PAST = [{
+    id: 'mediterra-dinner-party', name: 'Dinner Party at Mediterra', dateText: 'November 21, 2026', place: 'Mediterra, Houston',
+    blurb: 'A full house for an evening of live drums and dabke by Watan, music by DJ Yamani, roses and balloons, all booked and coordinated by Event Couture.',
+    photos: [['EventCouture_Square_1.jpg', 'Live drummer with a lit drum'], ['EventCouture_Vertical_1.jpg', 'DJ at the decks'], ['EventCouture_Landscape_2.jpg', 'Live band and DJ on stage'],
+      ['EventCouture_Square_2.jpg', 'Drummer performing among guests'], ['EventCouture_Square_3.jpg', 'Red roses and baby\u2019s breath on a table'], ['EventCouture_Landscape_1.jpg', 'Drummers performing on stage'],
+      ['EventCouture_Vertical_2.jpg', 'Black, white and blush balloon garland'], ['EventCouture_Square_4.jpg', 'Close-up of a lit drum']]
+  }];
+  const pastHtml = `<section class="hev-past" id="past"><h2>Past events</h2>${PAST.map(p => `<div class="hp-ev" id="${p.id}"><h3>${esc(p.name)}</h3><p class="small muted">${esc(p.dateText)} \u00b7 ${esc(p.place)}</p><p>${esc(p.blurb)}</p><div class="hp-grid">${p.photos.map(([f, a]) => `<a href="../img/ads/${f}" target="_blank" rel="noopener"><img src="../img/ads/${f}" alt="${esc(a)}" loading="lazy" width="600" height="600"></a>`).join('')}</div></div>`).join('')}</section>
+<style>.hev-past{margin-top:36px}.hp-ev{margin-top:10px}.hp-ev h3{margin:0}.hp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}.hp-grid img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}@media(max-width:700px){.hp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>`;
   const today = new Date().toISOString().slice(0, 10);
   const upcoming = EVENTS.filter(e => e.date >= today);
   const check = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9a35b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>';
@@ -52,7 +62,8 @@ document.querySelectorAll('[data-buy]').forEach(function(b){b.addEventListener('
 if(!api){err.hidden=false;err.textContent='Card payment isn\u2019t available right now. Text 713-534-3603 to reserve.';return;}
 var q=+document.getElementById('q-'+b.dataset.buy).value;b.disabled=true;b.textContent='One moment\u2026';
 fetch(api+'/api/ticket/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({event:b.dataset.event,tier:b.dataset.buy,qty:q,code:((document.getElementById('hev-code')||{}).value||'').trim()})}).then(function(r){return r.json();}).then(function(j){if(j.url)location.href=j.url;else throw new Error(j.error||'Please try again.');}).catch(function(e){b.disabled=false;b.textContent='Buy';err.hidden=false;err.textContent=(e.message||'Please try again.')+' Or text 713-534-3603 to reserve.';});});});});})();</script>
-${upcoming.length ? upcoming.map(card).join('') : `<div class="panel"><p>New events are coming soon. Follow <a href="${IG}" target="_blank" rel="noopener">@always_luxe</a> on Instagram to hear first.</p></div>`}`;
+${upcoming.length ? upcoming.map(card).join('') : `<div class="panel"><p>New events are coming soon. Follow <a href="${IG}" target="_blank" rel="noopener">@always_luxe</a> on Instagram to hear first.</p></div>`}
+${pastHtml}`;
   const canonical = `${BASE}events/`;
   const ld = upcoming.map(e => ({ '@context': 'https://schema.org', '@type': 'Event', name: e.name, description: `${e.tagline}: ${e.experience.join(', ')}.`, startDate: e.start, ...(e.end ? { endDate: e.end } : {}),
     eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', image: [BASE + e.image, ...(e.wide ? [BASE + e.wide] : [])],
