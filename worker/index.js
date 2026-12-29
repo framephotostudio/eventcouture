@@ -931,10 +931,10 @@ async function passCheckout(env, b, url, json) {
   return json({ url: j.url, ref, max: tier.max, price: tier.cents / 100 });
 }
 /* Tickets for evenings Event Couture hosts (Dec 12, 2026). Prices live here, never in the page, so nobody can change them.
-   Early bird is the Regular ticket at $49 through the end of its date (Central time). Guests pay the flyer price plus the card processing fee (Dec 19, 2026). */
+   Dec 29, 2026 (owner): no early bird; Regular is $55 from now on. Guests pay the flyer price plus the card processing fee (Dec 19, 2026). */
 const HOSTED = {
   'masquerade-2027': { name: 'Masquerade Dinner Party', when: 'Saturday, January 23, 2027 · 8 PM · ABAN Restaurant, Houston', last: '2027-01-23',
-    tiers: { regular: { name: 'Regular', cents: 5500, early: { cents: 4900, until: '2027-01-08' } }, vip: { name: 'VIP', cents: 6000 } },
+    tiers: { regular: { name: 'Regular', cents: 5500 }, vip: { name: 'VIP', cents: 6000 } },
     /* Dec 25, 2026 (owner): a code for each partner group, 10% off the ticket price, so their members feel welcome and we see which group sends buyers */
     codes: { WAC10: 'World Affairs Council Global Young Professionals', HYPE10: 'HYPE Greater Houston Partnership', SINGLES10: 'Social Singles in their 20s and 30s', SHS10: 'Sophisticated Houston Singles', HSMG10: 'Houston Singles Meetup Group' }, codeOff: 10,
     /* Dec 26, 2026 (owner): influencer codes. The buyer pays the normal price; each sale is tagged with the code so the owner can pay that influencer 10% of the ticket price. */

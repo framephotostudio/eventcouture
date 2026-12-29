@@ -8,11 +8,10 @@ module.exports = function events({ page, write, urls, esc, BASE }) {
     id: 'masquerade-dinner-party', sell: 'masquerade-2027', eventbrite: 'https://www.eventbrite.com/e/masquerade-dinner-party-by-event-couture-tickets-2006633737526', name: 'Masquerade Dinner Party', tagline: 'An interactive evening of mystery',
     date: '2027-01-23', dateText: 'Saturday, January 23, 2027', time: '8 PM', start: '2027-01-23T20:00:00-06:00',
     venue: 'ABAN Restaurant', address: '9527 Westheimer Rd, Ste D, Houston, TX', street: '9527 Westheimer Rd, Ste D', city: 'Houston', region: 'TX',
-    image: 'img/hosted/masquerade-dinner-party-2027.jpg?v=3', wide: 'img/hosted/masquerade-dinner-party-2027-wide.jpg', earlyPrice: '49', earlyUntil: '2027-01-08T23:59:59-06:00',
+    image: 'img/hosted/masquerade-dinner-party-2027.jpg?v=4', wide: 'img/hosted/masquerade-dinner-party-2027-wide.jpg',
     experience: ['Dinner by ABAN', 'International DJ', 'Live belly dance show', 'Interactive drum & dabke by Watan', 'Team challenges & prizes', 'Photo opportunities', 'Meet new people & network'],
     prize: 'A King & Queen of the Masquerade will be crowned',
     tickets: [['Regular', '$55', 'General seating', 'regular'], ['VIP', '$60', 'Reserved front seating close to the stage', 'vip']],   // Dec 25, 2026 (owner): what VIP gets
-    early: 'Early bird: Regular $49 until January 8',
     dress: 'Cocktail dresses, gowns, suits or blazers. Masquerade masks encouraged.',
     reserve: `Pay by card here (a small card processing fee is added at checkout), or text ${PHONE} to reserve and pay by Zelle.`,
     sponsorPerks: ['Featured at the event', 'Select sponsors join our Best Dressed judging panel', 'A spotlight on our social media', 'Featured on our website: https://eventcouture.app'],
@@ -39,10 +38,9 @@ module.exports = function events({ page, write, urls, esc, BASE }) {
 <h3>The experience</h3><ul class="hev-list">${e.experience.map(x => `<li>${check}<span>${esc(x)}</span></li>`).join('')}</ul>
 <p class="hev-prize">${esc(e.prize)}</p>
 <p class="hev-paid" hidden>Thank you! Your tickets are paid. Your receipt is in your email, and we look forward to seeing you.</p>
-<div class="hev-tix">${e.tickets.map(([t, p, s, id]) => `<div class="panel hev-tick"><span class="small">${esc(t)}</span><b${id === 'regular' ? ' data-early-price' : ''}>${esc(p)}</b><span class="small muted">${esc(s)}</span>${e.sell ? `<div class="hev-buy"><label class="sr-only" for="q-${id}">How many ${esc(t)} tickets</label><select id="q-${id}" class="hev-qty" aria-label="How many ${esc(t)} tickets">${[1,2,3,4,5,6,7,8,9,10].map(n => `<option>${n}</option>`).join('')}</select><button type="button" class="btn small gold" data-buy="${id}" data-event="${e.sell}">Buy</button></div>` : ''}</div>`).join('')}</div>
+<div class="hev-tix">${e.tickets.map(([t, p, s, id]) => `<div class="panel hev-tick"><span class="small">${esc(t)}</span><b>${esc(p)}</b><span class="small muted">${esc(s)}</span>${e.sell ? `<div class="hev-buy"><label class="sr-only" for="q-${id}">How many ${esc(t)} tickets</label><select id="q-${id}" class="hev-qty" aria-label="How many ${esc(t)} tickets">${[1,2,3,4,5,6,7,8,9,10].map(n => `<option>${n}</option>`).join('')}</select><button type="button" class="btn small gold" data-buy="${id}" data-event="${e.sell}">Buy</button></div>` : ''}</div>`).join('')}</div>
 ${e.sell ? `<p class="hev-code small"><label for="hev-code">Partner or influencer code</label> <input id="hev-code" class="hev-qty" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="Optional"></p>` : ''}
 <p class="small muted hev-err" role="alert" hidden></p>
-<p class="hev-early">${esc(e.early)}<span data-days></span></p>
 <p><b>Dress code:</b> ${esc(e.dress)}</p>
 <div class="cta"><a class="btn ghost" href="${SMS}">Or text ${PHONE} to reserve</a><a class="btn ghost" href="${IG}" target="_blank" rel="noopener">Message @always_luxe</a>${e.eventbrite ? `<a class="btn ghost" href="${esc(e.eventbrite)}" target="_blank" rel="noopener">Also on Eventbrite</a>` : ''}</div>
 <p class="small muted">${esc(e.reserve)}</p>
@@ -56,7 +54,6 @@ ${e.sponsors.length ? `<div class="hev-logos">${e.sponsors.map(s => `<a href="${
   const body = `<p class="lead">Elegant evenings hosted by Event Couture in Houston. Reserve your seat, or partner with us as a sponsor.</p>${css}
 <script src="../js/config.js"></script><script>(function(){var api=(window.EC_CONFIG||{}).apiUrl,d=new Date(Date.now()-216e5).toISOString().slice(0,10);
 document.addEventListener('DOMContentLoaded',function(){
-if(d<='2027-01-08'){document.querySelectorAll('[data-early-price]').forEach(function(p){p.innerHTML='$49 <s>$55</s>';});var left=Math.round((Date.parse('2027-01-08')-Date.parse(d))/864e5);document.querySelectorAll('[data-days]').forEach(function(x){x.textContent=left>1?' \u00b7 '+left+' days left':left===1?' \u00b7 ends tomorrow':' \u00b7 ends today';});}else{document.querySelectorAll('.hev-early').forEach(function(x){x.hidden=true;});}
 if(/[?&]paid=/.test(location.search)){var m=document.querySelector('.hev-paid');if(m){m.hidden=false;m.scrollIntoView({block:'center'});}}
 document.querySelectorAll('[data-buy]').forEach(function(b){b.addEventListener('click',function(){var err=document.querySelector('.hev-err');err.hidden=true;
 if(!api){err.hidden=false;err.textContent='Card payment isn\u2019t available right now. Text 713-534-3603 to reserve.';return;}
@@ -69,8 +66,8 @@ ${pastHtml}`;
     eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', image: [BASE + e.image, ...(e.wide ? [BASE + e.wide] : [])],
     location: { '@type': 'Place', name: e.venue, address: { '@type': 'PostalAddress', streetAddress: e.street, addressLocality: e.city, addressRegion: e.region, addressCountry: 'US' } },
     organizer: { '@type': 'Organization', name: 'Event Couture by Always Luxe', url: BASE },
-    offers: e.tickets.map(([t, p]) => ({ '@type': 'Offer', name: t, price: p.replace('$', ''), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: canonical + '#' + e.id, validFrom: '2026-12-01T00:00:00-06:00' })).concat(e.earlyPrice && new Date() < new Date(e.earlyUntil) ? [{ '@type': 'Offer', name: 'Regular (early bird)', price: e.earlyPrice, priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: canonical + '#' + e.id, validFrom: '2026-12-01T00:00:00-06:00', priceValidUntil: e.earlyUntil.slice(0, 10) }] : []), performer: { '@type': 'PerformingGroup', name: 'Watan' } }));
-  const desc = upcoming.length ? `${upcoming[0].name} in Houston on ${upcoming[0].dateText}: dinner, international DJ, belly dance show, interactive drum and dabke by Watan, and prizes. Early bird tickets $49. Sponsor spots open.` : 'Elegant evenings hosted by Event Couture in Houston.';
+    offers: e.tickets.map(([t, p]) => ({ '@type': 'Offer', name: t, price: p.replace('$', ''), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: canonical + '#' + e.id, validFrom: '2026-12-01T00:00:00-06:00' })), performer: { '@type': 'PerformingGroup', name: 'Watan' } }));
+  const desc = upcoming.length ? `${upcoming[0].name} in Houston on ${upcoming[0].dateText}: dinner, international DJ, belly dance show, interactive drum and dabke by Watan, and prizes. Tickets $55, VIP $60. Sponsor spots open.` : 'Elegant evenings hosted by Event Couture in Houston.';
   const html = page({ rel: 1, title: 'Events in Houston: Masquerade Dinner Party | Event Couture', desc, h1: 'Events by Event Couture', body, canonical, ld, crumb: 'Events', image: upcoming.length ? BASE + upcoming[0].image : undefined })
     .replace(/<p class="small muted">All prices are [^<]*<\/p>/, '');
   write('events/index.html', html);
@@ -81,7 +78,7 @@ ${pastHtml}`;
     const mqUrl = `${BASE}masquerade-party-houston/`;
     const faqs = [
       ['When is the masquerade party in Houston?', `${mq.dateText}, ${mq.time.replace('–', 'to')}, at ${mq.venue}, ${mq.address}.`],
-      ['How much are tickets?', `Regular tickets are $55 and VIP tickets are $60, with reserved front seating close to the stage. Early bird Regular tickets are $49 through January 8. Buy by card at https://eventcouture.app/events/ (a small card processing fee is added at checkout), or text ${PHONE} to reserve and pay by Zelle.`],
+      ['How much are tickets?', `Regular tickets are $55 and VIP tickets are $60, with reserved front seating close to the stage. Buy by card at https://eventcouture.app/events/ (a small card processing fee is added at checkout), or text ${PHONE} to reserve and pay by Zelle.`],
       ['What should I wear to a masquerade party?', 'For this evening the dress code is cocktail dresses, gowns, suits or blazers. Masquerade masks are encouraged: a gold, black or jeweled mask pairs well with an evening look.'],
       ['Do I have to bring a mask?', 'Masks are encouraged, not required. Many guests bring their own so it matches their outfit.'],
       ['Is dinner included?', 'Yes. Dinner by ABAN is part of the evening.'],
@@ -93,7 +90,7 @@ ${pastHtml}`;
 <div class="stack"><h2 style="margin-top:0">The evening</h2><ul>${mq.experience.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
 <p><b>${esc(mq.prize)}.</b></p>
 <h2>When and where</h2><p><b>${esc(mq.dateText)}</b>, ${esc(mq.time.replace('–', 'to'))}<br>${esc(mq.venue)}, ${esc(mq.address)}</p>
-<h2>Tickets</h2><p>Regular $55 · VIP $60 (reserved front seating close to the stage).<br><b>Early bird: Regular $49 until January 8.</b></p></div></div>
+<h2>Tickets</h2><p>Regular $55 · VIP $60 (reserved front seating close to the stage).</p></div></div>
 <h2>What to wear to a masquerade party</h2>
 <p>The dress code is <b>cocktail dresses, gowns, suits or blazers</b>, with masquerade masks encouraged. For women, a cocktail dress or an evening gown in black, gold, deep red or jewel tones fits the theme, with a lace or jeweled mask. For men, a dark suit or a blazer with dress trousers works well; a tie or pocket square in gold or burgundy and a simple black or gold mask finish the look.</p>
 <p>Wear something you feel great in: a King and Queen of the Masquerade will be crowned.</p>
@@ -103,7 +100,7 @@ ${pastHtml}`;
 <style>@media(max-width:760px){.hev-grid{grid-template-columns:1fr!important}}</style>`;
     const mqLd = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }];
     const faqHtml = `<h2>Questions</h2>${faqs.map(([q, a]) => `<details class="panel"><summary><b>${esc(q)}</b></summary><p>${esc(a)}</p></details>`).join('')}`;
-    write('masquerade-party-houston/index.html', page({ rel: 1, title: `Masquerade Party in Houston, ${mq.dateText.replace(/^\w+, /, '')} | Event Couture`, desc: `Masquerade party in Houston on ${mq.dateText} at ${mq.venue}: dinner, international DJ, belly dance show, drum and dabke by Watan, and a King and Queen crowned. Tickets from $49 early bird.`, h1: 'Masquerade Party in Houston', body: mqBody + faqHtml, canonical: mqUrl, ld: mqLd, crumb: 'Masquerade Party', image: BASE + mq.image }).replace(/<p class="small muted">All prices are [^<]*<\/p>/, ''));
+    write('masquerade-party-houston/index.html', page({ rel: 1, title: `Masquerade Party in Houston, ${mq.dateText.replace(/^\w+, /, '')} | Event Couture`, desc: `Masquerade party in Houston on ${mq.dateText} at ${mq.venue}: dinner, international DJ, belly dance show, drum and dabke by Watan, and a King and Queen crowned. Tickets from $55.`, h1: 'Masquerade Party in Houston', body: mqBody + faqHtml, canonical: mqUrl, ld: mqLd, crumb: 'Masquerade Party', image: BASE + mq.image }).replace(/<p class="small muted">All prices are [^<]*<\/p>/, ''));
     urls.push(mqUrl);
   }
   return upcoming.length;
