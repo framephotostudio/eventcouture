@@ -20,10 +20,10 @@ module.exports = function events({ page, write, urls, esc, BASE }) {
   /* Dec 28, 2026 (owner): Past events, with real photos. Newest first; add an evening by putting another entry at the top. */
   const PAST = [{
     id: 'mediterra-dinner-party', name: 'Dinner Party at Mediterra', dateText: 'November 21, 2026', place: 'Mediterra, Houston',
-    blurb: 'A full house for an evening of live drums and dabke by Watan, music by DJ Yamani, roses and balloons, all booked and coordinated by Event Couture.',
-    photos: [['EventCouture_Square_1.jpg', 'Live drummer with a lit drum'], ['EventCouture_Vertical_1.jpg', 'DJ at the decks'], ['EventCouture_Landscape_2.jpg', 'Live band and DJ on stage'],
-      ['EventCouture_Square_2.jpg', 'Drummer performing among guests'], ['EventCouture_Square_3.jpg', 'Red roses and baby\u2019s breath on a table'], ['EventCouture_Landscape_1.jpg', 'Drummers performing on stage'],
-      ['EventCouture_Vertical_2.jpg', 'Black, white and blush balloon garland'], ['EventCouture_Square_4.jpg', 'Close-up of a lit drum']]
+    blurb: 'A full house for an evening with singer Salem Omran and the band, live drums and dabke by Watan, music by DJ Yamani, roses and balloons, all booked and coordinated by Event Couture.',
+    /* Dec 31, 2026 (owner): mention Salem Omran and the band; drop the drum close-ups with no faces (Square_1, Square_4) and the repeat balloon shot; photos with people first */
+    photos: [['EventCouture_Landscape_2.jpg', 'Singer and band on stage'], ['EventCouture_Square_2.jpg', 'Drummers from Watan performing among guests'], ['EventCouture_Vertical_1.jpg', 'DJ Yamani at the decks'],
+      ['EventCouture_Landscape_1.jpg', 'Drummers performing on stage'], ['EventCouture_Square_3.jpg', 'Red roses and baby\u2019s breath on a table'], ['EventCouture_Vertical_2.jpg', 'Black, white and blush balloon garland']]
   }];
   const pastHtml = `<section class="hev-past" id="past"><h2>Past events</h2>${PAST.map(p => `<div class="hp-ev" id="${p.id}"><h3>${esc(p.name)}</h3><p class="small muted">${esc(p.dateText)} \u00b7 ${esc(p.place)}</p><p>${esc(p.blurb)}</p><div class="hp-grid">${p.photos.map(([f, a]) => `<a href="../img/ads/${f}" target="_blank" rel="noopener"><img src="../img/ads/${f}" alt="${esc(a)}" loading="lazy" width="600" height="600"></a>`).join('')}</div></div>`).join('')}</section>
 <style>.hev-past{margin-top:36px}.hp-ev{margin-top:10px}.hp-ev h3{margin:0}.hp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}.hp-grid img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}@media(max-width:700px){.hp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>`;
