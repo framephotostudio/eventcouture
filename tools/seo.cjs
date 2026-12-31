@@ -181,6 +181,7 @@ const ideaPages = require('./ideas.cjs')({ OCC, INSPO, page, write, urls, esc, m
 require('./careers.cjs')({ page, write, urls, esc, BASE });
 require('./vendors.cjs')({ page, write, urls, esc, BASE });
 require('./events.cjs')({ page, write, urls, esc, BASE });
+require('./sponsor.cjs')({ page, write, urls, esc, BASE });
 const articleCount = require('./articles.cjs')({ D, E, OCC, page, write, urls, esc, money, evFor, YEAR, BASE });
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `# Event Couture: everything public may be crawled. Private plans live behind # links, which search engines don't index.\nUser-agent: *\nAllow: /\n\nSitemap: ${BASE}sitemap.xml\n`);
 write('404.html', page({ rel: 0, title: 'Page not found | Event Couture', desc: 'This page doesn’t exist. Start planning your event or browse the planning guides.', h1: 'This page doesn’t exist', crumb: 'Page not found', canonical: BASE, body: `<p>The link may be old or mistyped. Here are good places to start:</p><div class="cta"><a class="btn primary" href="/#/new/1">Plan my event</a><a class="btn ghost" href="/plan/">Planning guides</a><a class="btn ghost" href="/ai-event-planner/">AI event planner</a></div>` }).replace('<head>', '<head><meta name="robots" content="noindex"><base href="/">'));

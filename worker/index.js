@@ -82,6 +82,7 @@ export default {
       if (url.pathname === '/api/vendors/set') { if (!adminOk(req, env)) return json({ error: 'Wrong code' }, 403); return await vendorSet(env, body, json); }
       if (url.pathname === '/api/reviews/set') { if (!adminOk(req, env)) return json({ error: 'Wrong code' }, 403); return await reviewSet(env, body, json); }
       if (url.pathname === '/api/ticket/checkout') { if (!env.EC_KV || !env.STRIPE_SECRET_KEY) return json({ error: 'Card payments are not switched on yet.' }, 503); return await ticketCheckout(env, body, url, json); }
+      if (url.pathname === '/api/sponsor/checkout') { if (!env.EC_KV || !env.STRIPE_SECRET_KEY) return json({ error: 'Card payments are not switched on yet.' }, 503); return await sponsorCheckout(env, body, url, json); }
       if (url.pathname === '/api/pass/checkout') { if (!env.EC_KV || !env.STRIPE_SECRET_KEY) return json({ error: 'Card payments are not switched on yet.' }, 503); return await passCheckout(env, body, url, json); }
       if (url.pathname === '/api/checkout') { if (!env.EC_KV || !env.STRIPE_SECRET_KEY) return json({ error: 'Card payments are not switched on yet.' }, 503); return await checkout(env, body, url, json); }
       if (url.pathname === '/api/planreq/new') { if (!env.EC_KV) return json({ error: 'Requests are not connected yet.' }, 503); const pr = await planReqNew(env, body); return pr.error ? json(pr, 400) : json(pr); }
@@ -1015,6 +1016,41 @@ async function ticketCheckout(env, b, url, json) {
   if (!r.ok || !j.url) return json({ error: 'Card payment couldn’t start. Please try again in a minute.' }, 502);
   return json({ url: j.url });
 }
+/* Sponsor payments (Dec 31, 2026, owner): a sponsor pays any amount by card on /sponsor/ instead of Zelle.
+   The amount is checked here ($5 to $25,000). The card processing fee is always a separate line on top (owner, Dec 31), so the
+   owner receives the full sponsorship amount, as with tickets. Their name, business and note go on the payment in the Stripe Dashboard. */
+const SPONSOR_FOR = { 'masquerade-2027': 'Masquerade Dinner Party (Jan 23)', general: 'Event Couture events' };
+async function sponsorCheckout(env, b, url, json) {
+  const dollars = Math.round((+String(b.amount || '').replace(/[$,\s]/g, '')) * 100) / 100;
+  if (!(dollars >= 5 && dollars <= 25000)) return json({ error: 'Enter an amount from $5 to $25,000.' }, 400);
+  const cents = Math.round(dollars * 100);
+  const clean = (v, n) => String(v || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+  const name = clean(b.name, 80), biz = clean(b.business, 100), note = clean(b.note, 300);
+  if (!name) return json({ error: 'Please enter your name.' }, 400);
+  const forKey = SPONSOR_FOR[b.for] ? b.for : 'general', forName = SPONSOR_FOR[forKey];
+  if (!(await ensureWebhook(env, url.origin))) return json({ error: 'Card payments couldn\u2019t be set up. Please try again in a minute.' }, 502);
+  const ref = [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(16).padStart(2, '0')).join('');
+  const f = new URLSearchParams();
+  f.set('mode', 'payment'); f.set('client_reference_id', ref); f.set('submit_type', 'pay');
+  f.set('line_items[0][quantity]', '1'); f.set('line_items[0][price_data][currency]', 'usd'); f.set('line_items[0][price_data][unit_amount]', String(cents));
+  f.set('line_items[0][price_data][product_data][name]', 'Sponsorship: ' + forName);
+  f.set('line_items[0][price_data][product_data][description]', ('From ' + name + (biz ? ', ' + biz : '')).slice(0, 300));
+  {   // same sum as tickets: Stripe takes 2.9% + 30 cents of the whole charge
+    var total = Math.ceil((cents + 30) / (1 - 0.029)), fee = total - cents;
+    f.set('line_items[1][quantity]', '1'); f.set('line_items[1][price_data][currency]', 'usd'); f.set('line_items[1][price_data][unit_amount]', String(fee));
+    f.set('line_items[1][price_data][product_data][name]', 'Card processing fee');
+  }
+  const meta = { kind: 'sponsor', ref, for: forKey, amount: String(cents), fee: String(fee), name, business: biz, note };
+  for (const [k, v] of Object.entries(meta)) if (v) { f.set('metadata[' + k + ']', v); f.set('payment_intent_data[metadata][' + k + ']', v); }
+  f.set('payment_intent_data[description]', ('Sponsorship $' + dollars.toFixed(2) + ' · ' + forName + ' · ' + name + (biz ? ' (' + biz + ')' : '')).slice(0, 900));
+  f.set('phone_number_collection[enabled]', 'true');
+  f.set('success_url', SITE + 'sponsor/?paid=' + ref); f.set('cancel_url', SITE + 'sponsor/');
+  f.set('expires_at', String(Math.floor(Date.now() / 1000) + 3600));
+  const r = await fetch('https://api.stripe.com/v1/checkout/sessions', { method: 'POST', headers: { authorization: 'Bearer ' + env.STRIPE_SECRET_KEY, 'content-type': 'application/x-www-form-urlencoded', 'idempotency-key': 'spn-' + ref }, body: f.toString() });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.url) return json({ error: 'Card payment couldn\u2019t start. Please try again in a minute.' }, 502);
+  return json({ url: j.url });
+}
 async function passStatus(env, ref, json) {
   if (!env.EC_KV) return json({ error: 'Not found' }, 404);
   const r = await env.EC_KV.get('pass:' + ref, 'json');
@@ -1049,6 +1085,13 @@ async function stripeWebhook(req, env, json) {
       const cf = (o.custom_fields || []).find(x => x.key === 'guestnames');
       list.push({ ref: String(o.metadata.ref || ''), at: new Date().toISOString(), tier: o.metadata.tier, qty: +o.metadata.qty || 1, paid: o.amount_total, code: o.metadata.code || undefined, name: (o.customer_details || {}).name || '', email: (o.customer_details || {}).email || '', phone: (o.customer_details || {}).phone || '', guests: cf && cf.text ? cf.text.value : '' });
       await env.EC_KV.put(key, JSON.stringify(list.slice(-2000)));
+      await env.EC_KV.put('sevt:' + ev.id, '1', { expirationTtl: 60 * 60 * 24 * 30 });
+      return json({ received: true });
+    }
+    if (o.metadata && o.metadata.kind === 'sponsor') {   // a simple sponsor list (Stripe also has every payment)
+      const list = (await env.EC_KV.get('sponsors:paid', 'json')) || [];
+      list.push({ ref: String(o.metadata.ref || ''), at: new Date().toISOString(), for: o.metadata.for || '', amount: +o.metadata.amount || 0, paid: o.amount_total, name: o.metadata.name || (o.customer_details || {}).name || '', business: o.metadata.business || '', note: o.metadata.note || '', email: (o.customer_details || {}).email || '', phone: (o.customer_details || {}).phone || '' });
+      await env.EC_KV.put('sponsors:paid', JSON.stringify(list.slice(-2000)));
       await env.EC_KV.put('sevt:' + ev.id, '1', { expirationTtl: 60 * 60 * 24 * 30 });
       return json({ received: true });
     }
