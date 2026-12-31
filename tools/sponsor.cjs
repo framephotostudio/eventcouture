@@ -4,7 +4,7 @@
 'use strict';
 module.exports = function sponsor({ page, write, urls, esc, BASE }) {
   const PHONE = '713-534-3603', SMS = 'sms:+17135343603';
-  const presets = [100, 250, 500, 1000];
+  const presets = [100, 250, 500, 1000, 2500, 5000, 10000];
   const body = `<p class="lead">Thank you for supporting Event Couture events. Choose any amount and pay securely by card, Apple Pay or Google Pay.</p>
 <style>.sp-form{max-width:560px}.sp-pre{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.sp-pre button{border:1.5px solid rgba(201,163,91,.6);border-radius:999px;padding:10px 0;background:#fff;color:inherit;font:inherit;font-weight:600;cursor:pointer}.sp-pre button[aria-pressed=true]{background:#c9a35b;color:#2a0619;border-color:#c9a35b}.sp-f{display:flex;flex-direction:column;gap:4px}.sp-f input,.sp-f select,.sp-f textarea{border:1px solid rgba(201,163,91,.6);border-radius:12px;padding:10px 12px;background:#fff;color:inherit;font:inherit;width:100%;box-sizing:border-box}.sp-amt{position:relative}.sp-amt span{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.7}.sp-amt input{padding-left:26px;font-size:1.2rem;font-weight:600}.sp-sum{border-top:1px solid rgba(201,163,91,.4);padding-top:10px;display:grid;gap:4px}.sp-sum div{display:flex;justify-content:space-between}.sp-sum .tot{font-weight:700;font-size:1.1rem}.sp-paid{background:#f3ead7;border:1.5px solid #c9a35b;border-radius:12px;padding:12px 16px;font-weight:600}@media(max-width:420px){.sp-pre{grid-template-columns:repeat(2,1fr)}}</style>
 <p class="sp-paid" hidden>Thank you for your sponsorship! Your payment went through and your receipt is in your email. We’ll be in touch about how we’ll feature you.</p>
